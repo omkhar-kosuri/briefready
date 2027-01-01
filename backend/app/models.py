@@ -122,6 +122,7 @@ class RuleWarning(Model):
     what: ShortText
     why: ShortText
     quote: LongText
+    others: Annotated[list[LongText], Field(max_length=100)] = []  # the other phrases of a conflict
 
 
 class Approval(Model):
@@ -153,8 +154,8 @@ class Project(Model):
     not_needed: Annotated[list[ShortText], Field(max_length=50)] = []
     done_checks: Annotated[list[DoneCheck], Field(max_length=100)] = []
     mistake_check: MistakeCheck = MistakeCheck()
-    rule_warnings: Annotated[list[RuleWarning], Field(max_length=20)] = []
-    dismissed: Annotated[list[ShortText], Field(max_length=100)] = []  # ids of rule warnings
+    rule_warnings: Annotated[list[RuleWarning], Field(max_length=300)] = []
+    dismissed: Annotated[list[ShortText], Field(max_length=300)] = []  # ids of rule warnings
     history: Annotated[list[PastChange], Field(max_length=100)] = []
     finished: Annotated[list[ShortText], Field(max_length=100)] = []  # ids of points ticked in the checklist
     approvals: Annotated[list[Approval], Field(max_length=10)] = []

@@ -73,6 +73,10 @@ class AIError(Exception):
     """
 
 
+class LimitReached(AIError):
+    """The service refused the call because of its limit (429). Another service may still answer."""
+
+
 class TryAgain(Exception):
     """This attempt failed in a way that a second attempt may fix."""
 

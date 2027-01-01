@@ -94,4 +94,12 @@ def test_only_what_is_sent_counts():
     extractor = extractor_with(lambda _: message(answer([
         ("custom", "responsibility", "Priya checks the text", "confirmed", False, "Priya checks the text")])))
     project = analyse(Project(original_request="Priya checks the text and photos.", project_type="website"), extractor).project
-    assert {each.key: each.status for each in project.points}["text"] == "missing"
+    assert {each.key: each.status for each in project.points}["text"] == "unclear"
+
+
+def test_ai_may_not_put_the_website_itself_under_features():
+    for key, title in (("custom", "Website for my gym"), ("features", "Main features")):
+        extractor = extractor_with(lambda _: message(answer([(key, "feature", title, "confirmed", False, "Website for my gym")])))
+        project = analyse(Project(original_request="Website for my gym. Must have a map.", project_type="website"), extractor).project
+        sections = {each.title: [line.text for line in each.lines] for each in build_brief(project).sections}
+        assert sections["Deliverables"] == ["Website for my gym"] and "Features" not in sections

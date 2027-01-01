@@ -6,6 +6,7 @@ uses only words that stand in the request.
 
 import re
 
+from .checklist import find_item
 from .clauses import plain
 from .models import Evidence, Point, Project
 
@@ -36,6 +37,44 @@ PROVIDER = r"(?:razorpay|stripe|paypal|paytm|phonepe|google\s+pay|gpay|upi|cards
 PAYMENT = re.compile(
     rf"(?:(?:{SMALL}|{PROVIDER})\W+)*(?:pay|paying|payments?|{PROVIDER})(?:\W+(?:{SMALL}|{PROVIDER}|payments?))*\W*", re.IGNORECASE
 )
+
+
+WEBSITE = r"web ?sites?|sites?|landing pages?|web ?pages?|web apps?|online (?:shops?|stores?)|portals?|portfolios?"
+VIDEO = r"videos?|reels?|films?|trailers?|teasers?|animations?"
+OTHER = (
+    r"apps?|logos?|posters?|flyers?|leaflets?|brochures?|banners?|(?:menu |business |greeting )?cards?|illustrations?|presentations?|"
+    r"catalogues?|e-?books?|reports?|invitations?|designs?"
+)
+MADE = {"website": WEBSITE, "video": VIDEO, "general": f"{WEBSITE}|{VIDEO}|{OTHER}"}
+SMALL_START = r"(?:(?:we|i)\s+)?(?:(?:need|want|would\s+like)\s+)?(?:(?:an?|the|my|our|new|one)\s+)*"
+
+
+def is_main_thing(words: str, project: Project) -> bool:
+    """Whether these words name the whole project, as in "a website for my gym", and not a part of it."""
+    return bool(re.fullmatch(
+        rf"{SMALL_START}(?:(?!(?:on|in|of|at|for|from|to|with|and|or|no|not|my|our|the|an?)\b)[\w'-]+\s+){{0,3}}?(?:{MADE[project.project_type]})"
+        r"(?:\s+for\s+[^,;:\d]{1,60})?[\s.,!]*", plain(words), re.IGNORECASE
+    ))
+
+
+def name_main_thing(project: Project) -> None:
+    """The website itself is what gets delivered. It is not a feature of the website."""
+    item = find_item(project.project_type, "deliverable")
+    for point in project.points:
+        words = point.value if point.key == "features" else point.title
+        if point.key not in ("custom", "features") or point.category not in ("feature", "deliverable") or point.excluded:
+            continue
+        if not is_main_thing(words, project):
+            continue
+        point.category = "deliverable"
+        shorter = re.sub(rf"^{SMALL_START}", "", words, flags=re.IGNORECASE)
+        renamed, words = shorter != words, shorter
+        if item and point.evidence and not any(each.key == item.key for each in project.points):
+            point.key, point.title, point.value = item.key, item.title, words
+        elif point.key == "features":
+            point.key, point.title, point.value = "custom", (words[:1].upper() + words[1:])[:120], ""
+        elif renamed:
+            point.title = (words[:1].upper() + words[1:])[:120]
 
 
 def whole_quote(quote: str, request: str) -> str:

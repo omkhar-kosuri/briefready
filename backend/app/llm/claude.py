@@ -5,7 +5,7 @@ import logging
 import anthropic
 from pydantic import ValidationError
 
-from .base import TIMEOUT_SECONDS, AIError, Extractor, Shape, TryAgain
+from .base import TIMEOUT_SECONDS, AIError, Extractor, LimitReached, Shape, TryAgain
 
 MAX_TOKENS = 16_000
 
@@ -44,7 +44,7 @@ class ClaudeExtractor(Extractor):
             raise TryAgain("AI could not be reached.") from None
         except anthropic.RateLimitError:
             log.warning("AI problem: rate limit or spending limit")
-            raise AIError("AI is busy right now.") from None
+            raise LimitReached("AI is busy right now.") from None
         except anthropic.APIStatusError as error:
             log.warning("AI problem: status %s", error.status_code)
             if error.status_code >= 500:

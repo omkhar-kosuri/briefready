@@ -14,7 +14,7 @@ def make_client(tmp_path, settings=Settings()):
 def test_health_without_ai(tmp_path):
     response = make_client(tmp_path).get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "ai_configured": False, "ai_name": "", "ai_warning": ""}
+    assert response.json() == {"status": "ok", "ai_configured": False, "ai_name": "", "ai_warning": "", "ai_calls_today": 0, "ai_calls_limit": 200}
 
 
 def test_health_with_ai_never_reveals_the_key(tmp_path):

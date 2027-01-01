@@ -16,6 +16,7 @@ from .llm.base import Extractor, FoundMistake, FoundMistakes
 from .llm.prompt import build_mistakes_prompt
 from .masking import mask, restore
 from .meaning import ORDER_TO_AI, order_to_ai
+from .mentions import is_only_mentioned
 from .models import MistakeWarning, Point, Project
 
 MAX_WARNINGS = 10
@@ -59,7 +60,7 @@ def number_sentences(request: str, project: Project, originals: dict[str, str]) 
     """Number each sentence, and mark the ones that no point quotes, so AI looks at them."""
     quotes = []
     for point in project.points:
-        if point.evidence and point.evidence.source == "request":
+        if point.evidence and point.evidence.source == "request" and not is_only_mentioned(point):
             quote = point.evidence.quote
             for placeholder, original in originals.items():
                 quote = quote.replace(original, placeholder)
@@ -124,9 +125,11 @@ def recheck_mistakes(project: Project) -> None:
 
 
 def is_covered(quote: str, project: Project) -> bool:
-    """Whether a point already holds these words, or most of them."""
+    """Whether a point already holds these words, or most of them. A mere mention is no answer, so it does not count."""
     quote = quote.casefold()
     for point in project.points:
+        if is_only_mentioned(point):
+            continue
         known = point.evidence.quote.casefold() if point.evidence else ""
         if known and (quote in known or (known in quote and len(known) * 3 >= len(quote))):
             return True

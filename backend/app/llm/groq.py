@@ -5,7 +5,7 @@ import logging
 import groq
 from pydantic import ValidationError
 
-from .base import TIMEOUT_SECONDS, AIError, Extractor, Shape, TryAgain
+from .base import TIMEOUT_SECONDS, AIError, Extractor, LimitReached, Shape, TryAgain
 
 # The free plan allows 8,000 tokens a minute for question and answer together.
 MAX_TOKENS = 4_096
@@ -61,7 +61,7 @@ class GroqExtractor(Extractor):
         status = error.status_code
         log.warning("AI problem: status %s", status)
         if status == 429:
-            return AIError("AI is busy right now.")
+            return LimitReached("AI is busy right now.")
         if status == 413:
             return AIError("This text is too long for our AI plan.")
         if status >= 500:

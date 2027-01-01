@@ -9,7 +9,7 @@ from google.genai import _interactions_errors as errors
 from google.genai import types
 from pydantic import ValidationError
 
-from .base import TIMEOUT_SECONDS, AIError, Extractor, Shape, TryAgain
+from .base import TIMEOUT_SECONDS, AIError, Extractor, LimitReached, Shape, TryAgain
 
 MAX_TOKENS = 16_000
 
@@ -56,7 +56,7 @@ class GeminiExtractor(Extractor):
         except errors.APIStatusError as error:
             log.warning("AI problem: status %s", error.status_code)
             if error.status_code == 429:
-                raise AIError("AI is busy right now.") from None
+                raise LimitReached("AI is busy right now.") from None
             if error.status_code >= 500:
                 raise TryAgain("AI has a problem right now.") from None
             # For example a wrong key or model name. Trying again cannot help.

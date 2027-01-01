@@ -52,7 +52,8 @@ def test_an_invented_quote_is_never_confirmed_or_used_as_a_value():
                                     ("custom", "feature", "Blog", "confirmed", False, "x" * 9000)])
     assert count(project, "confirmed") == 0
     assert find(project, "ordering").value == ""
-    assert all(point.evidence is None for point in project.points)
+    # Only our own rule noticed "in one month". Nothing that AI invented is left.
+    assert [point.key for point in project.points if point.evidence] == ["deadline"]
 
 
 def test_contacts_never_reach_the_ai_but_come_back_in_the_quote():

@@ -71,3 +71,16 @@ def list_heading(text: str, position: int) -> str:
         if line.strip() and not LIST_ITEM.match(line):
             return line if line.rstrip().endswith(":") else ""
     return ""
+
+
+def clauses(text: str) -> list[tuple[int, int]]:
+    """Where each clause stands, without the spaces and the full stop around it."""
+    spans, position = [], 0
+    for break_start, break_end in [*find_breaks(text), (len(text), len(text))]:
+        piece = text[position:break_start]
+        words = piece.strip(" \t\n.,!?-*•")
+        if words:
+            start = position + piece.index(words)
+            spans.append((start, start + len(words)))
+        position = break_end
+    return spans

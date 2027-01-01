@@ -5,10 +5,11 @@ The order: is the proof real, what do the words mean, do two points disagree, wh
 
 from . import replies
 from .approval import recheck_approvals
-from .checklist import add_missing, give_ids
+from .checklist import add_missing, give_ids, load_checklist
 from .clauses import Spans, find_breaks, plain
 from .conflicts import DISAGREES, find_conflicts, merge_repeats
 from .done_checks import recheck_done
+from .mentions import settle_mentions
 from .meaning import check_meaning, order_to_ai, placeholder, vague_note, warning_elsewhere
 from .guard import add_rule_warnings
 from .mistakes import recheck_mistakes
@@ -20,6 +21,8 @@ ORDER = {"confirmed": 0, "unclear": 1, "missing": 2}
 def check_points(project: Project) -> Project:
     """Return a checked copy of the project."""
     project = project.model_copy(deep=True)
+    items = load_checklist(project.project_type)
+    settle_mentions(project, [(item.key, item.category, item.title) for item in items if item.required])
     text = plain(project.original_request)
     breaks = find_breaks(text)
     disagreed = []

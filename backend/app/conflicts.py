@@ -58,14 +58,32 @@ def find_conflicts(points: list[Point]) -> list[tuple[Point, str]]:
     found = []
     compared = from_request(points)
     for point in compared:
-        for other in compared:
-            if point is other:
-                continue
-            same_item = point.key == other.key and subject(point) == subject(other)
-            if (same_item and disagree(point, other)) or payment_conflict(point, other):
-                found.append((point, f"{DISAGREES} “{shorten(other.evidence.quote)}”."))
-                break
+        other = next((each for each in compared if in_conflict(point, each)), None)
+        if other:
+            found.append((point, f"{DISAGREES} “{shorten(other.evidence.quote)}”."))
     return found
+
+
+def in_conflict(one: Point, two: Point) -> bool:
+    if one is two:
+        return False
+    same_item = one.key == two.key and subject(one) == subject(two)
+    return (same_item and disagree(one, two)) or payment_conflict(one, two)
+
+
+def conflict_groups(points: list[Point]) -> list[list[Point]]:
+    """Points that disagree with each other, together. Two sides of one conflict need one answer."""
+    left = from_request(points)
+    groups = []
+    while left:
+        group = [left.pop(0)]
+        for point in group:  # the group grows while we go through it
+            joined = [each for each in left if in_conflict(point, each)]
+            left = [each for each in left if each not in joined]
+            group += joined
+        if len(group) > 1:
+            groups.append(group)
+    return groups
 
 
 def payment_conflict(one: Point, two: Point) -> bool:

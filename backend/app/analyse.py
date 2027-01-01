@@ -7,7 +7,7 @@ from .llm.base import ExtractedPoint, Extractor
 from .masking import mask, restore
 from .meaning import VAGUE_LOOK
 from .models import MAX_REQUEST, Evidence, Model, Point, Project, ProjectType
-from .tidy import split_not_only, split_text_and_photos, topic_key, whole_quote
+from .tidy import name_main_thing, split_not_only, split_text_and_photos, topic_key, whole_quote
 from .verify import check_points
 
 MAX_AI_POINTS = 60
@@ -50,6 +50,7 @@ def analyse(project: Project, extractor: Extractor) -> Analysis:
     add_main_item(restore(extraction.main_item, originals).strip(), project)
     split_not_only(project)
     split_text_and_photos(project)
+    name_main_thing(project)
     add_hidden_style(project)
     name_without_looks(project)
     return Analysis(project=check_points(project), suggested_type=extraction.project_type)

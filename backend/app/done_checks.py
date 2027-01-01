@@ -9,6 +9,12 @@ from typing import Literal
 
 from .models import Model, Point, Project
 
+# "A website with 5 pages" becomes "Number of pages: 5". Words such as "at most" stay, because they change the number.
+ONLY_PAGES = re.compile(
+    r"(?!.*\b(?:than|least|most|up\s+to|about|around|or|maximum|minimum|max|min)\b)[^\d]*?\b(?P<count>\d+|one|two|three|four|five|six|seven|eight|nine|ten)"
+    r"(?:\s+|-)pages?\b[^\d]*", re.IGNORECASE
+)
+
 
 class DoneItem(Model):
     """A confirmed item and its check, as the page shows them."""
@@ -27,6 +33,8 @@ def words_of(point: Point) -> str:
     if point.key in ("features", "deliverable") and point.evidence and point.evidence.source == "request":
         # "Main features: contact form" says no more than "Contact form".
         return point.value[:1].upper() + point.value[1:]
+    if point.key == "page_count" and (pages := ONLY_PAGES.fullmatch(point.value)):
+        return f"{point.title}: {pages['count']}"
     # "Budget: Budget is 20,000 rupees" says it twice.
     repeated = re.match(rf"(?:(?:our|the|my)\s+)?{re.escape(point.title)}\s*(?:is|are|[:=])\s*(?=\S)", point.value, re.IGNORECASE)
     return f"{point.title}: {point.value[repeated.end() :] if repeated else point.value}"

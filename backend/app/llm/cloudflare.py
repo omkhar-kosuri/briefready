@@ -6,7 +6,7 @@ import logging
 import httpx2
 from pydantic import ValidationError
 
-from .base import TIMEOUT_SECONDS, AIError, Extractor, Shape, TryAgain
+from .base import TIMEOUT_SECONDS, AIError, Extractor, LimitReached, Shape, TryAgain
 
 MAX_TOKENS = 8_192
 
@@ -72,7 +72,7 @@ class CloudflareExtractor(Extractor):
     def explain(self, status: int) -> Exception:
         log.warning("AI problem: status %s", status)
         if status == 429:
-            return AIError("AI is busy, or its free limit for today is used up.")
+            return LimitReached("AI is busy, or its free limit for today is used up.")
         if status == 408 or status >= 500:
             return TryAgain("AI has a problem right now.")
         # For example a wrong key, account or model name. Trying again cannot help.

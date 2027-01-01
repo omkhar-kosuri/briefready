@@ -4,12 +4,13 @@ from pathlib import Path
 
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .ai_use import AIUse, OneRequest
 from .assistant import ChatAnswer, ChatInput, answer
 from .analyse import Analysis, analyse
 from .by_rules import find_by_rules
@@ -57,6 +58,8 @@ class Health(BaseModel):
     ai_configured: bool
     ai_name: str  # who reads the text, for example "Claude by Anthropic"
     ai_warning: str  # what users must know before they use this AI
+    ai_calls_today: int
+    ai_calls_limit: int
 
 
 class ReplyInput(Model):
@@ -108,11 +111,13 @@ def create_app(
     settings: Settings | None = None,
     dist: Path = FRONTEND_DIST,
     extractor: Extractor | None = None,
+    second: Extractor | None = None,
 ) -> FastAPI:
     """Build the app. Tests pass their own settings, folder and fixed AI answers."""
-    extractor = extractor or make_extractor(settings or load_settings())
+    settings = settings or load_settings()
+    services = [extractor or make_extractor(settings), second or make_extractor(settings.second())]
+    ai = AIUse([service for service in services if service], CALLS_PER_DAY)
     per_visitor = RateLimiter(CALLS_PER_MINUTE, seconds=60)
-    everybody = RateLimiter(CALLS_PER_DAY, seconds=24 * 60 * 60)
     # The automatic docs pages load scripts from another site, which our
     # security headers block, so they are turned off.
     app = FastAPI(title="BriefReady", docs_url=None, redoc_url=None)
@@ -135,9 +140,11 @@ def create_app(
         """Says whether AI is set up, but never which key is used."""
         return Health(
             status="ok",
-            ai_configured=extractor is not None,
-            ai_name=extractor.name if extractor else "",
-            ai_warning=extractor.warning if extractor else "",
+            ai_configured=bool(ai.services),
+            ai_name=ai.name,
+            ai_warning=ai.warning,
+            ai_calls_today=ai.count.used(),
+            ai_calls_limit=ai.count.limit,
         )
 
     @app.exception_handler(RequestValidationError)
@@ -160,7 +167,7 @@ def create_app(
     app.include_router(demo_routes(Demos(), visitor))
 
     # Each route below takes the whole project and returns a new one.
-    # These routes store nothing between calls.
+    # These routes store no project. Only AI's answers are kept, for a day, in ai_use.py.
 
     @app.get("/api/checklists")
     def checklists() -> dict[str, list[ChecklistItem]]:
@@ -171,9 +178,9 @@ def create_app(
         """Check every point and add the Missing ones."""
         return check_points(project)
 
-    def allow_ai(request: Request) -> Extractor:
+    def allow_ai(request: Request) -> OneRequest:
         """Return the AI, or explain why it cannot be used now."""
-        if extractor is None:
+        if not ai.services:
             raise AIError("AI is not set up.")
         wait = per_visitor.wait_time(visitor(request))
         if wait:
@@ -182,17 +189,20 @@ def create_app(
                 detail=f"Too many AI requests. AI is free again in {wait} seconds.",
                 headers={"Retry-After": str(wait)},
             )
-        if everybody.wait_time("everybody"):
-            raise HTTPException(
-                status_code=429, detail="AI has reached its limit for today."
-            )
-        return extractor
+        return ai.for_one_request()
+
+    def say_who_read(response: Response, used: OneRequest) -> None:
+        """The page shows this name. It is empty when no AI was needed."""
+        response.headers["X-AI-Read-By"] = used.read_by
 
     # A plain "def" runs in its own thread, so a slow AI answer does not block other visitors.
     @app.post("/api/analyse")
-    def analyse_request(project: Project, request: Request) -> Analysis:
+    def analyse_request(project: Project, request: Request, response: Response) -> Analysis:
         """Let AI find the points, then check them."""
-        return analyse(project, allow_ai(request))
+        used = allow_ai(request)
+        found = analyse(project, used)
+        say_who_read(response, used)
+        return found
 
     @app.post("/api/analyse-by-rules")
     def analyse_by_rules(project: Project) -> Project:
@@ -200,15 +210,23 @@ def create_app(
         return find_by_rules(project)
 
     @app.post("/api/done-checks")
-    def done_checks(project: Project, request: Request) -> Project:
+    def done_checks(project: Project, request: Request, response: Response) -> Project:
         """Let AI suggest how to test each confirmed item. Nothing is accepted here."""
-        return suggest_checks(check_points(project), allow_ai(request))
+        used = allow_ai(request)
+        suggested = suggest_checks(check_points(project), used)
+        say_who_read(response, used)
+        return suggested
 
     @app.post("/api/mistakes")
-    def mistakes(project: Project, request: Request) -> Project:
+    def mistakes(project: Project, request: Request, response: Response) -> Project:
         """Let AI look for mistakes. It adds warnings and changes no point."""
         project = check_points(project)
-        return project if project.mistake_check.current else find_mistakes(project, allow_ai(request))
+        if project.mistake_check.current:
+            return project
+        used = allow_ai(request)
+        looked = find_mistakes(project, used)
+        say_who_read(response, used)
+        return looked
 
     @app.post("/api/vague-words")
     def vague(data: TextInput) -> list[VagueWord]:
@@ -221,10 +239,13 @@ def create_app(
         return clear_message(check_points(project))
 
     @app.post("/api/assistant")
-    def assistant(data: ChatInput, request: Request) -> ChatAnswer:
+    def assistant(data: ChatInput, request: Request, response: Response) -> ChatAnswer:
         """Answer a question in the chat. It changes nothing."""
         project = check_points(data.project) if data.project else None
-        return answer(data.messages, project, allow_ai(request))
+        used = allow_ai(request)
+        reply = answer(data.messages, project, used)
+        say_who_read(response, used)
+        return reply
 
     @app.post("/api/questions")
     def questions(project: Project, first: Annotated[str, Query(max_length=300)] = "") -> Project:

@@ -1,10 +1,10 @@
 from app.brief import build_brief
-from app.models import BriefEdit
+from app.models import BriefEdit, Project
 from app.questions import ask_next
 from app.replies import preview_reply
 from app.verify import check_points
 
-from .conftest import find
+from .conftest import find, quoted
 
 
 def lines(brief, title):
@@ -123,3 +123,14 @@ def test_a_late_client_answer_counts_more_than_not_needed(bakery):
     assert check_points(preview_reply(asked, "S1: 2N").project).not_needed == ["page_count"]
     project = check_points(preview_reply(asked, "S1: 2B").project)
     assert find(project, "page_count").status == "confirmed" and project.not_needed == []
+
+
+def test_the_number_of_pages_is_shown_as_a_number():
+    for quote, text in [
+        ("a website with 5 pages", "Number of pages: 5"), ("5-page", "Number of pages: 5"), ("five pages", "Number of pages: five"),
+        ("no more than 5 pages", "Number of pages: no more than 5 pages"), ("not less than 5 pages", "Number of pages: not less than 5 pages"),
+    ]:
+        point = quoted("page_count", "deliverable", "Number of pages", quote, "confirmed")
+        point.value = quote
+        project = check_points(Project(original_request=f"We need {quote}.", project_type="website", points=[point]))
+        assert lines(build_brief(project), "Deliverables")[0][0] == text
