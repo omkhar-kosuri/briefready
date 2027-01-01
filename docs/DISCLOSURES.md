@@ -10,10 +10,15 @@
 
 ## AI used inside the app
 
-An AI model finds points in the request when the user presses
-**Find points with AI**. It also suggests checks when the user presses **Suggest checks with AI**, and looks for
-mistakes when the user presses **Check for mistakes**. It is on at the live site since 2027-01-01. We use Cloudflare Workers AI with
-`@cf/openai/gpt-oss-120b`.
+An AI model reads the request in three situations:
+
+- It finds points when the user presses **Analyse with BriefGuard**.
+- It checks the brief for mistakes once after that analysis, by itself, and again when the user presses
+  **Recheck** or **Check with AI** in the BriefGuard panel. One analysis therefore uses two AI calls.
+- It suggests checks when the user presses **Suggest checks with AI**.
+
+The rule checks in BriefGuard use no AI. AI is on at the live site since 2027-01-01. We use Cloudflare
+Workers AI with `@cf/openai/gpt-oss-120b`.
 
 The app supports four services. Only the one chosen in the settings is used.
 
@@ -24,6 +29,8 @@ The app supports four services. Only the one chosen in the settings is used.
 - **Google Gemini**. On the free plan, Google uses the text to improve its products and people may
   read it. We ask it not to store the conversation, but that does not change this. The app warns users.
 - **Claude** by Anthropic. Claude Opus 5.6 requires Anthropic to keep data for 30 days.
+
+For the BriefGuard check the service also receives the points and the client replies behind them.
 
 The service receives the request with recognised emails and phone numbers hidden. Names and
 addresses are not hidden.
@@ -62,7 +69,7 @@ Versions and licences were compared with the installed packages on 2027-01-01.
 
 ## Templates and design
 
-No code template was used. The questions and options in `backend/catalog/` were drafted by
+No code template was used. The questions and options in `backend/catalog/`, the logo and the icons were drafted by
 Claude Code from the team's plan and still need the team's review.
 The layout takes ideas from our own design PDF, which
 credits "WayGo" by Phenomenon Labs for Phenomenon Studio (Dribbble) as a visual reference.

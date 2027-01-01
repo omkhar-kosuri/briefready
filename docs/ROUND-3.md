@@ -1,7 +1,7 @@
-# Round 3: fixes, limits and roadmap
+# Fixes, limits and roadmap
 
 What we learned while building, what still does not work well, and what we would do next. The three
-new features are described in the [README](../README.md#round-3).
+improvements are described in the [README](../README.md#three-improvements).
 
 ## Reliability fixes
 
@@ -21,6 +21,13 @@ the order in which they were made.
 | Python test | "It may be one page" was read as the month May, so a good warning was refused | In AI texts, "may" in small letters is not a month | `483cd1d` |
 | Demo rehearsal | The Mistake Checker overlooked a missing menu page in 4 of 9 tries | Python numbers the sentences and marks those that no point quotes, and AI must answer for each one | `ee9f68a` |
 | Trial of the user test | "Maybe they can also book online" vanished when the client answered the general question about features | Each wish gets its own question, and the answer repeats the client's words | `e5032b3` |
+| Audit of our own app | Two different features, one of them not wanted, were called a conflict | They are compared only when both name the same thing | `f757df8`, `f75d400` |
+| Audit | "Not only X but also Y" could lose X or mark it as not wanted | Python makes one point for each | `f757df8` |
+| Audit | One item for "Text and photos" hid that one of them was open | Two items with their own questions | `f757df8` |
+| Audit | AI quoted "online orders" and left out "Maybe" | The quote is extended to the words that change its meaning | `f757df8` |
+| Audit | "I propose moving the date", "six pages remain" and "remove the blog" could be Confirmed as facts or wishes | Rules for proposals, progress and removal | `55f2597`, `f757df8` |
+| Audit | "No online payments" and "pay through Razorpay" were both Confirmed | They disagree, also under different names | `f757df8` |
+| Browser test | After one side of a conflict was removed, the other kept the old reason | Disagreements are worked out again on every check | `ebdd807` |
 
 Every fix for AI is a rule or a check in Python too, not only a better instruction, because an AI can
 ignore instructions.
@@ -34,10 +41,17 @@ ignore instructions.
 - It is sometimes sure when it should not be: 7 of 31 unclear points were called Confirmed (the
   chatbot: 24). The rules know a list of English words, not meaning.
 - It is sometimes too careful: 7 of 47 clear points were called Unclear.
-- The Mistake Checker and the suggested Done-when Checks come from the same kind of AI, so they can
+- All numbers above were measured with an older version. The comparison has not been repeated since the
+  latest fixes, and the newest version has not been tried with real AI.
+- BriefGuard's AI check and the suggested Done-when Checks come from the same kind of AI, so they can
   make the same mistakes. We tried them on a few made-up projects only.
-- The Mistake Checker can miss gaps and can warn for nothing. After our last change it found a missing
+- BriefGuard can miss gaps and can warn for nothing. Its AI check, when it was still called Mistake Checker, found a missing
   menu page in 7 of 7 tries, but in 1 of 15 tries it warned about a sentence that asks for nothing.
+- BriefGuard's rules see only doubts in our word list, disagreements we have a rule for, and up to three
+  sentences that no point uses.
+- "No online payments" and a named payment service disagree only for the services in our list, such as
+  Razorpay, Stripe, PayPal, Paytm and UPI.
+- The user who chooses an answer on a question card says what the client told them. The app cannot check it.
 - It works for English requests.
 - A "yes" to a wish in the client's own words does not show that it adds work, as it does for a checklist
   answer such as "Order form". The freelancer must think of that.
@@ -53,7 +67,7 @@ ignore instructions.
 
 - Real AI was tried with Cloudflare only. Claude and Groq were tested with fixed answers, and Google
   refused our one call to Gemini.
-- All visitors share one free daily AI limit. When it is used up, the app says so and manual mode works.
+- All visitors share one free daily AI limit, and one analysis now uses two calls. When it is used up, the app says so and manual mode works.
 - The free server sleeps after 15 minutes, so the first visit can take about a minute.
 - A brief stays in one browser. It is not encrypted and cannot be shared, and Undo goes back one step.
 - Emails and phone numbers are hidden from AI. Names and addresses are not.
@@ -67,7 +81,7 @@ promises, and nothing here is built.
 |---|---|---|---|
 | 1. Check our own numbers | The team reviews the 20 expected answers, then we run the comparison again with the main item fix | The results are in `TESTING.md`, also if they are worse | Free AI calls |
 | 2. Ask real people | About 5 freelancers or students use it for a real or realistic request | The feedback table is filled with their words, and the biggest problem is fixed | Time |
-| 3. Measure the Mistake Checker | 20 briefs, half with a known mistake, half without | We can say how often it is right, and how often it warns for nothing | Free AI calls |
+| 3. Measure BriefGuard | 20 briefs, half with a known mistake, half without | We can say how often it is right, and how often it warns for nothing | Free AI calls |
 | 4. Fix what steps 1 to 3 show | Most likely missed points and vague words that are not in our list | Fewer misses on **new** requests, not on the old 20 | Time |
 | 5. Save and open a brief as a file | Move a brief to another computer without an account | A saved file opens with every point and proof, and a damaged file is refused | Time |
 | 6. A second language | One language that somebody in the team speaks well | The same kind of tests as for English | Time |

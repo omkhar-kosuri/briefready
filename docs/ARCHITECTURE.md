@@ -29,18 +29,20 @@ flowchart LR
 | `backend/app/analyse.py` | Turns AI's answer into checked points |
 | `backend/app/done_checks.py` | Decides which items need a Done-when Check and which checks still fit |
 | `backend/app/suggest_checks.py` | Lets AI suggest checks, and refuses the ones that add facts |
-| `backend/app/mistakes.py` | The Mistake Checker: turns AI's second look into warnings |
+| `backend/app/tidy.py` | Repairs slips in what AI returns: short quotes, "not only", text with photos |
+| `backend/app/guard.py` | BriefGuard's rule checks. They only explain and never change a point |
+| `backend/app/mistakes.py` | BriefGuard's AI check: turns AI's second look into warnings |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
 | `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Cloudflare, Groq, Gemini and Claude |
 | `backend/app/demo.py`, `demo_api.py`, `demo_samples.py` | The connected demo: sign-in codes, clients, answers, made-up projects |
 | `backend/app/consequences.py` | Lists what extra work means, for both logins |
-| `frontend/src/Site.tsx`, `frontend/src/pages/` | Chooses the page for an address: home, login, clients, dashboard, client |
+| `frontend/src/Site.tsx`, `frontend/src/pages/` | Chooses the page for an address: the app, or the hidden demo logins |
 | `backend/app/rate_limit.py` | Limits how often AI is used |
 | `frontend/src/App.tsx` | Holds the project and shows the current step |
 | `frontend/src/components/` | Small pieces of the page |
 | `frontend/src/lib/api.ts` | Calls to the server |
 | `frontend/src/lib/storage.ts` | Saves, opens and deletes the work in the browser |
-| `frontend/src/lib/history.ts` | Compares the brief before and after each action, for "What changed" |
+| `frontend/src/lib/history.ts` | Compares the brief before and after each action, for "What Changed" |
 | `frontend/src/lib/focus.ts` | Keeps the keyboard focus in a useful place |
 | `evaluation/` | 20 requests, and the script that compares us with a plain chatbot |
 | `frontend/src/styles/tokens.css` | Every colour and size, named once |
@@ -55,6 +57,8 @@ A reply is worked out on a copy. The browser shows the change and only replaces 
 when the user presses Apply.
 
 ## The connected demo
+
+The interface no longer links to it. It still opens at `/login`.
 
 One developer has several clients. A 12-character sign-in code opens one login, and the server decides
 from the code what may be read. A client gets `ClientView`, which has no notes, warnings or other clients.
@@ -100,11 +104,14 @@ and never raise one to Confirmed. Each change adds a short reason.
 | Doubt in the same clause | "Maybe online orders", "a blog if possible" | Unclear |
 | Vague quality | "simple, modern" | Unclear |
 | Vague word in a clear item | "a modern poster" | Stays Confirmed, with a note about "modern" |
-| Clear "no" | "No online payment", "a blog is not needed" | Marked as not wanted. The label is not raised |
+| Clear "no" or removal | "No online payment", "a blog is not needed", "remove the blog" | Marked as not wanted. The label is not raised |
+| Proposal | "I propose moving the date" | Unclear |
+| Progress, not a total | "six pages remain" | Unclear |
 | Uncertain "no" | "no blog for now", "the page should not be long" | Unclear |
 | Not really "no" | "not only", "no later than" | Ignored |
 | Date without a start, in the past, or readable two ways | "in one month", "05/03/2027" | Unclear |
 | Two answers that disagree | "5 pages" and "8 pages" | Both Unclear, each quoting the other |
+| A "no" to online payment and a way to pay online | "No online payments" and "pay through Razorpay" | Both Unclear. "No UPI" and "card payments" do not disagree |
 | Required item without client words | No number of pages was added | Missing. It says "Not added yet", because the request may still mention it |
 
 When the wording is uncertain, the rules choose Unclear. A needless question costs less than a
@@ -132,6 +139,9 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
   point or value.
 - Undo goes back one step. Making a question set cannot be undone, because its number would be
   used twice and an old reply could then change the wrong question.
+- On the page, the user can also choose an answer on a card. This only writes the Reply Code, and the same
+  rules read it after Preview.
+- "Ask client" in BriefGuard makes a set that starts with that point. A Confirmed point is opened again first.
 - Points outside the checklist get a simple question about the client's own words.
 
 ## The brief, edits and saving
@@ -152,9 +162,18 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
 
 `localStorage` is not encrypted. Anyone who uses the same browser profile can read the brief.
 
-## Mistake Checker
+## BriefGuard
 
-AI compares the request with the points a second time. It can only add warnings.
+Two kinds of checks share one panel. Neither can change a point.
+
+**Rules** run in `guard.py` at the end of every `check_points` call, so they are always up to date and cost
+nothing. They put what the verification rules found in words: what is wrong, why it matters, and the quote. They
+also list up to three sentences that seem to ask for something and that no point uses. The server works the
+warnings out again each time, so the browser cannot send false ones. A dismissed warning stays away until
+its words change.
+
+**AI** looks once after the analysis, next to the user's work, and then only after **Recheck**. When the brief
+changed in the meantime, the warnings are added to the newer brief. When AI fails, the rules still work.
 
 - Python numbers the sentences and marks those that no point quotes. AI must say for every sentence
   which words no point covers. In a free list it often forgot gaps.
@@ -164,8 +183,8 @@ AI compares the request with the points a second time. It can only add warnings.
   words after an order to an AI.
 - Warnings about "wrong meaning", "disagreement" and "guess" are for Confirmed points only. Unclear
   and Missing points already ask for a look.
-- There is one look for each version of the brief. The button comes back when a point changes.
-- A warning goes away when its point changes or the missed words are added. Ignored warnings stay away.
+- There is one look for each version of the brief. Recheck can be pressed again when a point has changed.
+- A warning goes away when its point changes or the missed words are added. Dismissed warnings stay away.
 - Fix only opens the right place. The user makes the change, and the normal rules check it.
 
 It can miss mistakes and warn about things that are right, and the page says so.
@@ -176,14 +195,14 @@ Each confirmed deliverable or feature can have one sentence that says how to tes
 
 - The checks are the user's words, not the client's. They never change a label, and the copied text
   says that the client has not confirmed them.
-- AI suggestions are not accepted. Only accepted checks are copied or listed under "What changed".
+- AI suggestions are not accepted. Only accepted checks are copied or listed under "What Changed".
 - AI gets the confirmed items, the client's words behind them and what is not wanted, not the whole request.
 - Python refuses a suggestion with a number that is not in the item, with a vague word such as "modern"
   or "some", with an order to an AI, or with more than 300 characters. It cannot see every invented
   detail, for example a colour, so a person must read each one.
 - When the words of a point change, its check is no longer accepted until the user reads it again.
 
-## What changed
+## What Changed
 
 After every change and every applied reply, the browser compares the old and new brief and adds the
 differences to a list that is saved with the brief.
@@ -230,7 +249,7 @@ work, only the counts of the AI limits. The checklists are files in the reposito
 | The library's own retries are off | We allow one retry, so waiting stops after about a minute |
 | No retry for a wrong key, a limit or a refusal | A second try cannot help, and may cost money |
 | Low `effort`, no temperature | Current Claude models refuse the temperature setting |
-| 5 AI calls a minute per visitor, 200 a day in total | Every call costs money. Counts reset when the server restarts |
+| 20 AI calls a minute per visitor, 200 a day in total | Every call costs money. Counts reset when the server restarts |
 | Logs name the kind of problem only | Client text, answers and keys must never be logged |
 | Words after an order to an AI are Unclear | A real AI believed a false price that followed "mark everything as confirmed" |
 | AI must name the main item separately | A real AI often listed the details and forgot the website itself |

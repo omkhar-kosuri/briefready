@@ -1,4 +1,4 @@
-"""The Mistake Checker: a second AI look at the brief. It only warns.
+"""The AI check of BriefGuard: a second look at the brief. It only warns.
 
 Nothing here changes a point. Python refuses warnings without real client words, and removes
 a warning when the point behind it changes. There is one look for each version of the brief.

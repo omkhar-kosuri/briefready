@@ -16,10 +16,11 @@ from when? If nobody asks, the freelancer guesses, and the work is done twice or
 
 BriefReady helps in four steps:
 
-1. **Paste** the client's request.
+1. **Home:** paste the client's request and press **Analyse with BriefGuard**.
 2. **Review** each point. It is Confirmed, Unclear or Missing, with the client's words as proof.
+   **BriefGuard** warns at the side about conflicts, doubts and gaps.
 3. **Ask** up to five short questions. The client answers with a code such as `S1: 1B 2A`.
-4. **Brief:** edit it, copy it, and see whether it is ready to quote.
+4. **Brief:** edit it, copy it, print it or save it as PDF, and see whether it is ready to quote.
 
 Without the client's words or reply, a point is never Confirmed.
 
@@ -27,40 +28,23 @@ Without the client's words or reply, a point is never Confirmed.
 
 | Part | State |
 |---|---|
-| The four steps, the rules, questions, Reply Codes, editing, copying and saving | Live and tested |
-| Finding points with AI | Works, also on the live site, with Cloudflare's free plan. It can miss points, so check its answer. All visitors share the free daily limit |
+| The four steps, the rules, questions, Reply Codes, editing, copying and saving | Tested. The new interface is on the branch `final-ui` and not live yet |
+| Finding points with AI | Works on the live site, with Cloudflare's free plan. The newest version has not been tried with real AI yet. It can miss points, so check its answer. All visitors share the free daily limit |
 | Comparison with a plain chatbot on 20 requests | Run once. Unclear points called Confirmed: BriefReady 7 of 31, chatbot 24 of 31. But BriefReady missed 7 of 78 points, the chatbot 1. See [Testing](docs/TESTING.md#evaluation-on-20-requests) |
-
-## Try the demo login
-
-The home page leads to a demo with two connected logins. Every visitor gets a demo of their own.
-
-1. Press **Try the demo login**, then **Sign in as the developer**. Each client is listed separately.
-2. Open **Sunrise Bakery**. Their dashboard shows only their details, project and consequences.
-3. Open `/login` in a second tab and press **Sign in as Sunrise Bakery**. Choose **Order form**, which
-   shows what it adds to the work, and press **Send my answers**.
-4. The answer reaches the developer's tab within a few seconds. Both tabs list the consequence.
-5. As the developer, go to **3 Ask**, press **Make new questions** and agree. The client is then asked
-   for a clear yes.
-
-On another device, sign in with the code from the client's dashboard. There are no passwords, and anyone
-with a code can open that login, so use made-up details only. The demo is kept in the server's memory.
-It ends after a day without use or when the server restarts, for example when the free plan sleeps.
 
 ## Try the bakery example
 
-Open `/brief`, or press **Use it without a login** on the home page.
-
 1. Press **Bakery website**, then **Start by hand**.
 2. Copy `Maybe online orders` into **Client's exact words**, choose **Ordering**, and add it.
-3. Go to **3 Ask** and make the next questions. Copy the message if you like.
-4. Paste `S1: 1B 2B` as the reply, preview the changes and apply them. **Undo the last change**
+3. Press **Next: Ask the client**. This makes the questions. Copy them if you like.
+4. Choose **WhatsApp button** and **2 to 5 pages** on the cards, or paste `S1: 1B 2B` as the reply.
+   Preview the changes, compare Before and After, and apply them. **Undo the last change**
    brings the old state back.
-5. Go to **4 Brief**. Ordering is now confirmed, with the reply as its proof.
-6. Press **Edit** on a line and change it. It is marked "Edited by you", and its label stays the same.
-7. Press **Copy brief** or **Copy checklist**, then reload the page. Your work is still there.
+5. Press **Next: Brief**. Ordering is now confirmed, with the reply as its proof.
+6. Press the pencil next to a line and change it. It is marked "Edited by you", and its label stays the same.
+7. Press **Copy brief**, or **Print / Save as PDF**, then reload the page. Your work is still there.
 
-Without a login, your brief is saved in your browser only. **Delete my data** at the bottom of the page removes it.
+Your brief is saved in your browser only. **Delete my data** at the bottom of the page removes it.
 
 ## Turn on AI
 
@@ -79,7 +63,7 @@ BriefReady works without AI. To add it:
    - **Claude** by Anthropic. API use is paid, so set a spending limit in the Claude Console first.
 2. Copy `.env.example` to `.env` and fill in the values. Git ignores `.env`.
 3. Start the server with `--env-file .env` added to the command below.
-4. The first page now shows **Find points with AI**.
+4. The first page now shows **Analyse with BriefGuard**.
 
 On Render, add the same names under **Environment**. Never put the key in the code, in
 GitHub or in a chat.
@@ -139,7 +123,10 @@ are a draft until the team has reviewed them.
 .venv\Scripts\python evaluation/run_eval.py
 ```
 
-This checks our rules without AI and is free. Add `--ai` to see what the comparison with a plain
+This checks our rules without AI and is free. To see what real AI makes of the four examples on the first page, run
+`evaluation/try_requests.py`. It makes 8 calls and saves the real answers.
+
+Add `--ai` to see what the comparison with a plain
 chatbot would do, and `--ai --run` to run it. That makes 40 or more calls with the key in
 `.env`, which cost money unless your plan is free, and saves the real answers in `evaluation/results`.
 
@@ -175,8 +162,9 @@ Render's dashboard. This also turns off automatic updates, so turn them on again
 
 ## Limits
 
-- The rules know a list of English words, not meaning. In our own check they left 8 of 78 points
-  Confirmed although the wording was unclear. A person must check every point.
+- The rules know a list of English words, not meaning. In our own check they left some points
+  Confirmed although the wording was unclear, see [Testing](docs/TESTING.md). A person must check every point.
+- BriefGuard can miss problems and can warn for nothing. No warning does not prove that a brief is right.
 - Masking hides emails and phone numbers from AI, but not names or addresses.
 - A brief stays in one browser. It is not encrypted, and it cannot be shared or opened elsewhere.
 - Undo goes back one step and is gone after a reload.
@@ -184,19 +172,24 @@ Render's dashboard. This also turns off automatic updates, so turn them on again
   Check the preview before you press Apply.
 - BriefReady never suggests days or prices.
 
-More limits, the fixes we made and what comes next: [Round 3](docs/ROUND-3.md).
+More limits, the fixes we made and what comes next: [Fixes, limits and roadmap](docs/ROUND-3.md).
 
-## Round 3
+## Three improvements
 
-Live since 2027-01-01:
-
-- **What Changed view:** in **4 Brief**, the old value, the new value, and the reply or edit that caused it.
-- **Done-when Checks:** in **4 Brief**, one sentence for each confirmed item that says how to test it. You
+- **What Changed:** in **4 Brief**, the old value, the new value, and the reply or edit that caused it.
+- **Done when:** in **4 Brief**, one sentence under each confirmed item that says how to test it. You
   write it, or AI suggests it. A suggestion counts only after you accept it.
-- **Mistake Checker:** in **2 Review**, AI looks a second time for missed points, wrong meaning, disagreements
-  and guesses. It only warns. **Fix** takes you to the right place, and **Ignore** hides the warning.
+- **BriefGuard:** in **2 Review**, a panel next to the points. Rules check after every change. AI looks once
+  after the analysis, and again only when you press **Recheck**. Each warning says what is wrong, why it
+  matters and what the client wrote. **Ask client**, **Fix** and **Dismiss** leave the choice to you.
+
+## The hidden demo login
+
+An earlier version linked to a demo with connected logins for a developer and a client. The interface no
+longer links to it, because one simple flow is easier to understand. It still opens at `/login`. It has no
+passwords and is kept in the server's memory, so use made-up details only.
 
 ## Documents
 
 [Demo script](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Disclosures](docs/DISCLOSURES.md) ·
-[Testing](docs/TESTING.md) · [User test](docs/USER-TEST.md) · [Round 3](docs/ROUND-3.md) · [Contributions](docs/CONTRIBUTIONS.md)
+[Testing](docs/TESTING.md) · [User test](docs/USER-TEST.md) · [Fixes, limits and roadmap](docs/ROUND-3.md) · [Contributions](docs/CONTRIBUTIONS.md)

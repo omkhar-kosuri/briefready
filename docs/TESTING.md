@@ -25,6 +25,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Mistake Checker, every sentence | 480 passed | 50 passed | 86 passed (43 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | An open wish stays | 489 passed | 50 passed | 88 passed (44 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Home page and connected logins | 510 passed | 50 passed | 102 passed (51 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
+| 2027-01-01 | One flow with BriefGuard, branch `final-ui` | 600 passed | 50 passed | 122 passed (61 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -81,6 +82,8 @@ no keys. `npm ci` reported no known security problems. The Python packages were 
 
 ## Not tested yet
 
+- **The newest version (`final-ui`) with real AI, and on the live site.** All real AI results below are from
+  older versions. To fill this gap, run `evaluation/try_requests.py` with a key.
 - Running the Docker image on our own computers (Docker is not installed). Render builds and runs it.
 - Setting up the project on a computer that is not ours.
 - Real AI on more than a few requests, and how often it misses points.
@@ -193,7 +196,7 @@ fixed AI answers.
 
 ## Accessibility
 
-`accessibility.spec.ts` opens 12 states of the page and runs axe in each, at 320 px and 1440 px. It
+`accessibility.spec.ts` opens 15 states of the page and runs axe in each, at 320 px and 1440 px. It
 also looks for sideways scrolling and for controls smaller than 43 px. It found no problems. To check
 the test itself, we broke the page on purpose in three ways, and it reported 85 problems.
 
@@ -227,7 +230,10 @@ a server that never answered locked the page for good.
   Confirmed are 7 and 21.
 - One run on 20 requests that we wrote is a first sign, not proof.
 
-**Our rules without AI, 2027-01-01: 83 of 98 as expected.** The rules got the right quotes, all
+**Our rules without AI, newest version: 85 of 100 as expected.** Two expected labels were added when "Text and
+photos" became two items. Before the latest fixes it was 83 of 98, and the table below describes that run.
+
+**First run, 2027-01-01: 83 of 98 as expected.** The rules got the right quotes, all
 called Confirmed, and had to correct the labels. This does not measure AI.
 
 | Kind of difference | Count | Example |
