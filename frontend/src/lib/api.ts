@@ -8,16 +8,25 @@ const MAX_WAIT = 90_000
 /** The server read the data and refused it. Other errors may go away when you try again. */
 export class RefusedError extends Error {}
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+/** The sign-in code of the demo does not work any more. */
+export class SignedOutError extends Error {
+  override name = 'SignedOutError'
+}
+
+/** Someone else has changed the data in the meantime. */
+export class ConflictError extends Error {}
+
+export async function call<T>(path: string, body?: unknown, code = ''): Promise<T> {
   let response: Response
+  const headers: Record<string, string> = code ? { Authorization: `Bearer ${code}` } : {}
   try {
     response = await fetch(
       path,
       body === undefined
-        ? { signal: AbortSignal.timeout(MAX_WAIT) }
+        ? { headers, signal: AbortSignal.timeout(MAX_WAIT) }
         : {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { ...headers, 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
             signal: AbortSignal.timeout(MAX_WAIT),
           },
@@ -32,6 +41,8 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   if (!response.ok) {
     // The server writes its messages for users, so they can be shown as they are.
     const message = typeof data?.detail === 'string' ? data.detail : 'Something went wrong. Please try again.'
+    if (response.status === 401) throw new SignedOutError(message)
+    if (response.status === 409) throw new ConflictError(message)
     throw response.status === 422 || response.status === 413 ? new RefusedError(message) : new Error(message)
   }
   return data as T

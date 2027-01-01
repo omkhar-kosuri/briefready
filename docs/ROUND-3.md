@@ -72,5 +72,5 @@ promises, and nothing here is built.
 | 5. Save and open a brief as a file | Move a brief to another computer without an account | A saved file opens with every point and proof, and a damaged file is refused | Time |
 | 6. A second language | One language that somebody in the team speaks well | The same kind of tests as for English | Time |
 
-**Not planned:** login, a database, payments, or prices and schedules suggested by AI. The first three
+**Not planned** (a demo login without passwords was added later, see [Architecture](ARCHITECTURE.md#the-connected-demo)): real accounts, a database, payments, or prices and schedules suggested by AI. The first three
 add private data to protect, and the last one would be a guess shown as a fact.

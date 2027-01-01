@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -14,6 +14,8 @@ from .analyse import Analysis, analyse
 from .brief import Brief, build_brief
 from .checklist import ChecklistItem, all_checklists
 from .config import Settings, load_settings
+from .demo import DemoError, Demos
+from .demo_api import demo_routes
 from .llm import make_extractor
 from .llm.base import AIError, Extractor
 from .mistakes import find_mistakes
@@ -140,8 +142,15 @@ def create_app(
     async def ai_failed(_: Request, error: AIError):
         return JSONResponse({"detail": str(error)}, status_code=503)
 
+    @app.exception_handler(DemoError)
+    async def demo_problem(_: Request, error: DemoError):
+        return JSONResponse({"detail": str(error)}, status_code=error.status)
+
+    # Only the connected demo keeps projects on the server, in memory.
+    app.include_router(demo_routes(Demos(), visitor))
+
     # Each route below takes the whole project and returns a new one.
-    # Nothing is stored on the server between calls.
+    # These routes store nothing between calls.
 
     @app.get("/api/checklists")
     def checklists() -> dict[str, list[ChecklistItem]]:
@@ -208,6 +217,15 @@ def create_app(
 
     # The folder is absent until `npm run build` has run. The API still works then.
     if dist.is_dir():
+        # React shows these pages itself, so a reload must get the same file.
+        @app.get("/brief", include_in_schema=False)
+        @app.get("/login", include_in_schema=False)
+        @app.get("/client", include_in_schema=False)
+        @app.get("/developer", include_in_schema=False)
+        @app.get("/developer/{client_id}", include_in_schema=False)
+        def page() -> FileResponse:
+            return FileResponse(dist / "index.html")
+
         app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
 
     return app

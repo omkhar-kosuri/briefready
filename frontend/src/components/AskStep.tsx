@@ -10,10 +10,12 @@ type Props = {
   onAsk: () => void
   onEditSet: (set: QuestionSet) => void
   onPreview: (reply: string, pointId: string) => Promise<ReplyPreview | null>
-  onApply: (project: Project) => void
+  onApply: (project: Project) => Promise<boolean>
+  /** Filled in when the client has a login of their own and can answer there. */
+  clientName: string
 }
 
-export function AskStep({ project, onAsk, onEditSet, onPreview, onApply }: Props) {
+export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientName }: Props) {
   const openSet = project.question_sets.find((set) => set.state === 'open')
   const openCount = project.points.filter((point) => point.status !== 'confirmed').length
   const waiting = project.points.filter((point) => point.awaiting_confirmation)
@@ -43,7 +45,12 @@ export function AskStep({ project, onAsk, onEditSet, onPreview, onApply }: Props
                   {answered} of {openSet.questions.length} answered. The other answers can still come in.
                 </p>
               )}
-              <CopyBox label="Message for the client" text={questionMessage(openSet)} button="Copy questions" />
+              {clientName && (
+                <p className="notice">
+                  {clientName} sees these questions on their login. Answers arrive here by themselves.
+                </p>
+              )}
+              <CopyBox folded={clientName !== ''} label="Message for the client" text={questionMessage(openSet)} button="Copy questions" />
               <ExtraWork set={openSet} onChange={onEditSet} />
               <details>
                 <summary>Why we ask</summary>
@@ -63,7 +70,7 @@ export function AskStep({ project, onAsk, onEditSet, onPreview, onApply }: Props
           ) : (
             <div className="actions">
               <button type="button" className={openSet ? undefined : 'primary'} onClick={openSet ? replaceSet : onAsk}>
-                {openSet ? 'Make new questions' : 'Make the next questions'}
+                {openSet ? 'Make new questions' : clientName ? `Send the next questions to ${clientName}` : 'Make the next questions'}
               </button>
             </div>
           )}

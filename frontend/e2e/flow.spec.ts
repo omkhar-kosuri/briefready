@@ -110,7 +110,7 @@ test('an old preview cannot be applied after the questions change', async ({ pag
 })
 
 test('selected words become the quote', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Video reel' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
   await expect(page.locator('.counts')).toContainText('4 Missing')
@@ -126,7 +126,7 @@ test('selected words become the quote', async ({ page }) => {
 })
 
 test('words that are not in the request are refused', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
   await page.getByLabel('Client’s exact words').fill('We want a blog')

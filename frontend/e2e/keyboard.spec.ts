@@ -19,7 +19,7 @@ async function press(page: Page, name: string | RegExp) {
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 
 test('the whole flow works with the keyboard', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   await press(page, 'Bakery website')
   await press(page, 'Start by hand')
   await expect(heading(page)).toBeFocused()

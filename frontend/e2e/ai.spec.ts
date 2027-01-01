@@ -6,7 +6,7 @@ test.skip(Boolean(process.env.PUBLIC_URL), 'The public site has no fixed answers
 test.beforeEach(async ({ page }, info) => {
   // Each test is a different visitor, so the AI limit does not stop the tests.
   await page.setExtraHTTPHeaders({ 'X-Forwarded-For': info.testId })
-  await page.goto('http://127.0.0.1:8124/')
+  await page.goto('http://127.0.0.1:8124/brief')
 })
 
 // The pretend AI calls every point Confirmed, so these labels come from our rules.

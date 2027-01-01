@@ -1,0 +1,97 @@
+import { call } from './api'
+import type { Option, Project, ProjectType, Status } from './types'
+
+// These shapes mirror backend/app/demo.py and consequences.py. Change them together.
+export type Consequence = {
+  point_key: string
+  code: string
+  feature: string
+  consequence: string
+  scope: string
+  state: 'offered' | 'waiting' | 'discussing' | 'agreed' | 'declined'
+}
+
+export type ClientSummary = {
+  id: string
+  code: string
+  name: string
+  contact: string
+  project_name: string
+  project_type: ProjectType | null
+  counts: Record<Status, number>
+  unanswered: number
+  waiting: number
+  version: number
+  changed_by: 'developer' | 'client'
+}
+
+export type ClientRecord = ClientSummary & { project: Project | null; consequences: Consequence[] }
+
+export type AskedQuestion = {
+  number: number
+  text: string
+  why_it_matters: string
+  options: Option[]
+  answer: string
+  extra_work: Consequence | null
+}
+
+export type ClientView = {
+  name: string
+  contact: string
+  developer: string
+  project_name: string
+  request: string
+  set_number: number
+  questions: AskedQuestion[]
+  seen: string
+  consequences: Consequence[]
+  agreed: string[]
+  open: string[]
+}
+
+export type Me = { role: 'developer' | 'client'; name: string }
+export type GivenAnswer = { number: number; letter: string; words: string }
+export type NewClient = { name: string; contact: string; project_name: string }
+
+export const createDemo = () => call<{ code: string }>('/api/demo', {})
+export const getMe = (code: string) => call<Me>('/api/demo/me', undefined, code)
+export const deleteDemo = (code: string) => call<unknown>('/api/demo/delete', {}, code)
+export const getClients = (code: string) => call<ClientSummary[]>('/api/demo/clients', undefined, code)
+export const addClient = (code: string, client: NewClient) => call<ClientRecord>('/api/demo/clients', client, code)
+export const getClient = (code: string, id: string) => call<ClientRecord>(`/api/demo/clients/${id}`, undefined, code)
+export const saveProject = (code: string, id: string, version: number, project: Project) =>
+  call<ClientRecord>(`/api/demo/clients/${id}/project`, { version, project }, code)
+export const getMyProject = (code: string) => call<ClientView>('/api/demo/my-project', undefined, code)
+export const sendAnswers = (code: string, seen: string, answers: GivenAnswer[]) =>
+  call<ClientView>('/api/demo/my-project/answers', { seen, answers }, code)
+
+// Each tab has its own login, so the developer and a client can be open next to each other.
+// The browser only remembers which demo is yours.
+const LOGIN = 'briefready-login'
+const DEMO = 'briefready-demo'
+
+function read(storage: () => Storage, key: string): string {
+  try {
+    return storage().getItem(key) ?? ''
+  } catch {
+    return '' // the browser does not allow storage
+  }
+}
+
+function write(storage: () => Storage, key: string, value: string) {
+  try {
+    if (value) storage().setItem(key, value)
+    else storage().removeItem(key)
+  } catch {
+    // Without storage the login works until the page is reloaded.
+  }
+}
+
+export const readLogin = () => read(() => sessionStorage, LOGIN)
+export const keepLogin = (code: string) => write(() => sessionStorage, LOGIN, code)
+export const readDemo = () => read(() => localStorage, DEMO)
+export const keepDemo = (code: string) => write(() => localStorage, DEMO, code)
+
+/** Groups of four are easier to read and type: ABCD-EFGH-JKMN. */
+export const showCode = (code: string) => code.match(/.{1,4}/g)?.join('-') ?? ''

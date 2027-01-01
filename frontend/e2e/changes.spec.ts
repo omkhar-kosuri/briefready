@@ -6,7 +6,7 @@ const newest = (page: Page) => changes(page).getByRole('listitem').first()
 const open = (page: Page, step: string) => page.getByRole('button', { name: step, exact: true }).click()
 
 test('shows old value, new value and cause, and survives a reload', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await open(page, 'Start by hand')
   await open(page, '4 Brief')

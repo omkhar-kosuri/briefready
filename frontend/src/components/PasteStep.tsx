@@ -5,6 +5,7 @@ import { characterCount } from '../lib/text'
 import type { Project, ProjectType } from '../lib/types'
 import { ServerStatus } from './ServerStatus'
 import { StatusLabel } from './StatusLabel'
+import { StepHeading } from './StepHeading'
 
 const MIN = 10
 const MAX = 6000
@@ -15,10 +16,12 @@ type Props = {
   aiReading: boolean
   /** Saved work that could not be opened. Starting a new brief replaces it. */
   hasUnopenedWork: boolean
+  /** Filled in when this brief is shared with a client who has a login of their own. */
+  clientName: string
   onStart: (text: string, type: ProjectType, withAI: boolean) => void
 }
 
-export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart }: Props) {
+export function PasteStep({ project, health, aiReading, hasUnopenedWork, clientName, onStart }: Props) {
   const [text, setText] = useState(project?.original_request ?? '')
   const [type, setType] = useState<ProjectType>(project?.project_type ?? 'website')
   const [problem, setProblem] = useState('')
@@ -48,13 +51,17 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart
 
   return (
     <>
-      <div className="intro">
-        <h1 tabIndex={-1} className="intro-heading">Clear project briefs, with proof, before work starts</h1>
-        <p>
-          Paste a client’s request, check each point against their own words, and send short questions
-          about the rest.
-        </p>
-      </div>
+      {clientName ? (
+        <StepHeading>Client’s request</StepHeading>
+      ) : (
+        <div className="intro">
+          <h1 tabIndex={-1} className="intro-heading">Clear project briefs, with proof, before work starts</h1>
+          <p>
+            Paste a client’s request, check each point against their own words, and send short questions
+            about the rest.
+          </p>
+        </div>
+      )}
       <form
         className="stack"
         onSubmit={(event) => {
@@ -77,7 +84,10 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart
         />
         <p id="request-help" className="small">
           {characterCount(text).toLocaleString('en')} of 6,000 characters. Please leave out passwords and
-          other secrets. Your text is checked on our server but not stored there. Your work is saved in this browser.{' '}
+          other secrets.{' '}
+          {clientName
+            ? `This is a demo, so use made-up details only. ${clientName} sees this text on their login.`
+            : 'Your text is checked on our server but not stored there. Your work is saved in this browser.'}{' '}
           {aiName
             ? `If you use AI, ${aiName} reads your text and may store it, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses.`
             : 'No AI reads it.'}
@@ -146,7 +156,7 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart
             <dt>
               <StatusLabel status="missing" />
             </dt>
-            <dd>The client did not mention it, and the project needs it.</dd>
+            <dd>The project needs it, but no client words have been added for it yet.</dd>
           </div>
         </dl>
       </section>

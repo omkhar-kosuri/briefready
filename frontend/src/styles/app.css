@@ -465,3 +465,201 @@ footer.actions {
 .intro-heading:focus {
   outline: none;
 }
+
+/* The frame and the links */
+.top-bar .width {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-1);
+}
+
+.top-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+}
+
+.top-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--white);
+}
+
+.top-bar .brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Orange is hard to see on dark green. */
+.top-bar :focus-visible,
+.hero :focus-visible {
+  outline-color: var(--light-orange);
+}
+
+h3 {
+  margin: 0;
+  color: var(--dark-green);
+  font-size: 1rem;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--green);
+  border-radius: var(--touch-target);
+  color: var(--green);
+  text-align: center;
+  text-decoration: none;
+}
+
+a.button:hover {
+  text-decoration: underline;
+}
+
+a.button.light {
+  background: var(--white);
+  color: var(--dark-green);
+  font-weight: 700;
+}
+
+a.button.outline {
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The home page */
+.hero {
+  background: var(--dark-green);
+  color: var(--white);
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding-block: var(--space-4) calc(var(--space-4) * 1.5);
+}
+
+.hero-words {
+  gap: var(--space-2);
+  max-width: 36rem;
+  font-size: 1.125rem;
+}
+
+.hero-title {
+  color: var(--white);
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.hero-title:focus {
+  outline: none;
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text);
+}
+
+.sheet li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-1);
+  align-items: center;
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--grey);
+}
+
+.sheet .status-label {
+  justify-self: start;
+}
+
+.home {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+
+.measure {
+  max-width: 42rem;
+}
+
+@media (min-width: 64rem) {
+  .hero-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The demo logins */
+.clients {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-2);
+}
+
+.clients > li {
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+
+.values dd,
+.side {
+  overflow-wrap: anywhere;
+}
+
+.side {
+  gap: var(--space-2);
+}
+
+.side ul:not(.plain) {
+  padding-left: 1.25rem;
+}
+
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--grey);
+}
+
+.question legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+.adds-work {
+  margin-left: 1.5rem;
+  padding: var(--space-1);
+  border-radius: 0.5rem;
+  background: var(--light-orange);
+}
+
+@media (min-width: 64rem) {
+  .split.client {
+    grid-template-columns: 58fr 42fr;
+  }
+}

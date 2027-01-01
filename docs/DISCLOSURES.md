@@ -32,7 +32,8 @@ addresses are not hidden.
 
 Render, free plan. It runs the server and receives the text people paste while using the site. Render
 sends its traffic through Cloudflare. GitHub holds the code. The page loads nothing from other sites
-and sets no cookies. It keeps the brief in the browser's `localStorage`.
+and sets no cookies. It keeps the brief in the browser's `localStorage`. The connected demo is different: it
+keeps its projects in the server's memory for up to a day after the last use, and its codes in the browser.
 
 ## Libraries
 

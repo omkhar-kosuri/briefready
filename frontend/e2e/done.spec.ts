@@ -34,7 +34,7 @@ test.describe('with fixed AI answers', () => {
 
   test('AI suggests, rules refuse an invented number, and only Accept makes it count', async ({ page }, info) => {
     await page.setExtraHTTPHeaders({ 'X-Forwarded-For': info.testId })
-    await page.goto('http://127.0.0.1:8124/')
+    await page.goto('http://127.0.0.1:8124/brief')
     await press(page, 'Bakery website')
     await press(page, 'Find points with AI')
     await press(page, '4 Brief')
@@ -55,7 +55,7 @@ test.describe('with fixed AI answers', () => {
 
   test('when AI fails, the checks can still be written by hand', async ({ page }, info) => {
     await page.setExtraHTTPHeaders({ 'X-Forwarded-For': info.testId })
-    await page.goto('http://127.0.0.1:8124/')
+    await page.goto('http://127.0.0.1:8124/brief')
     await press(page, 'Bakery website')
     await press(page, 'Find points with AI')
     await press(page, '4 Brief')
