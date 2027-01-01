@@ -1,6 +1,6 @@
 import type { Analysis, Brief, Checklists, Project, ReplyPreview } from './types'
 
-export type Health = { status: string; ai_configured: boolean; ai_name: string }
+export type Health = { status: string; ai_configured: boolean; ai_name: string; ai_warning?: string }
 
 // The free server may need a minute to wake up, and AI up to a minute to answer.
 const MAX_WAIT = 90_000

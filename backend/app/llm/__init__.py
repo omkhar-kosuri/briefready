@@ -5,11 +5,12 @@ import logging
 from ..config import Settings
 from .base import Extractor
 from .claude import ClaudeExtractor
+from .gemini import GeminiExtractor
 from .groq import GroqExtractor
 
 log = logging.getLogger("uvicorn.error")
 
-PROVIDERS = {"anthropic": ClaudeExtractor, "groq": GroqExtractor}
+PROVIDERS = {"anthropic": ClaudeExtractor, "gemini": GeminiExtractor, "groq": GroqExtractor}
 
 
 def make_extractor(settings: Settings) -> Extractor | None:

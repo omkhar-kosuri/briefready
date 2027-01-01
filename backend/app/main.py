@@ -48,6 +48,7 @@ class Health(BaseModel):
     status: str
     ai_configured: bool
     ai_name: str  # who reads the text, for example "Claude by Anthropic"
+    ai_warning: str  # what users must know before they use this AI
 
 
 class ReplyInput(Model):
@@ -122,6 +123,7 @@ def create_app(
             status="ok",
             ai_configured=extractor is not None,
             ai_name=extractor.name if extractor else "",
+            ai_warning=extractor.warning if extractor else "",
         )
 
     @app.exception_handler(RequestValidationError)

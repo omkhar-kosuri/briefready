@@ -15,6 +15,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 7 | 346 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 8 | 347 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Groq added | 372 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Gemini added | 394 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -32,8 +33,8 @@ that does not answer, and two tabs.
 In the browser test, the pretend AI calls every bakery point Confirmed. The rules correct it.
 
 The AI tests use the real adapter and library with fixed answers, so they show that our code
-handles good, broken, late and refused answers from Claude and Groq. They do not show how well
-either one reads requests.
+handles good, broken, late and refused answers from Claude, Groq and Gemini. They do not show how
+well any of them reads requests.
 
 ## Public site
 

@@ -14,10 +14,12 @@ An AI model finds points in the request when the user presses
 **Find points with AI**. It is off on the live site, and no real call has been made yet. Model used:
 _to be filled in when the team chooses one_.
 
-The app supports two services. Only the one chosen in the settings is used.
+The app supports three services. Only the one chosen in the settings is used.
 
 - **Groq**, with the open model `openai/gpt-oss-120b` by OpenAI. By default Groq does not keep the
   text, except to fix faults or investigate abuse.
+- **Google Gemini**. On the free plan, Google uses the text to improve its products and people may
+  read it. We ask it not to store the conversation, but that does not change this. The app warns users.
 - **Claude** by Anthropic. Claude Opus 5.6 requires Anthropic to keep data for 30 days.
 
 The service receives the request with recognised emails and phone numbers hidden. Names and
@@ -39,6 +41,7 @@ Versions and licences were compared with the installed packages on 2027-01-01.
 | Pydantic | 2.14.4 | MIT | Checking data |
 | anthropic | 2.25.0 | Apache-2.0 | Calling Claude |
 | groq | 1.7.0 | Apache-2.0 | Calling Groq |
+| google-genai | 3.12.0 | Apache-2.0 | Calling Google Gemini |
 | Uvicorn | 0.58.0 | BSD-3-Clause | Running the server |
 | React, React DOM | 19.3.1 | MIT | Interface |
 | Vite | 8.4.6 | MIT | Building the interface |

@@ -51,6 +51,10 @@ BriefReady works without AI. To add it:
 1. Create an API key. You can choose:
    - **Groq**, with an open model. It has a free plan: 10 requests a minute and 100 a day for
      `openai/gpt-oss-120b` on 2027-01-01, shared by all visitors. Stay on the free plan and it costs nothing.
+   - **Google Gemini**, with `gemini-helium`. It has a free plan, but Google uses the text to improve
+     its products and people may read it. The app shows this warning. You must be 18 or older, and
+     Google does not allow the free plan for apps offered to users in the European Economic Area,
+     Switzerland or the United Kingdom.
    - **Claude** by Anthropic. API use is paid, so set a spending limit in the Claude Console first.
 2. Copy `.env.example` to `.env` and fill in the three values. Git ignores `.env`.
 3. Start the server with `--env-file .env` added to the command below.
@@ -122,8 +126,8 @@ chatbot would do, and `--ai --run` to run it. That makes 40 or more calls with t
 
 | Name | Meaning |
 |---|---|
-| `LLM_PROVIDER` | Which AI service to use. `groq` or `anthropic` |
-| `LLM_MODEL` | The model name, for example `openai/gpt-oss-120b` for Groq or `claude-opus-5-6` for Claude |
+| `LLM_PROVIDER` | Which AI service to use. `gemini`, `groq` or `anthropic` |
+| `LLM_MODEL` | The model name, for example `gemini-helium` for Gemini, `openai/gpt-oss-120b` for Groq or `claude-opus-5-6` for Claude |
 | `LLM_API_KEY` | The secret key. It stays on the server |
 | `PORT` | Port used inside Docker (8000 if not set) |
 

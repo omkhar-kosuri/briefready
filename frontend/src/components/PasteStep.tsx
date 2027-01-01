@@ -23,6 +23,7 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart
   const [type, setType] = useState<ProjectType>(project?.project_type ?? 'website')
   const [problem, setProblem] = useState('')
   const aiName = typeof health === 'object' && health.ai_configured ? health.ai_name : ''
+  const aiWarning = (aiName && typeof health === 'object' && health.ai_warning) || ''
   const hasWork =
     hasUnopenedWork ||
     (project !== null &&
@@ -100,9 +101,18 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart
           <option value="video">Video</option>
           <option value="general">Something else</option>
         </select>
+        {aiWarning && (
+          <p id="ai-warning" className="notice">
+            {aiWarning}
+          </p>
+        )}
         <div className="actions">
           {aiName && (
-            <button className="primary" disabled={aiReading}>
+            <button
+              className="primary"
+              disabled={aiReading}
+              aria-describedby={aiWarning ? 'ai-warning' : undefined}
+            >
               Find points with AI
             </button>
           )}

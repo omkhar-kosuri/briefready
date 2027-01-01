@@ -119,8 +119,8 @@ def find_match(expected: dict, points: list[dict]) -> dict | None:
 # The two sides
 
 
-# Groq's free plan allows only some text per minute. Without a pause, most calls would fail.
-PAUSES = {"groq": 40}
+# Free plans allow only some calls or text per minute. Without a pause, most calls would fail.
+PAUSES = {"groq": 40, "gemini": 15}
 
 
 def from_project(project: Project) -> list[dict]:

@@ -64,3 +64,11 @@ test('offers AI only when it is set up, and says who reads the text', async () =
   expect(await screen.findByText('Find points with AI')).toBeEnabled()
   expect(screen.getByText(/Claude by Anthropic reads your text/)).toBeVisible()
 })
+
+test('shows the warning of an AI that may use the text', async () => {
+  const warning = 'People may read it.'
+  serverAnswers({ status: 'ok', ai_configured: true, ai_name: 'Google Gemini', ai_warning: warning })
+  render(<App />)
+  expect(await screen.findByText('Find points with AI')).toHaveAccessibleDescription(warning)
+  expect(screen.getByText(warning)).toBeVisible()
+})

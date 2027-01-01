@@ -49,6 +49,7 @@ class Extractor(ABC):
     """A provider only has to say how one call is made."""
 
     name: str  # shown to users, so they know who reads their text
+    warning: str = ""  # shown next to the AI button when users must know something first
 
     def extract(self, masked_text: str, project_type: ProjectType) -> Extraction:
         system, message = build_prompt(masked_text, project_type)
