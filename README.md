@@ -87,6 +87,13 @@ docker build -t briefready .
 docker run --rm -p 8000:8000 briefready
 ```
 
+## Deploy on Render
+
+`render.yaml` holds the settings. In the Render dashboard choose **New**, then **Blueprint**,
+and pick this repository. Render builds the Dockerfile and updates the site after each push.
+
+The free plan sleeps after 15 minutes without visitors, so the next visit starts slowly.
+
 ## Documents
 
 [Architecture](docs/ARCHITECTURE.md) · [Disclosures](docs/DISCLOSURES.md) ·
