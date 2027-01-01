@@ -32,6 +32,7 @@ test('when AI fails, the app says so and uses our rules', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('AI has a problem right now. Our rules looked for points instead.')
   await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
   await expect(page.locator('.counts')).toContainText('1 Confirmed0 Unclear5 Missing')
+  await page.getByText('Add a point by hand').click()
   await expect(page.getByRole('button', { name: 'Add point' })).toBeVisible()
   await show(page, 'Request')
   await expect(page.locator('.request-text')).toHaveText('AI must fail. We need a website.')
