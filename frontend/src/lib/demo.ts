@@ -18,6 +18,8 @@ export type ClientSummary = {
   contact: string
   project_name: string
   project_type: ProjectType | null
+  /** The freelancer has begun with the request. */
+  started: boolean
   counts: Record<Status, number>
   unanswered: number
   waiting: number
@@ -42,6 +44,8 @@ export type ClientView = {
   developer: string
   project_name: string
   request: string
+  project_type: ProjectType | null
+  can_write: boolean
   set_number: number
   questions: AskedQuestion[]
   seen: string
@@ -54,6 +58,8 @@ export type Me = { role: 'developer' | 'client'; name: string }
 export type GivenAnswer = { number: number; letter: string; words: string }
 export type NewClient = { name: string; contact: string; project_name: string }
 
+export type NewRequest = { name: string; project_name: string; project_type: ProjectType; original_request: string }
+
 export const createDemo = () => call<{ code: string }>('/api/demo', {})
 export const getMe = (code: string) => call<Me>('/api/demo/me', undefined, code)
 export const deleteDemo = (code: string) => call<unknown>('/api/demo/delete', {}, code)
@@ -63,6 +69,7 @@ export const getClient = (code: string, id: string) => call<ClientRecord>(`/api/
 export const saveProject = (code: string, id: string, version: number, project: Project) =>
   call<ClientRecord>(`/api/demo/clients/${id}/project`, { version, project }, code)
 export const getMyProject = (code: string) => call<ClientView>('/api/demo/my-project', undefined, code)
+export const sendRequest = (code: string, request: NewRequest) => call<ClientView>('/api/demo/my-project/request', request, code)
 export const sendAnswers = (code: string, seen: string, answers: GivenAnswer[]) =>
   call<ClientView>('/api/demo/my-project/answers', { seen, answers }, code)
 
@@ -110,6 +117,26 @@ async function openOrCreate(): Promise<OwnDemo> {
   const { code } = await createDemo()
   keepDemo(code)
   return { code, clients: await getClients(code) }
+}
+
+const NEW_CLIENT = { name: 'New client', contact: 'New client', project_name: 'New project' }
+
+/** Short codes for trying the client's side. They open the sample clients of this browser only. */
+export const EXAMPLES = [
+  { code: 'NEW', title: 'Write your own request', text: 'Type what you need and send it to the freelancer.', client: '' },
+  { code: 'BAKERY', title: 'Bakery website', text: 'Answer five questions about an unclear request.', client: 'Sunrise Bakery' },
+  { code: 'GYM', title: 'Gym video', text: 'Say yes or no to extra work before it is added.', client: 'Pulse Gym' },
+  { code: 'MATHS', title: 'Maths club', text: 'Wait for questions, and see what is still open.', client: 'Bright Maths Club' },
+]
+
+/** The sign-in code behind one of the short codes. */
+export async function openExample({ client }: (typeof EXAMPLES)[number]): Promise<string> {
+  const { code, clients } = await openDemo()
+  const name = client || NEW_CLIENT.name
+  const known = clients.find((each) => each.name === name && (client || !each.project_type))
+  if (known) return known.code
+  if (client) throw new Error('This example is no longer there. Please try another one.')
+  return (await addClient(code, NEW_CLIENT)).code
 }
 
 // React can run an effect twice while developing. Both must get the same demo.

@@ -105,14 +105,15 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
             {problem}
           </p>
         )}
-        <div className="actions">
+        {/* A client's own request must not be replaced by an example. */}
+        {!(clientName && project) && <div className="actions">
           <span>Try an example:</span>
           {SAMPLES.map((sample) => (
             <button key={sample.name} type="button" onClick={() => useSample(sample)}>
               {sample.name}
             </button>
           ))}
-        </div>
+        </div>}
         <label htmlFor="type">Kind of project</label>
         <select id="type" value={type} onChange={(event) => setType(event.target.value as ProjectType)}>
           <option value="website">Website</option>

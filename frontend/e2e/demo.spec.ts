@@ -63,8 +63,10 @@ test('a client answers on their login, and the developer sees it with the conseq
 test('every client has a dashboard of their own', async ({ page }) => {
   await page.goto('/login')
   await button(page, 'Sign in as the developer').click()
-  await expect(page.getByLabel('Clients').getByRole('heading')).toHaveText(['Sunrise Bakery', 'Pulse Gym', 'Bright Maths Club'])
+  await expect(page.getByLabel('Clients').getByRole('heading')).toHaveText(['Bright Maths Club', 'Sunrise Bakery', 'Pulse Gym'])
   await expect(page.getByText('bakery website in one month')).toHaveCount(0)
+  await button(page, /^Waiting for client/).click()
+  await expect(page.getByLabel('Clients').getByRole('heading')).toHaveText(['Sunrise Bakery', 'Pulse Gym'])
   await page.getByRole('link', { name: 'Open Pulse Gym' }).click()
   await expect(page.locator('.request-text')).toContainText('cinematic reel')
   await expect(page.locator('main')).not.toContainText('bakery')
@@ -98,6 +100,50 @@ test('a new client gets a brief, and the code works on another device', async ({
   await button(phone, 'Sign in with the code').click()
   await expect(phone.getByText('How many pages do you need?')).toBeVisible()
   await phone.close()
+})
+
+test('a client writes a request with the code NEW, and the freelancer asks about it', async ({ page }) => {
+  await page.goto('/join')
+  await page.getByLabel('Your code').fill('new')
+  await button(page, 'Open my project').click()
+  await button(page, /^Send to/).click()
+  await expect(page.getByRole('alert')).toContainText('your name and the project name')
+  await page.getByLabel('Your name or business').fill('Fern Cafe')
+  await page.getByLabel('Project name').fill('Cafe website')
+  await page.getByLabel('What do you need?').fill('We need a modern website for our cafe.')
+  await expect(page.locator('.marked-text .vague')).toHaveText('modern')
+  await button(page, /^Send to/).click()
+  await expect(page.getByText('Your request was sent')).toBeVisible()
+
+  const opened = page.waitForEvent('popup')
+  await page.getByRole('link', { name: 'Open this project as the freelancer' }).click()
+  const freelancer = await opened
+  await expect(freelancer.getByLabel('Client’s request')).toHaveValue('We need a modern website for our cafe.')
+
+  // The client may change the request until the freelancer starts with it.
+  await button(page, 'Change my request').click()
+  await page.getByLabel('What do you need?').fill('We need a modern website for our cafe and a menu page.')
+  await button(page, /^Send to/).click()
+  await expect(freelancer.getByLabel('Client’s request')).toHaveValue(/and a menu page/, { timeout: 10_000 })
+
+  await button(freelancer, 'Start by hand').click()
+  await button(freelancer, '3 Ask').click()
+  await button(freelancer, 'Send the next questions to Fern Cafe').click()
+  await expect(page.getByText('How many pages do you need?')).toBeVisible({ timeout: 10_000 })
+  await expect(button(page, 'Change my request')).toHaveCount(0)
+  await page.getByLabel('2 to 5 pages').check()
+  await button(page, 'Send my answers').click()
+  await expect(freelancer.getByText('Fern Cafe answered.')).toBeVisible({ timeout: 10_000 })
+})
+
+test('every code to try opens its own example', async ({ page }) => {
+  for (const [code, title] of [['BAKERY', 'Bakery website'], ['GYM', 'Gym reel'], ['MATHS', 'Material for parents'], ['NEW', 'Write your request']]) {
+    await page.goto('/join')
+    await button(page, new RegExp(`^${code}`)).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!)
+    await noSidewaysScroll(page)
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((each) => each.id)).toEqual([])
+  }
 })
 
 async function otherDevice(browser: Browser, page: Page) {

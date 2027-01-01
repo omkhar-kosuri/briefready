@@ -31,12 +31,14 @@ type ShellProps = {
   onHome?: () => void
   /** The first page shows the logo itself, so it needs no bar. */
   noBar?: boolean
+  /** The freelancer's area has its menu at the side on a large screen. */
+  menuAtSide?: boolean
   children: ReactNode
 }
 
-export function Shell({ nav, onHome, noBar = false, children }: ShellProps) {
+export function Shell({ nav, onHome, noBar = false, menuAtSide = false, children }: ShellProps) {
   return (
-    <>
+    <div className={menuAtSide ? 'frame with-menu' : 'frame'}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -52,6 +54,6 @@ export function Shell({ nav, onHome, noBar = false, children }: ShellProps) {
       <main id="main" className="width" tabIndex={-1}>
         {children}
       </main>
-    </>
+    </div>
   )
 }

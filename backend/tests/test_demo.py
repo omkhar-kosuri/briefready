@@ -171,3 +171,34 @@ def test_a_code_can_be_typed_with_dashes_and_small_letters():
     demos = Demos()
     code = demos.create()
     assert demos.developer(f"{code[:4]}-{code[4:8]} {code[8:]}".lower())
+
+
+REQUEST = {"name": "Fern Cafe", "project_name": "Cafe website", "project_type": "website",
+           "original_request": "We need a modern website for our cafe soon."}
+
+
+def test_a_client_writes_their_own_request(login, developer):
+    new = login(developer, "/clients", {"name": "New", "contact": "Jo", "project_name": "New"}).json()
+    assert login(new["code"], "/my-project").json()["can_write"] is True
+    view = login(new["code"], "/my-project/request", REQUEST).json()
+    assert (view["request"], view["name"], view["can_write"]) == (REQUEST["original_request"], "Fern Cafe", True)
+    record = login(developer, f"/clients/{new['id']}").json()
+    assert (record["name"], record["started"], record["changed_by"]) == ("Fern Cafe", False, "client")
+
+    started = login(developer, f"/clients/{new['id']}/project", {"version": record["version"], "project": record["project"]}).json()
+    assert started["started"] is True
+    refused = login(new["code"], "/my-project/request", {**REQUEST, "original_request": "Something else entirely"})
+    assert refused.status_code == 409
+    assert login(new["code"], "/my-project").json()["request"] == REQUEST["original_request"]
+
+
+@pytest.mark.parametrize("change", [{"original_request": "short"}, {"original_request": "x" * 6001}, {"name": " "}, {"project_type": "app"}])
+def test_a_request_we_cannot_use_is_refused(login, developer, change):
+    new = login(developer, "/clients", {"name": "New", "contact": "Jo", "project_name": "New"}).json()
+    assert login(new["code"], "/my-project/request", {**REQUEST, **change}).status_code == 422
+    assert login(new["code"], "/my-project").json()["request"] == ""
+
+
+def test_only_a_client_can_write_a_request(login, developer, clients):
+    assert login(developer, "/my-project/request", REQUEST).status_code == 403
+    assert login(clients["Sunrise Bakery"]["code"], "/my-project/request", REQUEST).status_code == 409

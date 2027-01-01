@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
 from . import demo
-from .demo import ClientRecord, ClientSummary, ClientView, Demo, Demos, GivenAnswers, Me, NewClient, SaveProject
+from .demo import ClientRecord, ClientSummary, ClientView, Demo, Demos, GivenAnswers, Me, NewClient, NewRequest, SaveProject
 from .demo_samples import DEVELOPER
 from .models import Model
 from .rate_limit import RateLimiter
@@ -69,6 +69,10 @@ def demo_routes(demos: Demos, visitor: Callable[[Request], str]) -> APIRouter:
     @router.get("/my-project")
     def my_project(code: Code) -> ClientView:
         return demo.show_client(demos.client(code)[1])
+
+    @router.post("/my-project/request")
+    def write_request(new: NewRequest, code: Code) -> ClientView:
+        return demo.write_request(*demos.client(code), new)
 
     @router.post("/my-project/answers")
     def answer(given: GivenAnswers, code: Code) -> ClientView:

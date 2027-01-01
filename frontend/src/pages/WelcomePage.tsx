@@ -38,7 +38,7 @@ export function WelcomePage() {
           <section className="role" aria-labelledby="client-title">
             <img src="/client.webp" alt="" width="580" height="344" />
             <h2 id="client-title">I’m a Client</h2>
-            <p>Answer questions with your invitation code.</p>
+            <p>Write your request, or answer with your code.</p>
             <SiteLink to="/join" className="button">
               Continue as Client
               <Icon name="arrow" />

@@ -80,7 +80,7 @@ export function App({ shared, onInvited }: Props) {
   const isShared = shared !== undefined
   const clientName = shared?.record.name ?? ''
   const [checklists, setChecklists] = useState<Checklists | null>(null)
-  const [step, setStep] = useState<Step>(shared?.record.project ? 'Review' : 'Home')
+  const [step, setStep] = useState<Step>(shared?.record.started ? 'Review' : 'Home')
   const [problem, setProblem] = useState('')
   const [note, setNote] = useState('')
   const [aiReading, setAiReading] = useState(false)
@@ -137,7 +137,12 @@ export function App({ shared, onInvited }: Props) {
     setProject(record.project)
     setVersion(record.version)
     setPrevious(null)
-    if (record.changed_by === 'client') setNote(`${record.name} answered. The brief is up to date.`)
+    if (record.changed_by === 'client' && !record.started) {
+      // The form starts with the client's words, so it has to be drawn again.
+      setPasteKey((key) => key + 1)
+      setStep('Home')
+      setNote(`${record.name} sent a request. Read it, and then start the brief.`)
+    } else if (record.changed_by === 'client') setNote(`${record.name} answered. The brief is up to date.`)
   }, [record, version])
 
   useEffect(() => {
@@ -421,11 +426,14 @@ export function App({ shared, onInvited }: Props) {
     if (made) onInvited?.(made.code, made.id)
   }
 
+  // A client's new request has no points before the freelancer starts with it.
+  const hasPoints = project !== null && project.points.length > 0
+
   const page = (
     <>
       <Steps
         current={step}
-        canLeaveHome={project !== null}
+        canLeaveHome={hasPoints}
         onChoose={choose}
       />
       {problem && (
@@ -519,7 +527,7 @@ export function App({ shared, onInvited }: Props) {
             onSuggest={suggest}
           />
         )}
-        {step === 'Home' && project && <NextBar label="Next: Review" onNext={() => choose('Review')} />}
+        {step === 'Home' && hasPoints && <NextBar label="Next: Review" onNext={() => choose('Review')} />}
         {step === 'Review' && <NextBar label="Next: Ask the client" onNext={() => void goToAsk()} />}
         {step === 'Ask' && <NextBar label="Next: Brief" onNext={() => choose('Brief')} />}
         {step === 'Brief' && openCount > 0 && <NextBar label={`Next: Ask about ${openPoints(openCount)}`} onNext={() => void goToAsk()} />}
@@ -533,7 +541,7 @@ export function App({ shared, onInvited }: Props) {
           </footer>
         )}
       </fieldset>
-      <Assistant project={project} health={health} onGo={(next) => choose(project ? next : 'Home')} />
+      <Assistant project={project} health={health} onGo={(next) => choose(hasPoints ? next : 'Home')} />
     </>
   )
   if (isShared) return page

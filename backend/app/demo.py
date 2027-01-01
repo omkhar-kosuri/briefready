@@ -16,7 +16,7 @@ from pydantic import Field
 from .brief import open_line, words_of
 from .consequences import Consequence, list_consequences
 from .demo_samples import DEVELOPER, sample_clients
-from .models import Model, Option, PastChange, Point, Project, ProjectType, Question, QuestionSet, Status
+from .models import MAX_REQUEST, Model, Option, PastChange, Point, Project, ProjectType, Question, QuestionSet, Status
 from .replies import preview_reply
 from .reply_codes import ReplyError, read_codes
 from .verify import check_points
@@ -81,6 +81,7 @@ class ClientSummary(Model):
     contact: str
     project_name: str
     project_type: ProjectType | None
+    started: bool  # the freelancer has begun with the request
     counts: dict[Status, int]
     unanswered: int  # questions that wait for the client
     waiting: int  # extra work that the client has not agreed to yet
@@ -112,6 +113,8 @@ class ClientView(Model):
     developer: str
     project_name: str
     request: str
+    project_type: ProjectType | None
+    can_write: bool  # until the freelancer has started with the request
     set_number: int
     questions: list[AskedQuestion]
     seen: str  # changes when the questions change, so nobody agrees to words they have not read
@@ -124,6 +127,14 @@ class NewClient(Model):
     name: Name
     contact: Name
     project_name: Name
+
+
+class NewRequest(Model):
+    name: Name
+    project_name: Name
+    project_type: ProjectType
+    # At least 10 characters without the outer spaces, like Project.
+    original_request: Annotated[str, Field(max_length=MAX_REQUEST, pattern=r"(?s)\S.{8,}\S")]
 
 
 class SaveProject(Model):
@@ -245,6 +256,7 @@ def show_summary(client: Client) -> ClientSummary:
     return ClientSummary(
         id=client.id, code=client.code, name=client.name, contact=client.contact, project_name=client.project_name,
         project_type=project.project_type if project else None,
+        started=is_started(project),
         counts={status: sum(point.status == status for point in points) for status in STATUS_WORDS},
         unanswered=sum(not question.answer for question in open_set.questions) if open_set else 0,
         waiting=sum(point.awaiting_confirmation for point in points),
@@ -267,6 +279,24 @@ def show_record(client: Client) -> ClientRecord:
 def find_open_set(project: Project | None) -> QuestionSet | None:
     sets = project.question_sets if project else []
     return next((each for each in sets if each.state == "open"), None)
+
+
+def is_started(project: Project | None) -> bool:
+    """A request from a client has no points at all before the freelancer opens it."""
+    return bool(project and project.points)
+
+
+def write_request(demo: Demo, client: Client, new: NewRequest) -> ClientView:
+    """Keep the client's own words. Reading them, with or without AI, is the freelancer's step."""
+    project = Project(original_request=new.original_request, project_type=new.project_type)
+    with demo.lock:
+        if is_started(client.read()):
+            raise DemoError(409, f"{DEVELOPER} has already started with your request, so it cannot be changed here.")
+        if client.contact == client.name:  # nobody has named a separate contact person
+            client.contact = new.name.strip()
+        client.name, client.project_name = new.name.strip(), new.project_name.strip()
+        client.project, client.version, client.changed_by = project.model_dump_json(), client.version + 1, "client"
+        return show_client(client)
 
 
 def fingerprint(question_set: QuestionSet | None) -> str:
@@ -292,6 +322,8 @@ def show_client(client: Client) -> ClientView:
     return ClientView(
         name=client.name, contact=client.contact, developer=DEVELOPER, project_name=client.project_name,
         request=project.original_request if project else "",
+        project_type=project.project_type if project else None,
+        can_write=not is_started(project),
         set_number=open_set.number if open_set else 0,
         questions=[asked(question) for question in open_set.questions] if open_set else [],
         seen=fingerprint(open_set),
