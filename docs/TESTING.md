@@ -244,7 +244,7 @@ Limits of this evaluation:
 
 ## User feedback
 
-To be completed with real people only.
+To be completed with real people only. The task and the questions are in [User test](USER-TEST.md).
 
 | Date | Tester | Task | Sent the questions easily? | What they said | What we changed |
 |---|---|---|---|---|---|

@@ -181,4 +181,4 @@ Live since 2027-01-01:
 ## Documents
 
 [Demo script](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Disclosures](docs/DISCLOSURES.md) ·
-[Testing](docs/TESTING.md) · [Round 3](docs/ROUND-3.md) · [Contributions](docs/CONTRIBUTIONS.md)
+[Testing](docs/TESTING.md) · [User test](docs/USER-TEST.md) · [Round 3](docs/ROUND-3.md) · [Contributions](docs/CONTRIBUTIONS.md)

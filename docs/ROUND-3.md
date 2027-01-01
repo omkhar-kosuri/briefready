@@ -38,6 +38,9 @@ ignore instructions.
 - The Mistake Checker can miss gaps and can warn for nothing. After our last change it found a missing
   menu page in 7 of 7 tries, but in 1 of 15 tries it warned about a sentence that asks for nothing.
 - It works for English requests.
+- An answer can replace an open wish. We saw this once: the client wrote "maybe they can also book online",
+  AI filed it under "Main features", and the answer "Read about us" to the question about features took its
+  place in the brief. The preview shows the change, but not clearly that the wish is gone.
 
 **How we measured**
 
