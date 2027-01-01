@@ -159,3 +159,28 @@ def test_a_detail_with_a_checklist_name_does_not_hide_the_main_item():
     extractor = extractor_with(lambda _: message(answer([length], "video", "30 second video")))
     project = analyse(Project(original_request="A 30 second video", project_type="video"), extractor).project
     assert [p.evidence.quote for p in project.points if p.evidence] == ["30 second video", "30 second"]
+
+
+@pytest.mark.parametrize(
+    ("ai_title", "quote", "title", "value"),
+    [
+        ("Blog with weekly posts and comments", "a blog", "A blog", ""),
+        ("Ten page blog", "a blog", "A blog", ""),
+        ("Blog page", "a blog", "Blog page", ""),
+        ("Online ordering", "online orders", "Online ordering", ""),
+        ("Colour preference", "I like green", "Colour preference", "I like green"),
+    ],
+)
+def test_the_name_of_a_point_adds_nothing_to_the_clients_words(ai_title, quote, title, value):
+    project = analyse_text(f"We need this: {quote}.", [("custom", "feature", ai_title, "confirmed", False, quote)])
+    point = find(project, "custom")
+    assert (point.title, point.value, point.status) == (title, value, "confirmed")
+
+
+def test_a_removed_item_does_not_reach_the_brief_as_wanted():
+    request = "We initially wanted payment integration, but we have decided to remove it. We might reconsider it next year."
+    wanted = ("payment", "feature", "Payment", "confirmed", False, "payment integration")
+    assert find(analyse_text(request, [wanted]), "payment").status == "unclear"
+    removed = ("payment", "feature", "Payment", "confirmed", True, request.split(".")[0])
+    point = find(analyse_text(request, [removed]), "payment")
+    assert (point.status, point.excluded, point.value) == ("confirmed", True, "")

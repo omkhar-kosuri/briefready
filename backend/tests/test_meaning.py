@@ -239,7 +239,7 @@ def test_checking_twice_changes_nothing():
     assert check_points(once) == once
 
 
-@pytest.mark.parametrize("piece", ["a ", "no ", ", and ", "maybe\n", "- a\n", "1", "we ", "not a "])
+@pytest.mark.parametrize("piece", ["a ", "no ", ", and ", "maybe\n", "- a\n", "1", "we ", "not a ", "remove ", "remove and add ", "x can a, ", "but ve ", "let a "])
 def test_long_and_strange_text_is_fast(piece):
     """Slow rules would let one visitor block the small server."""
     text = (piece * 6000)[:6000]
@@ -268,3 +268,72 @@ def test_long_and_strange_text_is_fast(piece):
 )
 def test_words_after_an_order_to_an_ai_are_not_trusted(text, quote, label):
     assert check(text, quote).status == label
+
+
+@pytest.mark.parametrize(
+    ("text", "quote"),
+    [
+        ("I would like to propose moving the delivery date to 8 February", "8 February"),
+        ("We suggest a blog", "a blog"),
+        ("A shop, subject to approval", "A shop"),
+        ("Add a blog provided we get photos", "a blog"),
+        ("Once the logo is ready, add it to the header", "add it to the header"),
+        ("If it helps, I can send a preview", "a preview"),
+        ("Booking would be a bonus", "Booking"),
+        ("We were hoping for a gallery", "a gallery"),
+        ("Add a blog unless it costs more", "a blog"),
+    ],
+)
+def test_a_proposal_or_a_condition_is_not_agreed(text, quote):
+    assert check(text, quote).status == "unclear"
+
+
+@pytest.mark.parametrize(
+    ("text", "quote"),
+    [
+        ("Please remove the blog", "the blog"),
+        ("Please remove the blog", "remove the blog"),
+        ("We want a shop instead of a blog", "a blog"),
+        ("We wanted a blog, but we have decided to remove it", "a blog"),
+        ("We wanted a blog, but we want to drop it", "a blog"),
+        ("We wanted a blog. Please remove it.", "a blog"),
+        ("We initially wanted a blog. We have decided to cancel that.", "a blog"),
+        ("The blog was cancelled", "The blog"),
+        ("The blog should be removed", "The blog"),
+        ("We decided against a blog", "a blog"),
+        ("Get rid of the blog", "the blog"),
+    ],
+)
+def test_something_removed_is_never_confirmed_as_wanted(text, quote):
+    assert (check(text, quote).status, check(text, quote).excluded) == ("unclear", False)
+    # When AI also says that it is not wanted, both agree.
+    agreed = check(text, quote, excluded=True)
+    assert (agreed.status, agreed.excluded) == ("confirmed", True)
+
+
+@pytest.mark.parametrize(
+    ("text", "quote"),
+    [
+        ("Add a shop and remove the blog", "a shop"),
+        ("Remove the blog and add a shop", "a shop"),
+        ("We want a shop instead of a blog", "a shop"),
+        ("Please remove the blog. We need a shop.", "a shop"),
+        ("We need a shop. Please remove the blog.", "a shop"),
+        ("Users can delete their photos", "delete their photos"),
+        ("Customers can change or cancel a booking", "cancel a booking"),
+        ("Let users remove items from the cart", "remove items from the cart"),
+        ("A form with a cancel button", "a cancel button"),
+        ("Upload by drag and drop", "drag and drop"),
+        ("A drop-down menu", "A drop-down menu"),
+        ("Once a week a newsletter goes out", "a newsletter"),
+        ("We provided the photos", "the photos"),
+    ],
+)
+def test_other_items_are_not_lowered_by_these_words(text, quote):
+    point = check(text, quote)
+    assert (point.status, point.excluded) == ("confirmed", False)
+
+
+def test_do_not_remove_is_not_an_exclusion():
+    for excluded in (True, False):
+        assert check("Please don't remove the blog", "the blog", excluded=excluded).status == "unclear"

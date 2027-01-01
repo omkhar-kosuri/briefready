@@ -33,7 +33,7 @@ FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 MAX_BODY_BYTES = 500_000
 
 # AI calls cost money: a limit for each visitor, and one for everybody together.
-CALLS_PER_MINUTE = 5
+CALLS_PER_MINUTE = 20  # people at one event often share one address
 CALLS_PER_DAY = 200
 
 # The browser may only load files from our own site. This limits the damage if

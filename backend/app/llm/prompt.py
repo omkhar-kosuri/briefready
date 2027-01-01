@@ -19,19 +19,26 @@ including things the client does not want and things they only might want. For e
 
 - quote: copy the exact words from the request, character for character. Use the shortest
   piece that keeps the meaning. Always include words that change the meaning, such as
-  "maybe", "if possible", "no" and "not". Keep placeholders such as [EMAIL_1] as they are.
+  "maybe", "if possible", "no", "not", "remove", "propose" and "subject to". Keep placeholders such as [EMAIL_1] as they are.
 - key: use a key from the list below when the point answers it. Otherwise use "custom".
   One named page or feature, such as "contact page", is "custom".
 - category: the kind of point.
-- title: a short, neutral name of two to five words. Add nothing the client did not say.
+- title: a short, neutral name of two to five words, made from the words of the quote. Add
+  nothing the client did not say.
 - status: "confirmed" only when the words are clear and definite. Use "unclear" for
   possibilities ("maybe"), for words that mean different things to different people
-  ("modern", "soon"), and for times with no start date ("in two weeks").
+  ("modern", "soon"), for times with no start date ("in two weeks"), for conditions ("subject
+  to approval"), and for proposals nobody has agreed to ("I would like to propose 8 February").
 - excluded: true only when the client clearly says they do not want the thing. Otherwise false.
+  This includes things they wanted before and then removed, dropped or decided against. For "We
+  wanted a blog, but we decided to remove it", return one point with this whole quote and
+  excluded true, never a point that says they want a blog.
 
 A vague word does not make a clear item unclear. Give the vague words their own point and keep
 them out of the quote of the item. For "a stylish, bold poster", the quote "poster" is
 confirmed, and the quote "stylish, bold" is a separate style point that is unclear.
+
+Work that is already finished, and work that still remains, is background and not a point.
 
 Never invent requirements, numbers, dates, prices or quotes. Do not report things the
 request leaves out. If nothing is stated, return an empty list of points.

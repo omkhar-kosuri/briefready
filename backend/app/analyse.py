@@ -1,5 +1,7 @@
 """Turns a request into checked points with the help of AI."""
 
+import re
+
 from .checklist import find_item
 from .llm.base import ExtractedPoint, Extractor
 from .masking import mask, restore
@@ -8,6 +10,15 @@ from .models import MAX_REQUEST, Evidence, Model, Point, Project, ProjectType
 from .verify import check_points
 
 MAX_AI_POINTS = 60
+
+WORD = re.compile(r"[^\W_]+")
+SMALL_WORDS = set("a an the and or of for to in on with by from at as is are be page pages feature item".split())
+# These name the kind of point and add nothing to what the client asked for.
+NAMING_WORDS = set(
+    "amount audience budget choice color colour contact content contents date deadline delivery design duration "
+    "file format language languages length limit location mood music number person platform preference "
+    "requirement responsibility size style target text time timeline timing tone type wish".split()
+)
 
 
 class Analysis(Model):
@@ -32,18 +43,51 @@ def to_point(found: ExtractedPoint, originals: dict[str, str], project: Project)
     quote = restore(found.quote, originals)[:MAX_REQUEST]
     is_real = bool(quote.strip()) and quote in project.original_request
     item = find_item(project.project_type, found.key)
-    title = item.title if item else restore(found.title, originals).strip()
+    title, value = (item.title, quote) if item else name_for(restore(found.title, originals).strip(), quote)
     return Point(
         key=item.key if item else "custom",
         category=item.category if item else found.category,
         title=title[:120] or "Unnamed point",
         # Like in manual mode, the answer to a checklist item is the client's own words.
         # Words the client never wrote must not appear as an answer.
-        value=quote if is_real and item and not found.excluded else "",
+        value=value if is_real and not found.excluded else "",
         status=found.status,
         excluded=found.excluded,
         evidence=Evidence(source="request", quote=quote) if quote.strip() else None,
     )
+
+
+def name_for(ai_title: str, quote: str) -> tuple[str, str]:
+    """Return a name for a point outside the checklist, and its value.
+
+    The name goes into the brief, so AI may not add anything to it. "Blog with comments" for the
+    words "a blog" becomes "A blog". A name such as "Colour preference" is fine next to "green".
+    """
+    if not quote.strip():
+        return ai_title, ""
+    known = [word.casefold() for word in WORD.findall(quote)]
+    added = [
+        word for word in (each.casefold() for each in WORD.findall(ai_title))
+        if word not in SMALL_WORDS and not any(same_word(word, other) for other in known)
+    ]
+    if ai_title and not added:
+        return ai_title, ""
+    if ai_title and set(added) <= NAMING_WORDS:
+        return ai_title, quote
+    own_words = " ".join(quote.split())
+    return own_words[0].upper() + own_words[1:], ""
+
+
+def same_word(one: str, other: str) -> bool:
+    """Also true for forms of a word, such as "orders" and "ordering"."""
+    if one == other:
+        return True
+    shared = 0
+    for first, second in zip(one, other):
+        if first != second:
+            break
+        shared += 1
+    return shared >= max(4, min(len(one), len(other)) - 1)
 
 
 def add_main_item(quote: str, project: Project) -> None:
