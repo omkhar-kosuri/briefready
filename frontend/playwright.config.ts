@@ -8,11 +8,14 @@ const python =
 
 const port = 8123
 
+// Set PUBLIC_URL to test the deployed site instead of this computer.
+const publicUrl = process.env.PUBLIC_URL
+
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL: `http://127.0.0.1:${port}` },
+  use: { baseURL: publicUrl ?? `http://127.0.0.1:${port}` },
   // The browser tests use the real setup: FastAPI serving the built React files.
-  webServer: {
+  webServer: publicUrl ? undefined : {
     command: `"${python}" -m uvicorn app.main:app --app-dir ../backend --port ${port}`,
     url: `http://127.0.0.1:${port}/api/health`,
     // Blank settings make the tests behave the same on every computer.

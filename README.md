@@ -7,14 +7,14 @@ brief, where every confirmed point shows the client's own words.
 
 **AI proposes, rules verify, people approve.**
 
-**Live link:** not deployed yet
+**Live link:** https://briefready-civ4.onrender.com (the first visit can take about a minute)
 
 ## Progress
 
 | Phase | What it adds | State |
 |---|---|---|
-| 1 | Running skeleton: FastAPI serves React, tests, Dockerfile | Done (Docker image not yet tested) |
-| 2 | Full flow without AI, first deployment | Flow done, not deployed yet |
+| 1 | Running skeleton: FastAPI serves React, tests, Dockerfile | Done |
+| 2 | Full flow without AI, first deployment | Done |
 | 3 | AI extraction | Not started |
 | 4 | Verification rules | Not started |
 | 5 | Questions, Reply Codes, Consequence Preview | Not started |
@@ -67,6 +67,12 @@ npm --prefix frontend run e2e
 
 The last command tests the built app in a real browser, so build first. The first time,
 install that browser from the `frontend` folder: `npx playwright install chromium`.
+
+To run the browser tests against the public site instead of your computer:
+
+```powershell
+$env:PUBLIC_URL = "https://briefready-civ4.onrender.com"; npm --prefix frontend run e2e; Remove-Item Env:PUBLIC_URL
+```
 
 ## Environment variables
 

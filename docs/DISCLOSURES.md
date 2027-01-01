@@ -12,6 +12,10 @@
 
 None yet. Claude by Anthropic is planned for phase 3, and the exact model will be listed here.
 
+## Hosting
+
+Render, free plan. It runs the server and receives the text people paste while using the site.
+
 ## Libraries
 
 | Library | Version | Licence | Used for |

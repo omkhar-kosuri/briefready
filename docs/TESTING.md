@@ -9,10 +9,16 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 1 | 8 passed | 11 passed | 6 passed (3 tests at 360 px and 1440 px) | Windows 11, Python 3.13, Node 20.19 |
 | 2027-01-01 | 2 | 61 passed | 19 passed | 14 passed (7 tests at 360 px and 1440 px) | Same |
 
+## Public site
+
+2027-01-01: the first version, commit `c2bcf91`, was built from the Dockerfile by Render. All
+14 Playwright tests passed on https://briefready-civ4.onrender.com, each in a fresh browser
+session without sign-in. HTTPS, the security headers and the "no copy kept" header were checked.
+
 ## Not tested yet
 
-- Building and running the Docker image (Docker was not installed). The same folder layout
-  and start command were run without Docker and worked.
+- Running the Docker image on our own computers (Docker is not installed).
+
 - Screen readers, and browsers other than Chromium.
 
 ## Evaluation on 20 requests
