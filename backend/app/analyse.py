@@ -22,6 +22,19 @@ NAMING_WORDS = set(
 )
 
 
+LANGUAGES = set(
+    "english hindi telugu tamil kannada malayalam marathi bengali gujarati punjabi urdu odia assamese sanskrit spanish "
+    "french german italian portuguese dutch arabic chinese mandarin japanese korean russian turkish".split()
+)
+LANGUAGE_FILLER = set("it its in only both all language must should be is and or the text content site website page pages video written".split())
+LOOK = rf"(?:(?:very|really)\s+)?{VAGUE_LOOK.pattern}"
+# Vague words that stand right before the thing itself, as in "a simple, modern website".
+LOOK_BEFORE = re.compile(
+    rf"{LOOK}(?:\s*(?:,|and|&)*\s*{LOOK})*\s+(?!(?:and|or|but|on|for|in|with|at|to|that|which|by|from|enough|as|when|if|so)\b)(?=\w)",
+    re.IGNORECASE,
+)
+
+
 class Analysis(Model):
     project: Project
     suggested_type: ProjectType  # the kind of project AI thinks this is
@@ -38,6 +51,7 @@ def analyse(project: Project, extractor: Extractor) -> Analysis:
     split_not_only(project)
     split_text_and_photos(project)
     add_hidden_style(project)
+    name_without_looks(project)
     return Analysis(project=check_points(project), suggested_type=extraction.project_type)
 
 
@@ -46,6 +60,10 @@ def to_point(found: ExtractedPoint, originals: dict[str, str], project: Project)
     quote = restore(found.quote, originals)[:MAX_REQUEST]
     is_real = bool(quote.strip()) and quote in project.original_request
     quote = whole_quote(quote, project.original_request)
+    if is_real and is_language(quote) and found.key in ("style", "custom"):
+        # AI likes to call this a style.
+        return Point(key="custom", category="constraint", title="Language", value="" if found.excluded else quote,
+                     status=found.status, excluded=found.excluded, evidence=Evidence(source="request", quote=quote))
     item = find_item(project.project_type, topic_key(found.key, quote, project))
     title, value = (item.title, quote) if item else name_for(restore(found.title, originals).strip(), quote)
     return Point(
@@ -59,6 +77,31 @@ def to_point(found: ExtractedPoint, originals: dict[str, str], project: Project)
         excluded=found.excluded,
         evidence=Evidence(source="request", quote=quote) if quote.strip() else None,
     )
+
+
+def is_language(quote: str) -> bool:
+    """Only when the words say nothing else, as in "must be in English"."""
+    said = {word.casefold() for word in WORD.findall(quote)}
+    return bool(said & LANGUAGES) and said <= LANGUAGES | LANGUAGE_FILLER
+
+
+def name_without_looks(project: Project) -> None:
+    """Call "a modern website" just "Website", when another point already asks about "modern".
+
+    The quote stays whole. Words that nobody asks about stay in the name, so they are never lost.
+    """
+    asked = " ".join(
+        point.evidence.quote.casefold() for point in project.points if point.category == "style" and point.evidence
+    )
+    for point in project.points:
+        if point.category not in ("deliverable", "feature") or point.excluded:
+            continue
+        field = "title" if point.key == "custom" else "value" if point.key in ("deliverable", "features") else ""
+        words = getattr(point, field) if field else ""
+        looks = [each.group().casefold() for each in VAGUE_LOOK.finditer(words)]
+        shorter = LOOK_BEFORE.sub("", words).strip()
+        if shorter and shorter != words and all(re.search(rf"\b{re.escape(each)}\b", asked) for each in looks):
+            setattr(point, field, shorter[0].upper() + shorter[1:] if field == "title" else shorter)
 
 
 def name_for(ai_title: str, quote: str) -> tuple[str, str]:

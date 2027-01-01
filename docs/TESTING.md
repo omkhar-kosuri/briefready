@@ -28,6 +28,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | One flow with BriefGuard, branch `final-ui` | 600 passed | 50 passed | 122 passed (61 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
 | 2027-01-01 | First page, clear message and assistant, branch `final-ui` | 616 passed | 50 passed | 134 passed (67 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Red underlines, new Review and Brief, approvals, branch `final-ui` | 630 passed | 52 passed | 142 passed (71 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Clearer names in the brief, branch `final-ui` | 643 passed | 52 passed | 142 passed | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -183,6 +184,12 @@ read clumsily with these answers, for example "Main features: menu page", and wa
 BriefGuard check 3 to 13. The labels were the same as above in the places that matter. "Trending music" and "fast
 loading" stayed Confirmed with a note, and AI again gave no extra warning. The answers are in
 [examples-live-2027-01-01-second.json](../evaluation/results/examples-live-2027-01-01-second.json).
+
+**The example of the problem statement, and a detailed request, on the live site, `9413fb0`, 2027-01-01:** one try each.
+"Build a modern website quickly" gave "modern" and "quickly" as Unclear, and pages, text, photos and approver as Missing. In the
+detailed request AI found 8 stated points, but missed that the manager also sends the photos, so the app asks about them.
+Three names read badly: the checklist said "modern website", "in English" was a Visual style, and one line said "Budget:
+Budget is". These were corrected afterwards, with tests, and not tried with real AI since.
 
 **The Mistake Checker often misses a gap, 2027-01-01.** While preparing the demo we repeated the bakery
 example with the menu page removed. AI noticed it in 2 of 5 tries on our computer and not in 1 more try

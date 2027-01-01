@@ -4,6 +4,7 @@ These are the user's words, never the client's, so they cannot change a label. A
 from AI counts only after the user accepts it.
 """
 
+import re
 from typing import Literal
 
 from .models import Model, Point, Project
@@ -20,7 +21,15 @@ class DoneItem(Model):
 
 
 def words_of(point: Point) -> str:
-    return f"{point.title}: {point.value}" if point.value else point.title
+    """The point as one line of the brief."""
+    if not point.value:
+        return point.title
+    if point.key in ("features", "deliverable") and point.evidence and point.evidence.source == "request":
+        # "Main features: contact form" says no more than "Contact form".
+        return point.value[:1].upper() + point.value[1:]
+    # "Budget: Budget is 20,000 rupees" says it twice.
+    repeated = re.match(rf"(?:(?:our|the|my)\s+)?{re.escape(point.title)}\s*(?:is|are|[:=])\s*(?=\S)", point.value, re.IGNORECASE)
+    return f"{point.title}: {point.value[repeated.end() :] if repeated else point.value}"
 
 
 def work_points(project: Project) -> list[Point]:
