@@ -29,6 +29,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | First page, clear message and assistant, branch `final-ui` | 616 passed | 50 passed | 134 passed (67 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Red underlines, new Review and Brief, approvals, branch `final-ui` | 630 passed | 52 passed | 142 passed (71 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Clearer names in the brief, branch `final-ui` | 643 passed | 52 passed | 142 passed | Same |
+| 2027-01-01 | Vague wishes, text and photos, branch `final-ui` | 653 passed | 52 passed | 142 passed | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -190,8 +191,10 @@ loading" stayed Confirmed with a note, and AI again gave no extra warning. The a
 detailed request AI found 8 stated points, but missed that the manager also sends the photos, so the app asks about them.
 Three names read badly: the checklist said "modern website", "in English" was a Visual style, and one line said "Budget:
 Budget is". After the correction, `37155f2` gave better names in a second live try. But this time AI called "Please start ASAP"
-Confirmed. Our rule now makes such a wish Unclear, as it does "trending music" and "fast loading" from the tries above. We
-checked this rule on the saved real answers, not yet with new ones.
+Confirmed. Our rule now makes such a wish Unclear, as it does "trending music" and "fast loading" from the tries above. With
+this rule live (`e95ce1b`), one new try of all six requests gave "ASAP", "trending music" and "fast loading" as Unclear
+([answers](../evaluation/results/examples-live-2027-01-01-third.json)). In the detailed request AI filed "in English" under Text and missed
+again that Priya sends the photos. Both were corrected afterwards, and tested with the real answers only.
 
 **The Mistake Checker often misses a gap, 2027-01-01.** While preparing the demo we repeated the bakery
 example with the menu page removed. AI noticed it in 2 of 5 tries on our computer and not in 1 more try

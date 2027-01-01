@@ -60,8 +60,8 @@ def to_point(found: ExtractedPoint, originals: dict[str, str], project: Project)
     quote = restore(found.quote, originals)[:MAX_REQUEST]
     is_real = bool(quote.strip()) and quote in project.original_request
     quote = whole_quote(quote, project.original_request)
-    if is_real and is_language(quote) and found.key in ("style", "custom"):
-        # AI likes to call this a style.
+    if is_real and is_language(quote):
+        # AI likes to call this a style, or the answer to who writes the text.
         return Point(key="custom", category="constraint", title="Language", value="" if found.excluded else quote,
                      status=found.status, excluded=found.excluded, evidence=Evidence(source="request", quote=quote))
     item = find_item(project.project_type, topic_key(found.key, quote, project))

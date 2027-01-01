@@ -66,3 +66,32 @@ def test_only_words_that_are_asked_about_leave_the_name(title, quote, style, nam
 )
 def test_language(quote, expected):
     assert is_language(quote) is expected
+
+
+CLINIC = "A website in English. Our manager Priya will send the text and photos."
+
+
+@pytest.mark.parametrize(
+    "points",
+    [
+        # Three answers that real AI gave to such a request on 2027-01-01.
+        [("text", "responsibility", "Text", "confirmed", False, "Priya will send the text"),
+         ("photos", "responsibility", "Photos", "confirmed", False, "Priya will send the photos")],
+        [("custom", "responsibility", "Priya will send the text and photos", "confirmed", False, "Our manager Priya will send the text and photos"),
+         ("text", "responsibility", "Text", "confirmed", False, "in English")],
+        [("text", "responsibility", "Text", "confirmed", False, "Our manager Priya will send the text and photos")],
+    ],
+)
+def test_text_and_photos_from_one_person_are_both_settled(points):
+    extractor = extractor_with(lambda _: message(answer(points)))
+    project = analyse(Project(original_request=CLINIC, project_type="website"), extractor).project
+    for key in ("text", "photos"):
+        [point] = [each for each in project.points if each.key == key]
+        assert point.status == "confirmed" and point.evidence.quote.endswith("will send the text and photos")
+
+
+def test_only_what_is_sent_counts():
+    extractor = extractor_with(lambda _: message(answer([
+        ("custom", "responsibility", "Priya checks the text", "confirmed", False, "Priya checks the text")])))
+    project = analyse(Project(original_request="Priya checks the text and photos.", project_type="website"), extractor).project
+    assert {each.key: each.status for each in project.points}["text"] == "missing"

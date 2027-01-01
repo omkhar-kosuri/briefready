@@ -26,6 +26,10 @@ NOT_ONLY = re.compile(
 PHOTOS = re.compile(r"\b(?:photo(?:graph)?s?|pictures?|images?)\b", re.IGNORECASE)
 TEXT = re.compile(r"\b(?:texts?|copy|wording|content)\b", re.IGNORECASE)
 
+# AI quotes "Priya will send the text" and leaves out "and photos".
+AND_THE_OTHER = re.compile(r"\s*(?:,|and|&)+\s*(?:(?:all|the|our|some)\s+)*(?:photo(?:graph)?s?|pictures?|images?|texts?|copy|content)\b", re.IGNORECASE)
+GIVES = re.compile(r"\b(?:send|sends|provide|provides|supply|supplies|give|gives|write|writes|share|shares|bring|brings|upload|uploads)\b", re.IGNORECASE)
+
 SMALL = r"(?:a|an|the|no|not|maybe|perhaps|we|i|you|us|our|want|wants|need|to|for|should|must|can|could|be|able|have|with|customers?|visitors?|users?|people|clients?|through|via|by|using|please|also|online|on|site|website|accept|take|place|make|do|don't|allow|possible|if|option|options|system|feature|integration|support)"
 ORDERING = re.compile(rf"(?:{SMALL}\W+)*(?:orders?|ordering)(?:\W+{SMALL})*\W*", re.IGNORECASE)
 PROVIDER = r"(?:razorpay|stripe|paypal|paytm|phonepe|google\s+pay|gpay|upi|cards?|checkout|gateway)"
@@ -45,6 +49,9 @@ def whole_quote(quote: str, request: str) -> str:
         start -= len(found.group())
     if found := AFTER.match(text, end):
         end = found.end()
+    if GIVES.search(quote) and re.search(rf"(?:{PHOTOS.pattern}|{TEXT.pattern})$", text[start:end], re.IGNORECASE):
+        if found := AND_THE_OTHER.match(text, end):
+            end = found.end()
     return request[start:end]
 
 
@@ -88,11 +95,26 @@ def covers(point: Point, project: Project, parts: list[str]) -> bool:
 
 def split_text_and_photos(project: Project) -> None:
     """ "I will send all photos and text" answers two checklist items."""
+    def is_real(point: Point) -> bool:
+        return bool(point.evidence) and point.evidence.quote in project.original_request
+
+    for point in project.points if project.project_type == "website" else []:
+        # AI sometimes gives "Priya will send the text and photos" a name of its own.
+        if point.key != "custom" or point.category != "responsibility" or point.excluded or not is_real(point):
+            continue
+        quote = point.evidence.quote
+        key = "text" if TEXT.search(quote) else "photos" if PHOTOS.search(quote) else ""
+        if key and GIVES.search(quote) and not any(each.key == key for each in project.points):
+            point.key, point.title, point.value = key, key.capitalize(), quote
     for point in list(project.points):
         if point.key not in ("text", "photos") or not point.evidence:
             continue
         other, pattern = ("photos", PHOTOS) if point.key == "text" else ("text", TEXT)
-        if pattern.search(point.evidence.quote) and not any(each.key == other for each in project.points):
+        if not is_real(point) or not pattern.search(point.evidence.quote):
+            continue
+        # Words that AI made up must not stand in the way of the real ones.
+        project.points = [each for each in project.points if each.key != other or is_real(each)]
+        if not any(each.key == other for each in project.points):
             copy = point.model_copy(deep=True)
             copy.key, copy.title = other, other.capitalize()
             project.points.append(copy)

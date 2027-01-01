@@ -21,8 +21,9 @@ test('the page never scrolls sideways', async ({ page }) => {
 
 test('the first Tab press offers to skip to the content', async ({ page }) => {
   await page.goto('/brief')
-  await page.keyboard.press('Tab')
   const link = page.getByRole('link', { name: 'Skip to content' })
+  await link.waitFor({ state: 'attached' }) // the page is drawn a moment after it has loaded
+  await page.keyboard.press('Tab')
   await expect(link).toBeFocused()
   await expect(link).toBeInViewport()
   await page.keyboard.press('Enter')
