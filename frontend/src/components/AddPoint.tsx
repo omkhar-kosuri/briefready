@@ -13,6 +13,9 @@ const CATEGORIES: Record<Category, string> = {
 }
 
 type Props = {
+  /** Words to start with, when the user wants to fix a warning. */
+  firstQuote?: string
+  focusFirst?: boolean
   request: string
   /** The element that shows the request, so we can read what is selected in it. */
   getRequestElement: () => HTMLElement | null
@@ -22,8 +25,8 @@ type Props = {
   onNote: (note: string) => void
 }
 
-export function AddPoint({ request, getRequestElement, items, onAdd, onNote }: Props) {
-  const [quote, setQuote] = useState('')
+export function AddPoint({ firstQuote = '', focusFirst = false, request, getRequestElement, items, onAdd, onNote }: Props) {
+  const [quote, setQuote] = useState(firstQuote)
   const [start, setStart] = useState<number | null>(null)
   const [key, setKey] = useState('custom')
   const [title, setTitle] = useState('')
@@ -104,6 +107,7 @@ export function AddPoint({ request, getRequestElement, items, onAdd, onNote }: P
       <label htmlFor="quote">Client’s exact words</label>
       <input
         id="quote"
+        autoFocus={focusFirst}
         value={quote}
         onChange={(event) => {
           setQuote(event.target.value)

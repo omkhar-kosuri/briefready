@@ -21,7 +21,7 @@ export function PointRow({ point, selected, canRemove, onSelect, onRemove, onCon
     !point.awaiting_confirmation &&
     !point.reviewed_by_user
   return (
-    <li className={selected ? 'point selected' : 'point'}>
+    <li id={`point-${point.id}`} tabIndex={-1} className={selected ? 'point selected' : 'point'}>
       <StatusLabel status={point.status} />
       <div>
         <p>

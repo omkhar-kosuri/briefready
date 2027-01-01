@@ -76,5 +76,12 @@ def numbers_in(text: str) -> set[float]:
     return numbers
 
 
+def adds_numbers(ai_text: str, known: str) -> bool:
+    """Whether AI wrote a number that is nowhere in the words we know."""
+    # "It may be one page" is not about the month. "One" is often just a normal word.
+    ai_text = re.sub(r"\bmay\b", " ", ai_text)
+    return not numbers_in(ai_text) - {1.0} <= numbers_in(known)
+
+
 def shorten(quote: str) -> str:
     return quote if len(quote) <= 120 else quote[:119] + "…"

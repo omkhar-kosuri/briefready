@@ -11,7 +11,8 @@
 ## AI used inside the app
 
 An AI model finds points in the request when the user presses
-**Find points with AI**. It also suggests checks when the user presses **Suggest checks with AI**. It is on at the live site since 2027-01-01. We use Cloudflare Workers AI with
+**Find points with AI**. It also suggests checks when the user presses **Suggest checks with AI**, and looks for
+mistakes when the user presses **Check for mistakes**. It is on at the live site since 2027-01-01. We use Cloudflare Workers AI with
 `@cf/openai/gpt-oss-120b`.
 
 The app supports four services. Only the one chosen in the settings is used.

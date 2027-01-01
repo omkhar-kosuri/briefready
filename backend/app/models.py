@@ -92,6 +92,26 @@ class DoneCheck(Model):
     accepted: bool = False
 
 
+MistakeKind = Literal["missed", "meaning", "conflict", "guess"]
+
+
+class MistakeWarning(Model):
+    """Something a second AI look found strange. It can be wrong and changes nothing."""
+
+    kind: MistakeKind
+    point_id: ShortText  # empty for a missed point
+    item: Annotated[str, Field(max_length=MAX_REQUEST + 250)]  # the point as it was then
+    quote: Annotated[str, Field(min_length=1, max_length=MAX_REQUEST)]
+    message: ShortText
+
+
+class MistakeCheck(Model):
+    version: Annotated[str, Field(max_length=16)] = ""  # which brief was checked. Empty: none yet
+    current: bool = False  # the server works this out
+    warnings: Annotated[list[MistakeWarning], Field(max_length=10)] = []
+    ignored: Annotated[list[MistakeWarning], Field(max_length=50)] = []
+
+
 class PastChange(Model):
     """One line of the "What changed" list. It is only shown: no rule reads it."""
 
@@ -111,6 +131,7 @@ class Project(Model):
     # Keys of required checklist items that the user, not the client, has ruled out.
     not_needed: Annotated[list[ShortText], Field(max_length=50)] = []
     done_checks: Annotated[list[DoneCheck], Field(max_length=100)] = []
+    mistake_check: MistakeCheck = MistakeCheck()
     history: Annotated[list[PastChange], Field(max_length=100)] = []
 
     @field_validator("original_request")

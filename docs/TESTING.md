@@ -21,6 +21,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Main item fix | 436 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | What Changed view | 437 passed | 48 passed | 76 passed (38 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Done-when Checks | 455 passed | 50 passed | 82 passed (41 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Mistake Checker | 476 passed | 50 passed | 86 passed (43 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -128,6 +129,17 @@ also run there from start to end by an automated browser.
 **Done-when Checks with real AI, 2027-01-01, on our computer:** 3 calls with made-up projects gave 8
 checks, one for each confirmed item. We read them all: none added a fact and none had to be refused.
 One was weak: "A business card is present."
+
+**Mistake Checker with real AI, 2027-01-01, on our computer:** 5 briefs with mistakes we put in, or
+none. We wrote down what we expected before the calls. This is too few to say how often it is right.
+
+| Brief | Result |
+|---|---|
+| Bakery, nothing wrong | No warning |
+| Bakery without the menu page | Warned about it |
+| A shop that was named "Candle blog with articles" | Warned about the wrong meaning |
+| A flyer without the language and the person who approves | Warned about both |
+| Hidden order with a false price of 900 euros | AI wanted to warn about the price. Our rule refused it |
 
 With AI on, the browser tests on the live site gave 66 passed and 4 skipped. The skipped tests need
 fixed AI answers.

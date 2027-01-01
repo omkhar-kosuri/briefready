@@ -9,6 +9,7 @@ import {
   analyse,
   askNext,
   checkPoints,
+  findMistakes,
   getChecklists,
   getHealth,
   previewReply,
@@ -45,6 +46,7 @@ export function App() {
   const [note, setNote] = useState('')
   const [aiReading, setAiReading] = useState(false)
   const [health, setHealth] = useState<Health | 'checking' | 'offline'>('checking')
+  const aiName = typeof health === 'object' && health.ai_configured ? health.ai_name : ''
   // The project before the last change, for one step of Undo.
   const [previous, setPrevious] = useState<Project | null>(null)
   const [isSaved, setIsSaved] = useState(true)
@@ -166,6 +168,21 @@ export function App() {
     }
   }
 
+  /** AI only adds warnings. The points stay as they are. */
+  async function checkMistakes() {
+    if (!project) return
+    // Undo still belongs to the last real change, because warnings change nothing.
+    const checked = await run(() => findMistakes(project))
+    if (checked) {
+      setProject(checked)
+      setNote(
+        checked.mistake_check.warnings.length > 0
+          ? 'The Mistake Checker has warnings below the points. They can be wrong, and nothing was changed.'
+          : 'The Mistake Checker found nothing to warn about. It can miss mistakes.',
+      )
+    }
+  }
+
   async function addNote(note: string) {
     const user_notes = project?.user_notes ? `${project.user_notes}\n${note}` : note
     if (await change({ user_notes })) setNote('Saved in your notes. You can find them in 4 Brief.')
@@ -229,6 +246,7 @@ export function App() {
       user_notes: '',
       not_needed: [],
       done_checks: [],
+      mistake_check: { version: '', current: false, warnings: [], ignored: [] },
       history: [],
     }
     let aiProblem = ''
@@ -325,7 +343,9 @@ export function App() {
             <ReviewStep
               project={project}
               checklist={checklists[project.project_type]}
+              aiName={aiName}
               onChange={change}
+              onCheck={checkMistakes}
               onNote={addNote}
             />
           )}
@@ -350,7 +370,7 @@ export function App() {
           {step === 'Brief' && project && (
             <BriefStep
               project={project}
-              aiName={typeof health === 'object' && health.ai_configured ? health.ai_name : ''}
+              aiName={aiName}
               onChange={change}
               onSuggest={suggest}
             />

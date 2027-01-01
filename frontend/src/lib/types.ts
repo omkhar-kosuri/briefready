@@ -65,6 +65,22 @@ export type BriefEdit = { line_id: string; before: string; text: string }
 /** How to test one confirmed item. These are the user's words, never the client's. */
 export type DoneCheck = { point_id: string; item: string; text: string; accepted: boolean }
 
+/** Something a second AI look found strange. It changes nothing. */
+export type MistakeWarning = {
+  kind: 'missed' | 'meaning' | 'conflict' | 'guess'
+  point_id: string
+  item: string
+  quote: string
+  message: string
+}
+
+export type MistakeCheck = {
+  version: string
+  current: boolean
+  warnings: MistakeWarning[]
+  ignored: MistakeWarning[]
+}
+
 /** One line of the "What changed" list. */
 export type PastChange = { title: string; before: string; after: string; cause: string }
 
@@ -77,6 +93,7 @@ export type Project = {
   user_notes: string
   not_needed: string[]
   done_checks: DoneCheck[]
+  mistake_check: MistakeCheck
   history: PastChange[]
 }
 

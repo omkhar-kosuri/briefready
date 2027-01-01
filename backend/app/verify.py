@@ -9,6 +9,7 @@ from .clauses import Spans, find_breaks, plain
 from .conflicts import find_conflicts, merge_repeats
 from .done_checks import recheck_done
 from .meaning import check_meaning, order_to_ai, vague_note, warning_elsewhere
+from .mistakes import recheck_mistakes
 from .models import Evidence, Point, Project
 
 ORDER = {"confirmed": 0, "unclear": 1, "missing": 2}
@@ -33,6 +34,7 @@ def check_points(project: Project) -> Project:
     project.points.sort(key=lambda point: ORDER[point.status])
     replace_stale_sets(project)
     recheck_done(project)
+    recheck_mistakes(project)
     return project
 
 

@@ -5,7 +5,7 @@ from typing import Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict
 
-from ..models import Category, ProjectType
+from ..models import Category, MistakeKind, ProjectType
 from .prompt import build_prompt
 
 TIMEOUT_SECONDS = 30
@@ -42,6 +42,17 @@ class SuggestedCheck(AIModel):
 
 class SuggestedChecks(AIModel):
     checks: list[SuggestedCheck]
+
+
+class FoundMistake(AIModel):
+    kind: MistakeKind
+    point: int  # the number of the point in our list, or 0 for a missed point
+    quote: str
+    message: str
+
+
+class FoundMistakes(AIModel):
+    mistakes: list[FoundMistake]
 
 
 class AIError(Exception):

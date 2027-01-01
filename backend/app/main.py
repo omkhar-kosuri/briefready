@@ -16,6 +16,7 @@ from .checklist import ChecklistItem, all_checklists
 from .config import Settings, load_settings
 from .llm import make_extractor
 from .llm.base import AIError, Extractor
+from .mistakes import find_mistakes
 from .models import MAX_NOTES, MAX_REQUEST, MIN_REQUEST, Model, Project, ShortText
 from .questions import ask_next
 from .rate_limit import RateLimiter
@@ -178,6 +179,12 @@ def create_app(
     def done_checks(project: Project, request: Request) -> Project:
         """Let AI suggest how to test each confirmed item. Nothing is accepted here."""
         return suggest_checks(check_points(project), allow_ai(request))
+
+    @app.post("/api/mistakes")
+    def mistakes(project: Project, request: Request) -> Project:
+        """Let AI look for mistakes. It adds warnings and changes no point."""
+        project = check_points(project)
+        return project if project.mistake_check.current else find_mistakes(project, allow_ai(request))
 
     @app.post("/api/questions")
     def questions(project: Project) -> Project:

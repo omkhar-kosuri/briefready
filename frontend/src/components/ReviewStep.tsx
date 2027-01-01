@@ -1,20 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { splitAtQuote } from '../lib/text'
-import type { ChecklistItem, Point, Project } from '../lib/types'
+import type { ChecklistItem, MistakeWarning, Point, Project } from '../lib/types'
 import { AddPoint } from './AddPoint'
+import { MistakeChecker } from './MistakeChecker'
 import { PointRow } from './PointRow'
 import { StepHeading } from './StepHeading'
 
 type Props = {
   project: Project
   checklist: ChecklistItem[]
+  /** Empty when AI is not set up. */
+  aiName: string
   onChange: (change: Partial<Project>) => void
+  onCheck: () => void
   onNote: (note: string) => void
 }
 
-export function ReviewStep({ project, checklist, onChange, onNote }: Props) {
+export function ReviewStep({ project, checklist, aiName, onChange, onCheck, onNote }: Props) {
   const requestRef = useRef<HTMLParagraphElement>(null)
   const [selectedId, setSelectedId] = useState('')
+  // A new number opens the form again with the words of a warning.
+  const [fix, setFix] = useState({ number: 0, quote: '', focus: false })
   const { points, original_request: request, not_needed } = project
 
   const selected = points.find((point) => point.id === selectedId)?.evidence
@@ -52,6 +58,17 @@ export function ReviewStep({ project, checklist, onChange, onNote }: Props) {
       reviewed_by_user: false,
     }
     onChange({ points: [...points, point] })
+  }
+
+  /** Only takes the user to the right place. The user makes the change. */
+  function startFix(warning: MistakeWarning) {
+    const row = document.getElementById(`point-${warning.point_id}`)
+    setFix({ number: fix.number + 1, quote: request.includes(warning.quote) ? warning.quote : '', focus: !row })
+    if (!row) return
+    setSelectedId(warning.point_id)
+    // On a phone the request stays at the top and could cover the point, so show it in the middle.
+    row.focus({ preventScroll: true })
+    row.scrollIntoView({ block: 'center' })
   }
 
   return (
@@ -120,7 +137,17 @@ export function ReviewStep({ project, checklist, onChange, onNote }: Props) {
               </div>
             </details>
           )}
+          <MistakeChecker
+            project={project}
+            aiName={aiName}
+            onCheck={onCheck}
+            onFix={startFix}
+            onIgnore={onChange}
+          />
           <AddPoint
+            key={fix.number}
+            firstQuote={fix.quote}
+            focusFirst={fix.focus}
             request={request}
             getRequestElement={() => requestRef.current}
             items={unused}

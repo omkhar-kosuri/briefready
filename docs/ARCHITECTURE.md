@@ -29,6 +29,7 @@ flowchart LR
 | `backend/app/analyse.py` | Turns AI's answer into checked points |
 | `backend/app/done_checks.py` | Decides which items need a Done-when Check and which checks still fit |
 | `backend/app/suggest_checks.py` | Lets AI suggest checks, and refuses the ones that add facts |
+| `backend/app/mistakes.py` | The Mistake Checker: turns AI's second look into warnings |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
 | `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Cloudflare, Groq, Gemini and Claude |
 | `backend/app/rate_limit.py` | Limits how often AI is used |
@@ -130,6 +131,22 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
 
 `localStorage` is not encrypted. Anyone who uses the same browser profile can read the brief.
 
+## Mistake Checker
+
+AI compares the request with the points a second time. It can only add warnings.
+
+- The route changes no point, and a test compares the brief before and after.
+- Every warning shows the client's exact words. Python refuses a warning without them, with a number
+  that is nowhere in the request or the points, about words that a point already covers, or about
+  words after an order to an AI.
+- Warnings about "wrong meaning", "disagreement" and "guess" are for Confirmed points only. Unclear
+  and Missing points already ask for a look.
+- There is one look for each version of the brief. The button comes back when a point changes.
+- A warning goes away when its point changes or the missed words are added. Ignored warnings stay away.
+- Fix only opens the right place. The user makes the change, and the normal rules check it.
+
+It can miss mistakes and warn about things that are right, and the page says so.
+
 ## Done-when Checks
 
 Each confirmed deliverable or feature can have one sentence that says how to test it.
@@ -164,6 +181,7 @@ work, only the counts of the AI limits. The checklists are files in the reposito
 
 | Problem | Fix |
 |---|---|
+| The number rule read "it may be one page" as the month May and refused a good warning | In AI texts, "may" in small letters is not a month |
 | Quick clicks were lost on the slower public server | Controls are locked until the server answers |
 | A server that never answered locked the page for good | The page stops waiting after 90 seconds |
 | An old reply preview could be applied after the questions changed | The preview is cleared when the project changes |

@@ -11,6 +11,7 @@ const project: Project = {
   user_notes: '',
   not_needed: [],
   done_checks: [],
+  mistake_check: { version: '', current: false, warnings: [], ignored: [] },
   history: [],
 }
 

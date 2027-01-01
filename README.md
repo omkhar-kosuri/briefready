@@ -173,10 +173,8 @@ Built, not on the live site yet:
 - **What Changed view:** in **4 Brief**, the old value, the new value, and the reply or edit that caused it.
 - **Done-when Checks:** in **4 Brief**, one sentence for each confirmed item that says how to test it. You
   write it, or AI suggests it. A suggestion counts only after you accept it.
-
-Not built yet:
-
-- **Mistake Checker:** a second AI pass that looks for missed points, wrong meaning and guesses.
+- **Mistake Checker:** in **2 Review**, AI looks a second time for missed points, wrong meaning, disagreements
+  and guesses. It only warns. **Fix** takes you to the right place, and **Ignore** hides the warning.
 
 ## Documents
 

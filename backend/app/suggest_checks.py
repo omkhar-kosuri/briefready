@@ -1,6 +1,6 @@
 """Lets AI suggest Done-when Checks. Python refuses the ones that add facts or cannot be tested."""
 
-from .conflicts import numbers_in
+from .conflicts import adds_numbers
 from .done_checks import done_items, words_of
 from .llm.base import Extractor, SuggestedChecks
 from .llm.prompt import build_checks_prompt
@@ -48,7 +48,7 @@ def is_usable(text: str, known: str) -> bool:
         return False
     if VAGUE.search(text) or VAGUE_AMOUNT.search(text):
         return False
-    return numbers_in(text) - {1.0} <= numbers_in(known)  # "one" is often just a normal word
+    return not adds_numbers(text, known)
 
 
 def one_line(text: str) -> str:
