@@ -1,28 +1,18 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from '../lib/api'
+import type { Health } from '../lib/api'
 
-type State = 'checking' | 'ai-on' | 'ai-off' | 'offline'
-
-const MESSAGES: Record<State, string> = {
-  checking: 'Checking the server…',
-  'ai-on': 'The server is running. An AI provider is set up.',
-  'ai-off': 'The server is running. No AI provider is set up yet.',
-  offline: 'The server cannot be reached. Start it, then reload this page.',
-}
-
-export function ServerStatus() {
-  const [state, setState] = useState<State>('checking')
-
-  useEffect(() => {
-    getHealth()
-      .then((health) => setState(health.ai_configured ? 'ai-on' : 'ai-off'))
-      .catch(() => setState('offline'))
-  }, [])
+export function ServerStatus({ health }: { health: Health | 'checking' | 'offline' }) {
+  let message = 'Checking the server…'
+  if (health === 'offline') message = 'The server cannot be reached. Start it, then reload this page.'
+  else if (health !== 'checking') {
+    message = health.ai_configured
+      ? `The server is running. AI is set up: ${health.ai_name}.`
+      : 'The server is running. No AI provider is set up yet.'
+  }
 
   // role="status" makes screen readers announce the message when it changes.
   return (
-    <p role="status" className={state === 'offline' ? 'notice notice-problem' : 'notice'}>
-      {MESSAGES[state]}
+    <p role="status" className={health === 'offline' ? 'notice notice-problem' : 'notice'}>
+      {message}
     </p>
   )
 }

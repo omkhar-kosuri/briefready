@@ -97,8 +97,11 @@ def find_option(question: Question, letter: str) -> Option:
 
 
 def find_point(project: Project, question: Question) -> Point:
-    point = next((each for each in project.points if each.key == question.point_key), None)
-    if point is None or point.status == "confirmed":
+    point = next(
+        (each for each in project.points if each.key == question.point_key and each.status != "confirmed"),
+        None,
+    )
+    if point is None:
         raise ReplyError("This question is already settled. Nothing was changed.")
     return point
 

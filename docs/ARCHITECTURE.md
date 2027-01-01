@@ -8,6 +8,7 @@ flowchart LR
   Browser -- page files --> API
   API --> Dist[Built React files]
   API --> Rules[Rules and checklists]
+  API -- masked text --> Claude[Claude API]
 ```
 
 | File | Job |
@@ -20,6 +21,10 @@ flowchart LR
 | `backend/app/questions.py` | Chooses the next question |
 | `backend/app/replies.py` | Reads Reply Codes |
 | `backend/app/brief.py` | Builds the brief from confirmed points |
+| `backend/app/analyse.py` | Turns AI's answer into checked points |
+| `backend/app/masking.py` | Hides emails and phone numbers from AI |
+| `backend/app/llm/` | The AI provider: shape, instructions and Claude adapter |
+| `backend/app/rate_limit.py` | Limits how often AI is used |
 | `frontend/src/App.tsx` | Holds the project and shows the current step |
 | `frontend/src/components/` | Small pieces of the page |
 | `frontend/src/lib/api.ts` | Calls to the server |
@@ -50,19 +55,25 @@ when the user presses Apply.
 | Only some checklist items are required | The rest appear under "Also worth asking", so a small project is not flooded |
 | New points start as Unclear | Confirmed must be a deliberate choice |
 
-## Plan for phase 3: the Claude adapter
+## How AI is used
 
-Based on Anthropic's documentation, checked on 2027-01-01. To be checked again when we build it.
+1. `masking.py` swaps emails and phone numbers for placeholders such as `[EMAIL_1]`.
+2. `llm/claude.py` sends the masked text to Claude, inside a random tag that marks it as data.
+   Claude gets no tools. It must answer in the shape described in `llm/base.py`.
+3. `analyse.py` puts the real contacts back into the quotes and uses our own names for
+   checklist items.
+4. `check_points` checks that every quote exists. AI cannot report something as Missing,
+   because only rules decide that.
 
-- `llm/base.py` describes one function, `extract(masked_text)`. `llm/claude.py` implements it
-  with the official `anthropic` Python library. Nothing else in the app knows about Claude.
-- The library's structured outputs make the answer follow our Pydantic schema. We still
-  validate it, because an answer can be cut off, refused or fail the schema.
-- **Low temperature is not possible.** Current Claude models reject that setting. We will use
-  a low `effort` level and rely on our rules, not on the model, for repeatable labels.
-- 30-second timeout. The library normally retries by itself, so we turn that off and allow
-  one retry of our own. Otherwise the user could wait much longer than we say.
-- The request goes inside delimiters as data, and the model gets no tools.
-- `LLM_MODEL` chooses the model. Claude Opus 5.6 ($4 in, $20 out per million tokens) needs
-  30-day data retention at Anthropic, which we must tell users. Claude Haiku 5.5 is much
-  cheaper ($0.10 in, $0.50 out). The evaluation in phase 7 can compare them.
+| Decision | Reason |
+|---|---|
+| `llm/base.py` describes a provider | Only `llm/claude.py` knows about Claude, so it can be replaced |
+| The library's own retries are off | We allow one retry, so waiting stops after about a minute |
+| No retry for a wrong key, a limit or a refusal | A second try cannot help, and may cost money |
+| Low `effort`, no temperature | Current Claude models refuse the temperature setting |
+| 5 AI calls a minute per visitor, 200 a day in total | Every call costs money. Counts reset when the server restarts |
+| Logs name the kind of problem only | Client text, answers and keys must never be logged |
+| An invented quote is not shown as a value | A guess must not look like a fact |
+| Masking can hide too much | A hidden number is put back later, a leaked one cannot be |
+
+Masking does not catch everything, for example names, addresses or "asha at gmail dot com".

@@ -5,15 +5,37 @@ import { Counts } from './components/Counts'
 import { PasteStep } from './components/PasteStep'
 import { ReviewStep } from './components/ReviewStep'
 import { Steps, type Step } from './components/Steps'
-import { askNext, checkPoints, getChecklists, previewReply } from './lib/api'
-import type { Checklists, Project } from './lib/types'
+import { analyse, askNext, checkPoints, getChecklists, getHealth, previewReply, type Health } from './lib/api'
+import type { Analysis, Checklists, Project, ProjectType } from './lib/types'
+
+const TYPE_NAMES: Record<ProjectType, string> = { website: 'Website', video: 'Video', general: 'Something else' }
+
+function noteAbout({ project, suggested_type }: Analysis): string {
+  const found = project.points.filter((point) => point.status !== 'missing').length
+  const text =
+    found === 0
+      ? 'AI found no points in this request. You can add them by hand.'
+      : 'AI suggested these points, so some labels may be wrong. Check each one against the client’s words, and remove what is not right.'
+  return suggested_type === project.project_type
+    ? text
+    : `${text} AI thinks the kind of project is “${TYPE_NAMES[suggested_type]}”. You can change it in 1 Paste.`
+}
 
 export function App() {
   const [project, setProject] = useState<Project | null>(null)
   const [checklists, setChecklists] = useState<Checklists | null>(null)
   const [step, setStep] = useState<Step>('Paste')
   const [problem, setProblem] = useState('')
+  const [note, setNote] = useState('')
+  const [aiReading, setAiReading] = useState(false)
+  const [health, setHealth] = useState<Health | 'checking' | 'offline'>('checking')
   const busy = useRef(false)
+
+  useEffect(() => {
+    getHealth()
+      .then(setHealth)
+      .catch(() => setHealth('offline'))
+  }, [])
 
   // Warn before closing the page, because work is not saved until phase 6.
   useEffect(() => {
@@ -28,6 +50,7 @@ export function App() {
     if (busy.current) return null
     busy.current = true
     setProblem('')
+    setNote('')
     try {
       return await work()
     } catch (error) {
@@ -45,12 +68,32 @@ export function App() {
       return true
     })
 
-  async function start(original_request: string, project_type: Project['project_type']) {
+  async function start(original_request: string, project_type: ProjectType, withAI: boolean) {
+    const empty: Project = { original_request, project_type, points: [], question_sets: [] }
+    let aiProblem = ''
+    let aiNote = ''
+    if (busy.current) return
+    setAiReading(withAI)
     const started = await update(async () => {
       if (!checklists) setChecklists(await getChecklists())
-      return checkPoints({ original_request, project_type, points: [], question_sets: [] })
+      if (!withAI) return checkPoints(empty)
+      try {
+        const result = await analyse(empty)
+        aiNote = noteAbout(result)
+        return result.project
+      } catch (error) {
+        // AI is a helper, so the user can always go on without it.
+        aiProblem = error instanceof Error ? error.message : 'AI did not work.'
+        return checkPoints(empty)
+      }
     })
-    if (started) setStep('Review')
+    setAiReading(false)
+    if (!started) return
+    setStep('Review')
+    setNote(aiNote)
+    if (aiProblem) {
+      setProblem(`${aiProblem} You can add the points by hand here, or go back to 1 Paste and try AI again.`)
+    }
   }
 
   return (
@@ -69,6 +112,7 @@ export function App() {
           canLeavePaste={project !== null}
           onChoose={(next) => {
             setProblem('')
+            setNote('')
             setStep(next)
           }}
         />
@@ -78,7 +122,14 @@ export function App() {
             {problem}
           </p>
         )}
-        {step === 'Paste' && <PasteStep project={project} onStart={start} />}
+        {note && (
+          <p role="status" className="notice">
+            {note}
+          </p>
+        )}
+        {step === 'Paste' && (
+          <PasteStep project={project} health={health} aiReading={aiReading} onStart={start} />
+        )}
         {step === 'Review' && project && checklists && (
           <ReviewStep
             project={project}

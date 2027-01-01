@@ -1,0 +1,104 @@
+import json
+
+from fastapi.testclient import TestClient
+
+from app.analyse import analyse
+from app.config import Settings
+from app.main import CALLS_PER_MINUTE, create_app
+from app.models import Project
+from app.rate_limit import RateLimiter
+
+from .conftest import BAKERY, count, find
+from .fake_claude import BAKERY_POINTS, answer, extractor_with, message, problem
+
+REQUEST = {"original_request": BAKERY, "project_type": "website"}
+
+
+def analyse_text(text, points):
+    project = Project(original_request=text, project_type="website")
+    return analyse(project, extractor_with(lambda _: message(answer(points)))).project
+
+
+def ai_client(tmp_path, handler=lambda _: message(answer())):
+    return TestClient(create_app(Settings(), tmp_path / "missing", extractor_with(handler)))
+
+
+def test_bakery(tmp_path):
+    client = ai_client(tmp_path)
+    assert client.get("/api/health").json()["ai_name"] == "Claude by Anthropic"
+    response = client.post("/api/analyse", json=REQUEST)
+    assert response.status_code == 200
+    project = Project.model_validate(response.json()["project"])
+    assert [count(project, status) for status in ("confirmed", "unclear", "missing")] == [3, 3, 3]
+    assert find(project, "payment").excluded
+    assert find(project, "ordering").title == "Ordering"  # our name, not the AI's
+    for point in project.points:
+        if point.evidence:
+            proof = point.evidence
+            assert BAKERY[proof.start : proof.end] == proof.quote
+
+
+def test_an_invented_quote_is_never_confirmed_or_used_as_a_value():
+    project = analyse_text(BAKERY, [("pages", "deliverable", "P", "confirmed", False, "ten pages"),
+                                    ("ordering", "feature", "O", "confirmed", False, "a big shop"),
+                                    ("custom", "feature", "Blog", "confirmed", False, "x" * 9000)])
+    assert count(project, "confirmed") == 0
+    assert find(project, "ordering").value == ""
+    assert all(point.evidence is None for point in project.points)
+
+
+def test_contacts_never_reach_the_ai_but_come_back_in_the_quote():
+    sent = []
+
+    def handler(request):
+        sent.append(request.content.decode())
+        return message(answer([("custom", "other", "Contact", "confirmed", False, "Mail [EMAIL_1]")]))
+
+    project = Project(original_request="Mail asha@example.com or call 98765 43210", project_type="general")
+    result = analyse(project, extractor_with(handler)).project
+    assert "asha@example.com" not in sent[0] and "98765 43210" not in sent[0]
+    assert find(result, "custom").evidence.quote == "Mail asha@example.com"
+    assert find(result, "custom").status == "confirmed"
+
+
+def test_ai_failure_and_missing_key_are_said_plainly(tmp_path):
+    failed = ai_client(tmp_path, lambda _: problem(500)).post("/api/analyse", json=REQUEST)
+    assert failed.status_code == 503 and failed.json()["detail"] == "AI has a problem right now."
+    no_key = TestClient(create_app(Settings(), tmp_path / "missing"))
+    response = no_key.post("/api/analyse", json=REQUEST)
+    assert response.status_code == 503 and "not set up" in response.json()["detail"]
+
+
+def test_long_text_is_refused_before_ai_is_called(tmp_path):
+    def never(_):
+        raise AssertionError("AI was called")
+
+    long = {"original_request": "a" * 6001, "project_type": "website"}
+    assert ai_client(tmp_path, never).post("/api/analyse", json=long).status_code == 422
+
+
+def test_many_points_fit(tmp_path):
+    client = ai_client(tmp_path, lambda _: message(answer(BAKERY_POINTS * 40)))
+    assert client.post("/api/analyse", json=REQUEST).status_code == 200
+
+
+def test_rate_limit_for_each_visitor(tmp_path):
+    client = ai_client(tmp_path)
+
+    def ask(address):
+        return client.post("/api/analyse", json=REQUEST, headers={"X-Forwarded-For": address})
+
+    assert [ask("1.1.1.1").status_code for _ in range(CALLS_PER_MINUTE)] == [200] * CALLS_PER_MINUTE
+    refused = ask("1.1.1.1")
+    assert refused.status_code == 429 and int(refused.headers["retry-after"]) > 0
+    assert ask("2.2.2.2").status_code == 200
+
+
+def test_old_calls_are_forgotten(monkeypatch):
+    now = [100.0]
+    monkeypatch.setattr("app.rate_limit.time.monotonic", lambda: now[0])
+    limiter = RateLimiter(1, seconds=60)
+    assert limiter.wait_time("a") == 0
+    assert limiter.wait_time("a") > 0
+    now[0] += 61
+    assert limiter.wait_time("a") == 0

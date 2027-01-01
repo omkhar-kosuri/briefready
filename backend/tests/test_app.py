@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings, load_settings
 from app.main import create_app
 
-WITH_KEY = Settings(llm_provider="test", llm_model="test-model", llm_api_key="do-not-leak")
+WITH_KEY = Settings(llm_provider="anthropic", llm_model="test-model", llm_api_key="do-not-leak")
 
 
 def make_client(tmp_path, settings=Settings()):
@@ -14,7 +14,7 @@ def make_client(tmp_path, settings=Settings()):
 def test_health_without_ai(tmp_path):
     response = make_client(tmp_path).get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "ai_configured": False}
+    assert response.json() == {"status": "ok", "ai_configured": False, "ai_name": ""}
 
 
 def test_health_with_ai_never_reveals_the_key(tmp_path):
@@ -25,8 +25,8 @@ def test_health_with_ai_never_reveals_the_key(tmp_path):
 
 
 def test_ai_needs_provider_model_and_key():
-    assert not Settings(llm_provider="test", llm_api_key="x").ai_configured
-    assert not Settings(llm_provider="test", llm_model="m").ai_configured
+    assert not Settings(llm_provider="anthropic", llm_api_key="x").ai_configured
+    assert not Settings(llm_provider="anthropic", llm_model="m").ai_configured
 
 
 def test_settings_come_from_the_environment(monkeypatch):

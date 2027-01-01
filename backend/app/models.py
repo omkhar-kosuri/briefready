@@ -16,7 +16,8 @@ LongText = Annotated[str, Field(max_length=MAX_REQUEST)]
 
 class Model(BaseModel):
     # Unknown fields are refused, so a spelling mistake cannot pass unnoticed.
-    model_config = ConfigDict(extra="forbid")
+    # Error messages leave out the input, because it is client text.
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
 
 class Evidence(Model):

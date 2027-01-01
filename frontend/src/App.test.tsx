@@ -10,7 +10,7 @@ function serverAnswers(body: unknown, status = 200) {
 }
 
 test('shows the four steps and marks the current one', async () => {
-  serverAnswers({ status: 'ok', ai_configured: false })
+  serverAnswers({ status: 'ok', ai_configured: false, ai_name: '' })
   render(<App />)
   const steps = screen.getAllByRole('listitem').map((item) => item.textContent)
   expect(steps).toEqual(['1 Paste', '2 Review', '3 Ask', '4 Brief'])
@@ -20,7 +20,7 @@ test('shows the four steps and marks the current one', async () => {
 })
 
 test('explains every label in words', async () => {
-  serverAnswers({ status: 'ok', ai_configured: false })
+  serverAnswers({ status: 'ok', ai_configured: false, ai_name: '' })
   render(<App />)
   for (const word of ['Confirmed', 'Unclear', 'Missing']) {
     expect(screen.getByText(word)).toBeVisible()
@@ -29,9 +29,9 @@ test('explains every label in words', async () => {
 })
 
 test('says when AI is set up', async () => {
-  serverAnswers({ status: 'ok', ai_configured: true })
+  serverAnswers({ status: 'ok', ai_configured: true, ai_name: 'Claude by Anthropic' })
   render(<App />)
-  expect(await screen.findByText(/An AI provider is set up/)).toBeVisible()
+  expect(await screen.findByText(/AI is set up: Claude by Anthropic/)).toBeVisible()
 })
 
 test('says when the server has a problem', async () => {
@@ -41,7 +41,7 @@ test('says when the server has a problem', async () => {
 })
 
 test('asks for more text before starting', async () => {
-  serverAnswers({ status: 'ok', ai_configured: false })
+  serverAnswers({ status: 'ok', ai_configured: false, ai_name: '' })
   render(<App />)
   fireEvent.click(screen.getByText('Start by hand'))
   expect(screen.getByRole('alert')).toHaveTextContent('at least 10 characters')
@@ -56,4 +56,11 @@ test('keeps the text when the server fails', async () => {
   fireEvent.click(screen.getByText('Start by hand'))
   expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
   expect(box).toHaveValue('Please build me a website')
+})
+
+test('offers AI only when it is set up, and says who reads the text', async () => {
+  serverAnswers({ status: 'ok', ai_configured: true, ai_name: 'Claude by Anthropic' })
+  render(<App />)
+  expect(await screen.findByText('Find points with AI')).toBeEnabled()
+  expect(screen.getByText(/Claude by Anthropic reads your text/)).toBeVisible()
 })

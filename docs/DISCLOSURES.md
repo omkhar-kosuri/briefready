@@ -10,7 +10,12 @@
 
 ## AI used inside the app
 
-None yet. Claude by Anthropic is planned for phase 3, and the exact model will be listed here.
+Claude by Anthropic, through its API, finds points in the request when the user presses
+**Find points with AI**. It is off until the team adds a key. Model used: to be filled in when the
+team chooses one.
+
+Anthropic receives the request with recognised emails and phone numbers hidden. Names and
+addresses are not hidden. Claude Opus 5.6 requires Anthropic to keep data for 30 days.
 
 ## Hosting
 
@@ -22,6 +27,7 @@ Render, free plan. It runs the server and receives the text people paste while u
 |---|---|---|---|
 | FastAPI | 0.170.9 | MIT | API |
 | Pydantic | 2.14.4 | MIT | Checking data |
+| anthropic | 2.25.0 | Apache-2.0 | Calling Claude |
 | Uvicorn | 0.58.0 | BSD-3-Clause | Running the server |
 | React, React DOM | 19.3.1 | MIT | Interface |
 | Vite | 8.4.6 | MIT | Building the interface |

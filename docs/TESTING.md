@@ -8,6 +8,10 @@ Commands are in the [README](../README.md#test-it).
 |---|---|---|---|---|---|
 | 2027-01-01 | 1 | 8 passed | 11 passed | 6 passed (3 tests at 360 px and 1440 px) | Windows 11, Python 3.13, Node 20.19 |
 | 2027-01-01 | 2 | 61 passed | 19 passed | 14 passed (7 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | 3 | 105 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
+
+The AI tests use the real adapter and library with fixed answers, so they show that our code
+handles good, broken, late and refused answers. They do not show how well Claude reads requests.
 
 ## Public site
 
@@ -18,7 +22,8 @@ session without sign-in. HTTPS, the security headers and the "no copy kept" head
 ## Not tested yet
 
 - Running the Docker image on our own computers (Docker is not installed).
-
+- Any call to the real Claude API: no key was available.
+- Whether Claude resists instructions hidden in a request.
 - Screen readers, and browsers other than Chromium.
 
 ## Evaluation on 20 requests

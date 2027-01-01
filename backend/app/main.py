@@ -10,11 +10,15 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .analyse import Analysis, analyse
 from .brief import Brief, build_brief
 from .checklist import ChecklistItem, all_checklists
 from .config import Settings, load_settings
+from .llm import make_extractor
+from .llm.base import AIError, Extractor
 from .models import MAX_REQUEST, MIN_REQUEST, Model, Project
 from .questions import ask_next
+from .rate_limit import RateLimiter
 from .replies import MAX_REPLY, ReplyError, ReplyPreview, preview_reply
 from .verify import check_points
 
@@ -22,6 +26,10 @@ FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 # Far more than a full project needs, but small enough to refuse abuse.
 MAX_BODY_BYTES = 500_000
+
+# AI calls cost money: a limit for each visitor, and one for everybody together.
+CALLS_PER_MINUTE = 5
+CALLS_PER_DAY = 200
 
 # The browser may only load files from our own site. This limits the damage if
 # text pasted by a user were ever treated as code by mistake.
@@ -38,6 +46,7 @@ SECURITY_HEADERS = {
 class Health(BaseModel):
     status: str
     ai_configured: bool
+    ai_name: str  # who reads the text, for example "Claude by Anthropic"
 
 
 class ReplyInput(Model):
@@ -67,9 +76,24 @@ def body_problem(request: Request) -> JSONResponse | None:
     return None
 
 
-def create_app(settings: Settings | None = None, dist: Path = FRONTEND_DIST) -> FastAPI:
-    """Build the app. Tests pass their own settings and folder."""
-    settings = settings or load_settings()
+def visitor(request: Request) -> str:
+    """The visitor's address. Behind a hosting service it arrives in a header.
+
+    The header can be faked, which is why there is also a limit for everybody together.
+    """
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return forwarded[:64] or (request.client.host if request.client else "unknown")
+
+
+def create_app(
+    settings: Settings | None = None,
+    dist: Path = FRONTEND_DIST,
+    extractor: Extractor | None = None,
+) -> FastAPI:
+    """Build the app. Tests pass their own settings, folder and fixed AI answers."""
+    extractor = extractor or make_extractor(settings or load_settings())
+    per_visitor = RateLimiter(CALLS_PER_MINUTE, seconds=60)
+    everybody = RateLimiter(CALLS_PER_DAY, seconds=24 * 60 * 60)
     # The automatic docs pages load scripts from another site, which our
     # security headers block, so they are turned off.
     app = FastAPI(title="BriefReady", docs_url=None, redoc_url=None)
@@ -86,7 +110,11 @@ def create_app(settings: Settings | None = None, dist: Path = FRONTEND_DIST) -> 
     @app.get("/api/health")
     def health() -> Health:
         """Says whether AI is set up, but never which key is used."""
-        return Health(status="ok", ai_configured=settings.ai_configured)
+        return Health(
+            status="ok",
+            ai_configured=extractor is not None,
+            ai_name=extractor.name if extractor else "",
+        )
 
     @app.exception_handler(RequestValidationError)
     async def bad_input(_: Request, error: RequestValidationError):
@@ -95,6 +123,10 @@ def create_app(settings: Settings | None = None, dist: Path = FRONTEND_DIST) -> 
     @app.exception_handler(ReplyError)
     async def bad_reply(_: Request, error: ReplyError):
         return JSONResponse({"detail": str(error)}, status_code=422)
+
+    @app.exception_handler(AIError)
+    async def ai_failed(_: Request, error: AIError):
+        return JSONResponse({"detail": str(error)}, status_code=503)
 
     # Each route below takes the whole project and returns a new one.
     # Nothing is stored on the server between calls.
@@ -107,6 +139,25 @@ def create_app(settings: Settings | None = None, dist: Path = FRONTEND_DIST) -> 
     def points(project: Project) -> Project:
         """Check every point and add the Missing ones."""
         return check_points(project)
+
+    # A plain "def" runs in its own thread, so a slow AI answer does not block other visitors.
+    @app.post("/api/analyse")
+    def analyse_request(project: Project, request: Request) -> Analysis:
+        """Let AI find the points, then check them."""
+        if extractor is None:
+            raise AIError("AI is not set up.")
+        wait = per_visitor.wait_time(visitor(request))
+        if wait:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many AI requests. AI is free again in {wait} seconds.",
+                headers={"Retry-After": str(wait)},
+            )
+        if everybody.wait_time("everybody"):
+            raise HTTPException(
+                status_code=429, detail="AI has reached its limit for today."
+            )
+        return analyse(project, extractor)
 
     @app.post("/api/questions")
     def questions(project: Project) -> Project:

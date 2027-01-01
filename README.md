@@ -15,7 +15,7 @@ brief, where every confirmed point shows the client's own words.
 |---|---|---|
 | 1 | Running skeleton: FastAPI serves React, tests, Dockerfile | Done |
 | 2 | Full flow without AI, first deployment | Done |
-| 3 | AI extraction | Not started |
+| 3 | AI extraction | Built and tested with fixed answers. Not yet tried with a real key |
 | 4 | Verification rules | Not started |
 | 5 | Questions, Reply Codes, Consequence Preview | Not started |
 | 6 | Editable brief, copying, local saving | Not started |
@@ -31,6 +31,20 @@ brief, where every confirmed point shows the client's own words.
 5. Go to **4 Brief**. Ordering is now confirmed, with the reply as its proof.
 
 Until phase 6, your work is lost when the page is closed or reloaded.
+
+## Turn on AI
+
+BriefReady works without AI. To add it:
+
+1. Create an API key in the Claude Console and set a spending limit there. API use is paid.
+2. Copy `.env.example` to `.env` and fill in the three values. Git ignores `.env`.
+3. Start the server with `--env-file .env` added to the command below.
+4. The first page now shows **Find points with AI**.
+
+On Render, add the same three names under **Environment**. Never put the key in the code, in
+GitHub or in a chat.
+
+If AI fails, the app says so and opens manual mode with the text still there.
 
 ## Set up (Windows PowerShell)
 
@@ -78,13 +92,12 @@ $env:PUBLIC_URL = "https://briefready-civ4.onrender.com"; npm --prefix frontend 
 
 | Name | Meaning |
 |---|---|
-| `LLM_PROVIDER` | Which AI service to use |
-| `LLM_MODEL` | The model name |
+| `LLM_PROVIDER` | Which AI service to use. Only `anthropic` works now |
+| `LLM_MODEL` | The model name, for example `claude-haiku-5-5` or `claude-opus-5-6` |
 | `LLM_API_KEY` | The secret key. It stays on the server |
 | `PORT` | Port used inside Docker (8000 if not set) |
 
-Copy `.env.example` to `.env`, fill it in, and add `--env-file .env` to the uvicorn
-command. All are optional for now, because AI arrives in phase 3.
+All are optional. AI is on only when the first three are filled in.
 
 ## Docker
 

@@ -77,6 +77,8 @@ export type ReplyPreview = {
   project: Project
 }
 
+export type Analysis = { project: Project; suggested_type: ProjectType }
+
 export type Brief = {
   open_count: number
   ready_to_quote: boolean

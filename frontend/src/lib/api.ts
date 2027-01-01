@@ -1,6 +1,6 @@
-import type { Brief, Checklists, Project, ReplyPreview } from './types'
+import type { Analysis, Brief, Checklists, Project, ReplyPreview } from './types'
 
-export type Health = { status: string; ai_configured: boolean }
+export type Health = { status: string; ai_configured: boolean; ai_name: string }
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let response: Response
@@ -31,6 +31,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 export const getHealth = () => call<Health>('/api/health')
 export const getChecklists = () => call<Checklists>('/api/checklists')
 export const checkPoints = (project: Project) => call<Project>('/api/points', project)
+export const analyse = (project: Project) => call<Analysis>('/api/analyse', project)
 export const askNext = (project: Project) => call<Project>('/api/questions', project)
 export const previewReply = (project: Project, reply: string) =>
   call<ReplyPreview>('/api/replies/preview', { project, reply })

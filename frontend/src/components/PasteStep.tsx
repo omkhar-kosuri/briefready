@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { SAMPLES } from '../lib/samples'
+import type { Health } from '../lib/api'
 import { characterCount } from '../lib/text'
 import type { Project, ProjectType } from '../lib/types'
 import { ServerStatus } from './ServerStatus'
@@ -8,12 +9,19 @@ import { StatusLabel } from './StatusLabel'
 const MIN = 10
 const MAX = 6000
 
-type Props = { project: Project | null; onStart: (text: string, type: ProjectType) => void }
+type Props = {
+  project: Project | null
+  health: Health | 'checking' | 'offline'
+  aiReading: boolean
+  onStart: (text: string, type: ProjectType, withAI: boolean) => void
+}
 
-export function PasteStep({ project, onStart }: Props) {
+export function PasteStep({ project, health, aiReading, onStart }: Props) {
   const [text, setText] = useState(project?.original_request ?? '')
   const [type, setType] = useState<ProjectType>(project?.project_type ?? 'website')
   const [problem, setProblem] = useState('')
+  const aiName = typeof health === 'object' && health.ai_configured ? health.ai_name : ''
+  const hasWork = project?.points.some((point) => point.status !== 'missing' || point.edited_by_user)
 
   function useSample(sample: (typeof SAMPLES)[number]) {
     const isOwnText = text.trim() && !SAMPLES.some((each) => each.text === text)
@@ -23,11 +31,11 @@ export function PasteStep({ project, onStart }: Props) {
     setProblem('')
   }
 
-  function start() {
+  function start(withAI: boolean) {
     if (characterCount(text.trim()) < MIN) return setProblem(`Please paste at least ${MIN} characters.`)
     if (characterCount(text) > MAX) return setProblem('This is too long. Please shorten it to 6,000 characters.')
-    if (project && !window.confirm('Start a new brief? The current points and replies will be lost.')) return
-    onStart(text, type)
+    if (hasWork && !window.confirm('Start a new brief? The current points and replies will be lost.')) return
+    onStart(text, type, withAI)
   }
 
   return (
@@ -43,7 +51,7 @@ export function PasteStep({ project, onStart }: Props) {
         className="stack"
         onSubmit={(event) => {
           event.preventDefault()
-          start()
+          start(aiName !== '')
         }}
       >
         <label htmlFor="request">Client’s request</label>
@@ -51,6 +59,7 @@ export function PasteStep({ project, onStart }: Props) {
           id="request"
           rows={6}
           value={text}
+          readOnly={aiReading}
           aria-describedby="request-help"
           aria-invalid={problem ? true : undefined}
           onChange={(event) => {
@@ -60,7 +69,10 @@ export function PasteStep({ project, onStart }: Props) {
         />
         <p id="request-help" className="small">
           {characterCount(text).toLocaleString('en')} of 6,000 characters. Please leave out passwords and
-          other secrets. Your text is checked on our server but not stored there, and no AI reads it yet.
+          other secrets. Your text is checked on our server but not stored there.{' '}
+          {aiName
+            ? `If you use AI, ${aiName} reads your text and may store it, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses.`
+            : 'No AI reads it.'}
         </p>
         {problem && (
           <p role="alert" className="notice notice-problem">
@@ -82,8 +94,21 @@ export function PasteStep({ project, onStart }: Props) {
           <option value="general">Something else</option>
         </select>
         <div className="actions">
-          <button className="primary">Start by hand</button>
+          {aiName && (
+            <button className="primary" disabled={aiReading}>
+              Find points with AI
+            </button>
+          )}
+          <button
+            type="button"
+            className={aiName ? undefined : 'primary'}
+            disabled={aiReading}
+            onClick={() => start(false)}
+          >
+            Start by hand
+          </button>
         </div>
+        <p role="status">{aiReading && 'AI is reading the request. This can take up to a minute.'}</p>
       </form>
       <section aria-labelledby="labels-title">
         <h2 id="labels-title">What the labels mean</h2>
@@ -108,7 +133,7 @@ export function PasteStep({ project, onStart }: Props) {
           </div>
         </dl>
       </section>
-      <ServerStatus />
+      <ServerStatus health={health} />
     </>
   )
 }
