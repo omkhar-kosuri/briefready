@@ -13,6 +13,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 5 | 304 passed | 20 passed | 28 passed (14 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 6 | 314 passed | 31 passed | 54 passed (27 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 7 | 346 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | 8 | 347 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -34,13 +35,36 @@ handles good, broken, late and refused answers. They do not show how well Claude
 
 ## Public site
 
-2027-01-01: the first version, commit `c2bcf91`, was built from the Dockerfile by Render. All
-14 Playwright tests passed on https://briefready-civ4.onrender.com, each in a fresh browser
-session without sign-in. HTTPS, the security headers and the "no copy kept" header were checked.
+Results on https://briefready-civ4.onrender.com, 2027-01-01. Each test uses a fresh browser session
+without sign-in. The tests with pretend AI answers are skipped there.
+
+| Version | Playwright |
+|---|---|
+| Phase 2, `c2bcf91` | 14 passed |
+| Phase 5, `0e5875b` | 16 passed, 4 failed (see above) |
+| Phase 5 with the fix, `1d73fd9` | 24 passed |
+| Phase 6, `e58d909` | 50 passed |
+| Phase 7, `c647878` | 66 passed |
+
+Also checked on `c647878`:
+
+- The bakery steps in the README work, and the work is still there after a reload.
+- HTTP goes to HTTPS. The security headers are present, and API answers are not kept.
+- The page sets no cookies and contacts no other site.
+- Project files such as `.env` cannot be opened. Wrong, short and very large data get a short error.
+
+The final version adds a caching rule and these documents. Repeat the Playwright tests after it is live.
+
+## Setup and repository
+
+2027-01-01, commit `c647878`: a fresh copy from GitHub was set up with the README steps on the same
+computer, with Python 3.14. pytest, Vitest and the build passed. A search of the Git history found
+no keys. `npm ci` reported no known security problems. The Python packages were not checked for them.
 
 ## Not tested yet
 
-- Running the Docker image on our own computers (Docker is not installed).
+- Running the Docker image on our own computers (Docker is not installed). Render builds and runs it.
+- Setting up the project on a computer that is not ours.
 - Any call to the real Claude API: no key was available.
 - Whether Claude resists instructions hidden in a request.
 - The rules on requests written by other people.

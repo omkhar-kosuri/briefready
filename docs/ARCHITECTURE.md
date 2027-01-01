@@ -1,6 +1,6 @@
 # Architecture
 
-This describes what exists now. It grows with each phase.
+This describes what exists now.
 
 ```mermaid
 flowchart LR
@@ -55,6 +55,7 @@ when the user presses Apply.
 | No database or accounts | Client text stays in the user's browser |
 | `create_app(settings, dist)` | Tests can pass fake settings and folders |
 | Strict Content-Security-Policy | The browser refuses scripts from anywhere but our site |
+| The browser asks before using a kept page | After an update, an old page would look for files that no longer exist |
 | Access logs off | Less is recorded about the people using the site |
 | Plain CSS with tokens | Nothing extra to learn, and colours stay consistent |
 | Vitest 4, not 5 | Vitest 5 needs Node 22, and the team's computer has Node 20 |
@@ -125,6 +126,22 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
   page says that too. Undo is not saved.
 
 `localStorage` is not encrypted. Anyone who uses the same browser profile can read the brief.
+
+## Deployment
+
+Render builds the Dockerfile after each push to `main` and starts one container. FastAPI serves the
+page and the API from the same address. Nothing is stored on the server, so a restart loses no
+work, only the counts of the AI limits. The checklists are files in the repository.
+
+## Reliability fixes found by testing
+
+| Problem | Fix |
+|---|---|
+| Quick clicks were lost on the slower public server | Controls are locked until the server answers |
+| A server that never answered locked the page for good | The page stops waiting after 90 seconds |
+| An old reply preview could be applied after the questions changed | The preview is cleared when the project changes |
+| A phone user could miss the message about AI | A new step starts at the top of the page |
+| A returning visitor could get a blank page after an update | The browser checks for a new page first |
 
 ## Access and errors
 

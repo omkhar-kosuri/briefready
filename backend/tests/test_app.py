@@ -61,3 +61,11 @@ def test_security_headers(tmp_path):
     for response in (api, page):
         assert "default-src 'self'" in response.headers["content-security-policy"]
         assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_the_browser_checks_for_a_new_page(tmp_path):
+    (tmp_path / "index.html").write_text("<p>page</p>", encoding="utf-8")
+    client = TestClient(create_app(Settings(), dist=tmp_path))
+    first = client.get("/")
+    assert first.headers["cache-control"] == "no-cache"
+    assert client.get("/", headers={"If-None-Match": first.headers["etag"]}).status_code == 304

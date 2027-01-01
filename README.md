@@ -9,18 +9,27 @@ brief, where every confirmed point shows the client's own words.
 
 **Live link:** https://briefready-civ4.onrender.com (the first visit can take about a minute)
 
-## Progress
+## The problem
 
-| Phase | What it adds | State |
-|---|---|---|
-| 1 | Running skeleton: FastAPI serves React, tests, Dockerfile | Done |
-| 2 | Full flow without AI, first deployment | Done |
-| 3 | AI extraction | Built and tested with fixed answers. Not yet tried with a real key |
-| 4 | Verification rules | Done |
-| 5 | Questions, Reply Codes, Consequence Preview, undo | Done |
-| 6 | Editable brief, copying, local saving | Done |
-| 7 | Mobile, accessibility, errors, evaluation | Done, except the AI comparison, which needs a key |
-| 8 | Final deployment and documents | Not started |
+"Need a simple, modern bakery website in one month." How many pages? Who writes the text? One month
+from when? If nobody asks, the freelancer guesses, and the work is done twice or not paid for.
+
+BriefReady helps in four steps:
+
+1. **Paste** the client's request.
+2. **Review** each point. It is Confirmed, Unclear or Missing, with the client's words as proof.
+3. **Ask** up to five short questions. The client answers with a code such as `S1: 1B 2A`.
+4. **Brief:** edit it, copy it, and see whether it is ready to quote.
+
+Without the client's words or reply, a point is never Confirmed.
+
+## What works now
+
+| Part | State |
+|---|---|
+| The four steps, the rules, questions, Reply Codes, editing, copying and saving | Live and tested |
+| Finding points with AI | Built and tested with fixed answers. Never tried with real Claude. Off on the live site |
+| Comparison with a plain chatbot on 20 requests | Script ready. Not run, because it needs an API key |
 
 ## Try the bakery example
 
@@ -51,9 +60,11 @@ If AI fails, the app says so and opens manual mode with the text still there.
 
 ## Set up (Windows PowerShell)
 
-You need Python 3.11 or newer and Node 20.19 or newer. Run everything from this folder.
+You need Python and Node 20.19 or newer. We tested Python 3.13 and 3.14. Run everything from the project folder.
 
 ```powershell
+git clone https://github.com/omkhar-kosuri/briefready.git
+cd briefready
 py -m venv .venv
 .venv\Scripts\python -m pip install -r backend/requirements-dev.txt
 npm --prefix frontend ci
@@ -128,6 +139,29 @@ docker run --rm -p 8000:8000 briefready
 and pick this repository. Render builds the Dockerfile and updates the site after each push.
 
 The free plan sleeps after 15 minutes without visitors, so the next visit starts slowly.
+
+To check a new version, open `/api/health` on the live site and run the browser tests against it, as
+shown above. If a version is broken, press **Rollback** next to an earlier one in
+Render's dashboard. This also turns off automatic updates, so turn them on again after the fix.
+
+## Limits
+
+- The rules know a list of English words, not meaning. In our own check they left 8 of 78 points
+  Confirmed although the wording was unclear. A person must check every point.
+- Masking hides emails and phone numbers from AI, but not names or addresses.
+- A brief stays in one browser. It is not encrypted, and it cannot be shared or opened elsewhere.
+- Undo goes back one step and is gone after a reload.
+- Starting a new brief starts again at S1, so a late reply to an old brief could fit the new one.
+  Check the preview before you press Apply.
+- BriefReady never suggests days or prices.
+
+## Planned for Round 3
+
+Not built yet:
+
+- **Mistake Checker:** a second AI pass that looks for missed points, wrong meaning and guesses.
+- **Done-when Checks:** one testable sentence for each confirmed deliverable.
+- **What Changed view:** the old value, the new value, and the reply or edit that caused it.
 
 ## Documents
 

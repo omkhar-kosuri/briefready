@@ -109,6 +109,10 @@ def create_app(
         if request.url.path.startswith("/api/"):
             # API answers contain client text, so nothing may keep a copy.
             response.headers["Cache-Control"] = "no-store"
+        else:
+            # Ask before using a kept copy. An old page would look for files that a new
+            # version has replaced, and stay blank.
+            response.headers["Cache-Control"] = "no-cache"
         return response
 
     @app.get("/api/health")

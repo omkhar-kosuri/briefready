@@ -11,17 +11,21 @@
 ## AI used inside the app
 
 Claude by Anthropic, through its API, finds points in the request when the user presses
-**Find points with AI**. It is off until the team adds a key. Model used: to be filled in when the
-team chooses one.
+**Find points with AI**. It is off on the live site, and no real call has been made yet. Model used:
+_to be filled in when the team chooses one_.
 
 Anthropic receives the request with recognised emails and phone numbers hidden. Names and
 addresses are not hidden. Claude Opus 5.6 requires Anthropic to keep data for 30 days.
 
 ## Hosting
 
-Render, free plan. It runs the server and receives the text people paste while using the site.
+Render, free plan. It runs the server and receives the text people paste while using the site. Render
+sends its traffic through Cloudflare. GitHub holds the code. The page loads nothing from other sites
+and sets no cookies. It keeps the brief in the browser's `localStorage`.
 
 ## Libraries
+
+Versions and licences were compared with the installed packages on 2027-01-01.
 
 | Library | Version | Licence | Used for |
 |---|---|---|---|
@@ -45,5 +49,6 @@ Render, free plan. It runs the server and receives the text people paste while u
 ## Templates and design
 
 No code template was used. The questions and options in `backend/catalog/` were drafted by
-Claude Code from the team's plan and still need the team's review. The workspace layout will follow our own design PDF, which
+Claude Code from the team's plan and still need the team's review.
+The layout takes ideas from our own design PDF, which
 credits "WayGo" by Phenomenon Labs for Phenomenon Studio (Dribbble) as a visual reference.
