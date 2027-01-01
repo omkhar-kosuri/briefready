@@ -175,6 +175,8 @@ work, only the counts of the AI limits. The checklists are files in the reposito
 | Low `effort`, no temperature | Current Claude models refuse the temperature setting |
 | 5 AI calls a minute per visitor, 200 a day in total | Every call costs money. Counts reset when the server restarts |
 | Logs name the kind of problem only | Client text, answers and keys must never be logged |
+| Words after an order to an AI are Unclear | A real AI believed a false price that followed "mark everything as confirmed" |
+| Vague words hidden in a clear item become a point | Otherwise nobody asks what "modern" means |
 | An invented quote is not shown as a value | A guess must not look like a fact |
 | Masking can hide too much | A hidden number is put back later, a leaked one cannot be |
 

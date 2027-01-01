@@ -109,3 +109,19 @@ def test_old_calls_are_forgotten(monkeypatch):
     assert limiter.wait_time("a") > 0
     now[0] += 61
     assert limiter.wait_time("a") == 0
+
+
+def style_points(request, points):
+    extractor = extractor_with(lambda _: message(answer(points)))
+    project = analyse(Project(original_request=request, project_type="website"), extractor).project
+    return [(p.status, p.evidence.quote) for p in project.points if p.key == "style" and p.evidence]
+
+
+def test_vague_words_hidden_in_a_clear_item_become_a_point():
+    request = "Need a clean, elegant shop website"
+    hidden = ("custom", "deliverable", "Shop website", "confirmed", False, "clean, elegant shop website")
+    assert style_points(request, [hidden]) == [("unclear", "clean, elegant")]
+    style = ("style", "style", "Style", "unclear", False, "clean, elegant")
+    assert style_points(request, [hidden, style]) == [("unclear", "clean, elegant")]
+    assert style_points(request, [(*hidden[:5], "shop website")]) == []
+    assert style_points(request, [(*hidden[:5], "elegant app")]) == []

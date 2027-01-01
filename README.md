@@ -28,8 +28,8 @@ Without the client's words or reply, a point is never Confirmed.
 | Part | State |
 |---|---|
 | The four steps, the rules, questions, Reply Codes, editing, copying and saving | Live and tested |
-| Finding points with AI | Built and tested with fixed answers. Never tried with a real key. Off on the live site |
-| Comparison with a plain chatbot on 20 requests | Script ready. Not run, because it needs an API key |
+| Finding points with AI | Works on our computer with Cloudflare's free plan, tried on a few requests only. It can miss points. Off on the live site |
+| Comparison with a plain chatbot on 20 requests | Script ready. Not run yet |
 
 ## Try the bakery example
 
@@ -50,7 +50,7 @@ BriefReady works without AI. To add it:
 
 1. Create an API key. You can choose:
    - **Cloudflare Workers AI**, with the open model `@cf/openai/gpt-oss-120b`. It has a free plan:
-     10,000 units ("neurons") a day on 2027-01-01, which we estimate is about 70 briefs. Also fill in
+     10,000 units ("neurons") a day on 2027-01-01, which is about 150 short requests (we measured about 60 each). Also fill in
      `LLM_ACCOUNT_ID`.
    - **Groq**, with an open model. It has a free plan: 10 requests a minute and 100 a day for
      `openai/gpt-oss-120b` on 2027-01-01, shared by all visitors. Stay on the free plan and it costs nothing.

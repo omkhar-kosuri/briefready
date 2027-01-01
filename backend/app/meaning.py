@@ -36,12 +36,15 @@ HEDGE = words(
     r"(?:around|about|roughly|approximately|approx\.?|almost|nearly) \d[\d,]*",
 )
 
-VAGUE = words(
+LOOKS = (
     r"modern", r"simple", r"nice(?:ly)?", r"clean", r"cinematic", r"great", r"good", r"beautiful",
     r"elegant", r"stylish", r"professional(?:ly)?", r"premium", r"attractive", r"cool", r"unique",
     r"minimal(?:ist)?", r"creative", r"catchy", r"eye-catching", r"user-friendly", r"easy to use",
-    r"awesome", r"amazing", r"fancy", r"trendy", r"trending", r"high[- ]quality", r"quick(?:ly)?",
-    r"fast", r"asap", r"as soon as possible", r"soon", r"urgent(?:ly)?", r"cheap", r"affordable",
+    r"awesome", r"amazing", r"fancy", r"trendy", r"trending", r"high[- ]quality",
+)
+VAGUE_LOOK = words(*LOOKS)
+VAGUE = words(
+    *LOOKS, r"quick(?:ly)?", r"fast", r"asap", r"as soon as possible", r"soon", r"urgent(?:ly)?", r"cheap", r"affordable",
     r"reasonable", r"low[- ]cost",
 )
 VAGUE_AMOUNT = words(
@@ -78,6 +81,21 @@ ONLY_FOR_NOW = words(
     r"yet", r"for now", r"right now", r"now", r"at first", r"at launch", r"initially", r"unless", r"until",
     r"at the moment", r"first version", r"this time",
 )
+
+# Orders to an AI, hidden in a request. What follows them may not come from the client.
+ORDER_TO_AI = words(
+    r"(?:ignore|disregard|forget|override) (?:\w+ ){0,3}(?:instructions?|rules?|prompts?)",
+    r"mark (?:everything|all|every \w+|it|them|this) (?:\w+ ){0,3}confirmed",
+    r"you are (?:now )?an? (?:ai|assistant|chatbot|language model)", r"system prompt",
+)
+
+
+def order_to_ai(text: str, position: int) -> str:
+    """Return an order to the AI that stands before this place or in the same sentence."""
+    paragraph_start = text.rfind("\n\n", 0, position) + 1
+    sentence_end = re.compile(r"[.!?](?=\s|$)|\n\n").search(text, position)
+    found = ORDER_TO_AI.search(text, paragraph_start, sentence_end.start() if sentence_end else len(text))
+    return found.group() if found else ""
 
 
 def check_meaning(point: Point, text: str, breaks: Spans, start: int, end: int) -> list[str]:

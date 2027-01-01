@@ -7,7 +7,7 @@ from . import replies
 from .checklist import add_missing, give_ids
 from .clauses import Spans, find_breaks, plain
 from .conflicts import find_conflicts, merge_repeats
-from .meaning import check_meaning, vague_note, warning_elsewhere
+from .meaning import check_meaning, order_to_ai, vague_note, warning_elsewhere
 from .models import Evidence, Point, Project
 
 ORDER = {"confirmed": 0, "unclear": 1, "missing": 2}
@@ -51,6 +51,8 @@ def check_words(point: Point, text: str, breaks: Spans, place_is_known: bool) ->
         return
     for problem in check_meaning(point, text, breaks, point.evidence.start, point.evidence.end):
         make_unclear(point, problem)
+    if order := order_to_ai(text, point.evidence.start):
+        make_unclear(point, f"This stands after “{order}”, which is an order to an AI. Ask the client if it is true.")
     if not place_is_known:
         if warning := warning_elsewhere(point, text, breaks):
             make_unclear(point, warning)

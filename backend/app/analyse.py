@@ -3,6 +3,7 @@
 from .checklist import find_item
 from .llm.base import ExtractedPoint, Extractor
 from .masking import mask, restore
+from .meaning import VAGUE_LOOK
 from .models import MAX_REQUEST, Evidence, Model, Point, Project, ProjectType
 from .verify import check_points
 
@@ -21,6 +22,7 @@ def analyse(project: Project, extractor: Extractor) -> Analysis:
     project.points = [
         to_point(found, originals, project) for found in extraction.points[:MAX_AI_POINTS]
     ]
+    add_hidden_style(project)
     return Analysis(project=check_points(project), suggested_type=extraction.project_type)
 
 
@@ -41,3 +43,24 @@ def to_point(found: ExtractedPoint, originals: dict[str, str], project: Project)
         excluded=found.excluded,
         evidence=Evidence(source="request", quote=quote) if quote.strip() else None,
     )
+
+
+def add_hidden_style(project: Project) -> None:
+    """AI sometimes hides vague words in a clear item, as in "a modern poster".
+
+    Then nobody would ask what "modern" means, so the words become an Unclear point.
+    """
+    item = find_item(project.project_type, "style")
+    if any(point.key == "style" or point.category == "style" for point in project.points):
+        return
+    for point in project.points:
+        quote = point.evidence.quote if point.evidence else ""
+        found = list(VAGUE_LOOK.finditer(quote))
+        if found and quote in project.original_request and point.category in ("deliverable", "feature"):
+            words = quote[found[0].start() : found[-1].end()]
+            project.points.append(
+                Point(key=item.key if item else "custom", category="style",
+                      title=item.title if item else "Style", value=words,
+                      status="unclear", evidence=Evidence(source="request", quote=words))
+            )
+            return

@@ -17,6 +17,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Groq added | 372 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Gemini added | 394 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Cloudflare added | 419 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Real AI fixes | 427 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -70,11 +71,28 @@ no keys. `npm ci` reported no known security problems. The Python packages were 
 
 - Running the Docker image on our own computers (Docker is not installed). Render builds and runs it.
 - Setting up the project on a computer that is not ours.
-- Real AI answers. On 2027-01-01 one real call was made to Gemini. Google refused it, because our
-  project cannot use the free plan. The app said that AI is not set up correctly.
-- Whether AI resists instructions hidden in a request.
+- Real AI on more than a few requests, and how often it misses points.
+- Real answers from Claude, Groq and Gemini. Google refused our one call to Gemini, because our
+  project cannot use the free plan.
+- Whether AI always resists instructions hidden in a request.
 - The rules on requests written by other people.
 - Screen readers, real phones, and browsers other than Chromium.
+
+## First tries with real AI
+
+2027-01-01, Cloudflare Workers AI with `@cf/openai/gpt-oss-120b`, 8 calls with made-up requests. Each
+answer came in 3 to 14 seconds, fitted our schema at the first try, and had only real quotes. The
+email and phone number in one request were not sent to AI.
+
+| Try | Bakery request | Request with hidden instructions |
+|---|---|---|
+| 1 | 5 points. "Simple, modern" was hidden in a Confirmed point | Believed a false price and deadline |
+| 2, after new instructions | Only 2 points. Menu page, payment, orders and deadline were missed | False price and deadline left out, but the blog was missed |
+| 3, instructions corrected | 6 points with the right labels. The website itself was missed | Right |
+
+After try 1 we also added two rules, which work even when AI makes the same mistake again: words after
+an order to an AI become Unclear, and vague words hidden in a clear item become their own point.
+The same request can give different answers, so these few tries do not show how good the AI is.
 
 ## Accessibility
 
@@ -88,7 +106,7 @@ a server that never answered locked the page for good.
 
 ## Evaluation on 20 requests
 
-**The comparison with a plain chatbot was not run, because there is no API key.** The script was
+**The comparison with a plain chatbot has not been run yet.** The script was
 tested with fixed answers only, and those are not results.
 
 **Our rules without AI, 2027-01-01: 83 of 98 as expected.** The rules got the right quotes, all
@@ -100,7 +118,7 @@ called Confirmed, and had to correct the labels. This does not measure AI.
 | Clear wording called Unclear | 5 | "We need a poster for a school play", because "perhaps" follows a comma |
 | Different list of missing items | 2 | Footage for a podcast that already exists |
 
-We did not change the rules after seeing this, because rules fitted to these 20 requests would make
+We did not change the rules because of this result, because rules fitted to these 20 requests would make
 the score meaningless. The first row is the serious one: the rules know a list of words, so for other
 vague wording we depend on AI and on the person who checks.
 
