@@ -37,7 +37,10 @@ export function questionMessage(set: QuestionSet): string {
     )
     return [`${question.number}. ${question.text}`, ...options].join('\n')
   })
-  const example = `Just reply like this: S${set.number}: 1B`
+  // The example shows a letter, another letter and "not sure", without suggesting real answers.
+  const letters = ['B', 'A', 'N']
+  const codes = set.questions.slice(0, 3).map((question, index) => question.number + letters[index]!)
+  const example = `Just reply like this: S${set.number}: ${codes.join(' ')}`
   return [`Question set S${set.number}`, ...questions, example].join('\n\n')
 }
 

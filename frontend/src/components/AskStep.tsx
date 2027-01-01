@@ -1,112 +1,75 @@
-import { useState } from 'react'
 import { questionMessage } from '../lib/text'
-import type { Project, ReplyPreview } from '../lib/types'
+import type { Project, QuestionSet, ReplyPreview } from '../lib/types'
 import { CopyBox } from './CopyBox'
-import { StatusLabel } from './StatusLabel'
+import { ExtraWork } from './ExtraWork'
+import { ReplyForm } from './ReplyForm'
 import { StepHeading } from './StepHeading'
 
 type Props = {
   project: Project
   onAsk: () => void
-  onPreview: (reply: string) => Promise<ReplyPreview | null>
+  onEditSet: (set: QuestionSet) => void
+  onPreview: (reply: string, pointId: string) => Promise<ReplyPreview | null>
   onApply: (project: Project) => void
 }
 
-export function AskStep({ project, onAsk, onPreview, onApply }: Props) {
-  const [reply, setReply] = useState('')
-  const [preview, setPreview] = useState<ReplyPreview | null>(null)
+export function AskStep({ project, onAsk, onEditSet, onPreview, onApply }: Props) {
   const openSet = project.question_sets.find((set) => set.state === 'open')
-  const question = openSet?.questions[0]
+  const openCount = project.points.filter((point) => point.status !== 'confirmed').length
   const waiting = project.points.filter((point) => point.awaiting_confirmation)
+  const answered = openSet?.questions.filter((question) => question.answer).length ?? 0
+
+  function replaceSet() {
+    const question = `Make new questions? Replies to S${openSet?.number} will no longer work.`
+    if (window.confirm(question)) onAsk()
+  }
 
   return (
     <>
       <StepHeading>Ask the client</StepHeading>
-      {waiting.map((point) => (
-        <p key={point.id} className="notice notice-problem">
-          <strong>{point.title}:</strong> {point.reasons[0]} It stays open until the client agrees.
+      {waiting.length > 0 && (
+        <p className="notice notice-problem">
+          <strong>Awaiting client confirmation:</strong> {waiting.map((point) => point.title).join(', ')}. The next
+          question set asks the client to agree to this extra work.
         </p>
-      ))}
-      {!openSet && (
-        <div className="stack panel">
-          <p>BriefReady picks the most important open point and writes a short question about it.</p>
-          <div className="actions">
-            <button type="button" className="primary" onClick={onAsk}>
-              Make the next question
-            </button>
-          </div>
-        </div>
       )}
-      {openSet && question && (
-        <div className="split even">
-          <section className="panel stack" aria-labelledby="set-title">
-            <h2 id="set-title">Question set S{openSet.number}</h2>
-            <p className="small">Why we ask: {question.why_it_matters}</p>
-            <CopyBox
-              label="Message for the client"
-              text={questionMessage(openSet)}
-              button="Copy questions"
-            />
-          </section>
-          <form
-            className="panel stack"
-            aria-labelledby="reply-title"
-            onSubmit={async (event) => {
-              event.preventDefault()
-              setPreview(await onPreview(reply))
-            }}
-          >
-            <h2 id="reply-title">Client’s reply</h2>
-            <label htmlFor="reply">Paste the reply</label>
-            <input
-              id="reply"
-              value={reply}
-              maxLength={1000}
-              placeholder={`S${openSet.number}: 1B`}
-              autoComplete="off"
-              onChange={(event) => {
-                setReply(event.target.value)
-                // An old preview must not be applied to a new reply.
-                setPreview(null)
-              }}
-            />
-            <div className="actions">
-              <button className={preview ? undefined : 'primary'}>Preview the change</button>
-            </div>
-            <div role="status">
-              {preview && (
-                <div className="stack">
-                  <p>
-                    <strong>{preview.change.title}</strong>
-                    {preview.change.value && `: ${preview.change.value}`}
-                  </p>
-                  <p>
-                    <StatusLabel status={preview.change.before} /> becomes{' '}
-                    <StatusLabel status={preview.change.after} />
-                    {preview.change.excluded && ' (not wanted)'}
-                  </p>
-                  <p>{preview.change.note}</p>
-                </div>
+      <div className="split even">
+        <section className="panel stack" aria-labelledby="set-title">
+          <h2 id="set-title">{openSet ? `Question set S${openSet.number}` : 'Questions'}</h2>
+          {openSet && (
+            <>
+              {answered > 0 && (
+                <p>
+                  {answered} of {openSet.questions.length} answered. The other answers can still come in.
+                </p>
               )}
+              <CopyBox label="Message for the client" text={questionMessage(openSet)} button="Copy questions" />
+              <ExtraWork set={openSet} onChange={onEditSet} />
+              <details>
+                <summary>Why we ask</summary>
+                <ol>
+                  {openSet.questions.map((question) => (
+                    <li key={question.number}>{question.why_it_matters}</li>
+                  ))}
+                </ol>
+              </details>
+            </>
+          )}
+          {!openSet && openCount > 0 && (
+            <p>BriefReady asks about the most important open points first, up to five at a time.</p>
+          )}
+          {openCount === 0 ? (
+            <p>Every point is settled, so there is nothing to ask.</p>
+          ) : (
+            <div className="actions">
+              <button type="button" className={openSet ? undefined : 'primary'} onClick={openSet ? replaceSet : onAsk}>
+                {openSet ? 'Make new questions' : 'Make the next questions'}
+              </button>
             </div>
-            {preview && (
-              <div className="actions">
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() => {
-                    onApply(preview.project)
-                    setReply('')
-                    setPreview(null)
-                  }}
-                >
-                  Apply
-                </button>
-              </div>
-            )}
-          </form>
-        </div>
-      )}
+          )}
+        </section>
+        {openCount > 0 && <ReplyForm project={project} onPreview={onPreview} onApply={onApply} />}
+      </div>
     </>
   )
 }

@@ -10,6 +10,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 2 | 61 passed | 19 passed | 14 passed (7 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 3 | 105 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 4 | 252 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | 5 | 304 passed | 20 passed | 24 passed (12 tests at 360 px and 1440 px) | Same |
 
 The rule tests in `test_meaning.py` and `test_conflicts.py` hold real phrases with the label each
 must get. We wrote both the phrases and the rules, so passing them does not show how often the

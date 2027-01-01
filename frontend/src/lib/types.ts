@@ -30,6 +30,7 @@ export type Point = {
   reasons: string[]
   awaiting_confirmation: boolean
   edited_by_user: boolean
+  reviewed_by_user: boolean
 }
 
 export type Option = {
@@ -47,6 +48,9 @@ export type Question = {
   text: string
   why_it_matters: string
   options: Option[]
+  point_id: string
+  confirms: string
+  answer: string
 }
 
 export type QuestionSet = {
@@ -66,14 +70,18 @@ export type ChecklistItem = { key: string; title: string; category: Category; re
 export type Checklists = Record<ProjectType, ChecklistItem[]>
 
 export type ReplyPreview = {
-  change: {
+  changes: {
+    point_id: string
     title: string
     before: Status
     after: Status
     excluded: boolean
     value: string
     note: string
-  }
+    consequence: string
+    scope: string
+  }[]
+  other_words: string
   project: Project
 }
 

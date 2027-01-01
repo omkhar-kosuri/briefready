@@ -80,9 +80,8 @@ ONLY_FOR_NOW = words(
 )
 
 
-def check_meaning(point: Point, text: str, breaks: Spans) -> list[str]:
-    """Return why this point cannot be Confirmed. Needs a quote whose position is known."""
-    start, end = point.evidence.start, point.evidence.end
+def check_meaning(point: Point, text: str, breaks: Spans, start: int, end: int) -> list[str]:
+    """Return why text[start:end] cannot make this point Confirmed."""
     quote = text[start:end]
     clause_start, clause_end = clause_around(text, breaks, start, end)
     clause = blank_out(text[clause_start:clause_end])

@@ -29,6 +29,8 @@ export function App() {
   const [note, setNote] = useState('')
   const [aiReading, setAiReading] = useState(false)
   const [health, setHealth] = useState<Health | 'checking' | 'offline'>('checking')
+  // The project before the last change, for one step of Undo.
+  const [previous, setPrevious] = useState<Project | null>(null)
   const busy = useRef(false)
 
   useEffect(() => {
@@ -62,11 +64,23 @@ export function App() {
   }
 
   /** Send the project to the server and keep the checked version it returns. */
-  const update = (work: () => Promise<Project>) =>
+  const update = (work: () => Promise<Project>, canUndo = false) =>
     run(async () => {
-      setProject(await work())
+      const changed = await work()
+      setPrevious(canUndo ? project : null)
+      setProject(changed)
       return true
     })
+
+  // A new question set cannot be undone. Its number would be used again, and a reply to the
+  // first set could then change the wrong question.
+  function undo() {
+    if (busy.current || !previous) return
+    setProject(previous)
+    setPrevious(null)
+    setProblem('')
+    setNote('The last change was undone.')
+  }
 
   async function start(original_request: string, project_type: ProjectType, withAI: boolean) {
     const empty: Project = { original_request, project_type, points: [], question_sets: [] }
@@ -127,6 +141,13 @@ export function App() {
             {note}
           </p>
         )}
+        {previous && step !== 'Paste' && (
+          <div>
+            <button type="button" onClick={undo}>
+              Undo the last change
+            </button>
+          </div>
+        )}
         {step === 'Paste' && (
           <PasteStep project={project} health={health} aiReading={aiReading} onStart={start} />
         )}
@@ -134,15 +155,25 @@ export function App() {
           <ReviewStep
             project={project}
             checklist={checklists[project.project_type]}
-            onChange={(points) => update(() => checkPoints({ ...project, points }))}
+            onChange={(points) => update(() => checkPoints({ ...project, points }), true)}
           />
         )}
         {step === 'Ask' && project && (
           <AskStep
             project={project}
             onAsk={() => update(() => askNext(project))}
-            onPreview={(reply) => run(() => previewReply(project, reply))}
-            onApply={setProject}
+            onEditSet={(changed) => {
+              const question_sets = project.question_sets.map((set) =>
+                set.number === changed.number ? changed : set,
+              )
+              update(() => checkPoints({ ...project, question_sets }), true)
+            }}
+            onPreview={(reply, pointId) => run(() => previewReply(project, reply, pointId))}
+            onApply={(changed) => {
+              setPrevious(project)
+              setProject(changed)
+              setNote('The reply was applied.')
+            }}
           />
         )}
         {step === 'Brief' && project && <BriefStep project={project} />}

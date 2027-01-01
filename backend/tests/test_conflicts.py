@@ -69,7 +69,7 @@ def test_a_reply_settles_a_conflict():
     assert question.point_key == "payment"
     letter = next(option.letter for option in question.options if option.excludes)
     preview = preview_reply(asked, f"S1: 1{letter}")
-    assert "replaces" in preview.change.note
+    assert "replaces" in preview.changes[0].note
     settled = check_points(preview.project)
     assert [point.status for point in settled.points if point.key == "payment"] == ["confirmed"]
 

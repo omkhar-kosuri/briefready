@@ -16,10 +16,11 @@ from .checklist import ChecklistItem, all_checklists
 from .config import Settings, load_settings
 from .llm import make_extractor
 from .llm.base import AIError, Extractor
-from .models import MAX_REQUEST, MIN_REQUEST, Model, Project
+from .models import MAX_REQUEST, MIN_REQUEST, Model, Project, ShortText
 from .questions import ask_next
 from .rate_limit import RateLimiter
-from .replies import MAX_REPLY, ReplyError, ReplyPreview, preview_reply
+from .replies import MAX_REPLY, ReplyPreview, preview_reply, show_result
+from .reply_codes import ReplyError
 from .verify import check_points
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -52,6 +53,7 @@ class Health(BaseModel):
 class ReplyInput(Model):
     project: Project
     reply: Annotated[str, Field(min_length=1, max_length=MAX_REPLY)]
+    point_id: ShortText = ""  # for a normal sentence: the point that the user chose
 
 
 def explain_bad_input(error: RequestValidationError) -> str:
@@ -165,8 +167,9 @@ def create_app(
 
     @app.post("/api/replies/preview")
     def reply_preview(data: ReplyInput) -> ReplyPreview:
-        preview = preview_reply(check_points(data.project), data.reply)
+        preview = preview_reply(check_points(data.project), data.reply, data.point_id)
         preview.project = check_points(preview.project)
+        show_result(preview)
         return preview
 
     @app.post("/api/brief")

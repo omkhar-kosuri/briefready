@@ -28,6 +28,9 @@ test('the message is plain, warns about extra work and ends with an example', ()
       {
         number: 1,
         point_key: 'ordering',
+        point_id: '',
+        confirms: '',
+        answer: '',
         text: 'How should customers order?',
         why_it_matters: '',
         options: [

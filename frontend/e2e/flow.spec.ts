@@ -23,6 +23,12 @@ async function addBakeryPoints(page: Page) {
   await addPoint(page, { words: 'Maybe online orders', about: 'Ordering' })
 }
 
+async function reply(page: Page, text: string) {
+  await page.getByLabel('Paste the reply').fill(text)
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
+  await page.getByRole('button', { name: 'Apply' }).click()
+}
+
 async function noSidewaysScroll(page: Page) {
   const extra = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -44,15 +50,15 @@ test('bakery: from request to an updated brief, without AI', async ({ page }) =>
 
   await page.getByRole('button', { name: '3 Ask' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-  await page.getByRole('button', { name: 'Make the next question' }).click()
+  await page.getByRole('button', { name: 'Make the next questions' }).click()
   await expect(page.getByLabel('Message for the client')).toHaveValue(/1\. How should customers order\?/)
 
   await page.getByLabel('Paste the reply').fill('S7: 1B')
-  await page.getByRole('button', { name: 'Preview the change' }).click()
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
   await expect(page.getByRole('alert')).toContainText('There is no question set S7')
 
   await page.getByLabel('Paste the reply').fill('S1: 1B')
-  await page.getByRole('button', { name: 'Preview the change' }).click()
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
   await expect(page.getByText('Ordering: WhatsApp button')).toBeVisible()
   await expect(counts).toContainText('2 Confirmed') // nothing changes before Apply
   await noSidewaysScroll(page)
@@ -70,12 +76,72 @@ test('bakery: from request to an updated brief, without AI', async ({ page }) =>
 test('the order form waits for the client to agree', async ({ page }) => {
   await addBakeryPoints(page)
   await page.getByRole('button', { name: '3 Ask' }).click()
-  await page.getByRole('button', { name: 'Make the next question' }).click()
+  await page.getByRole('button', { name: 'Make the next questions' }).click()
   await page.getByLabel('Paste the reply').fill('S1: 1C')
-  await page.getByLabel('Paste the reply').press('Enter')
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
+  await expect(page.getByLabel('Changes')).toContainText('Form validation and order submission')
+  await noSidewaysScroll(page)
   await page.getByRole('button', { name: 'Apply' }).click()
   await expect(page.getByText(/Awaiting client confirmation/)).toBeVisible()
   await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear')
+})
+
+test('the client agrees to extra work in the next set', async ({ page }) => {
+  await addBakeryPoints(page)
+  await page.getByRole('button', { name: '3 Ask' }).click()
+  await page.getByRole('button', { name: 'Make the next questions' }).click()
+  await page.getByText('Options that add work').click()
+  await page.getByRole('button', { name: 'Edit the words for 1C' }).click()
+  await page.getByLabel('Scope').fill('A form with five fields')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByLabel('Message for the client')).toHaveValue(/adds work: A form with five fields/)
+
+  await reply(page, 's1: 1c, 2b 3a 4n 5x 5 March 2099')
+  await expect(page.locator('.counts')).toContainText('4 Confirmed3 Unclear1 Missing')
+  await page.getByRole('button', { name: 'Make the next questions' }).click()
+  await expect(page.getByLabel('Message for the client')).toHaveValue(/A form with five fields. Go ahead\?/)
+  await reply(page, 'S2: 1A')
+  await expect(page.locator('.counts')).toContainText('5 Confirmed')
+
+  await page.getByRole('button', { name: '2 Review' }).click()
+  await page.getByRole('button', { name: 'Mark Deadline as Confirmed' }).click()
+  await expect(page.locator('.counts')).toContainText('6 Confirmed')
+})
+
+test('a normal sentence is linked to a point, and undo brings everything back', async ({ page }) => {
+  await addBakeryPoints(page)
+  await page.getByRole('button', { name: '3 Ask' }).click()
+  await page.getByRole('button', { name: 'Make the next questions' }).click()
+  await expect(page.getByRole('button', { name: 'Undo the last change' })).toHaveCount(0)
+  await page.getByLabel('Paste the reply').fill('Asha Rao gives the final yes.')
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
+  await expect(page.getByText(/This is a normal sentence/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Apply' })).toHaveCount(0)
+  await page.getByLabel('Which point is this about?').selectOption('Who approves')
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await expect(page.locator('.counts')).toContainText('2 Confirmed4 Unclear2 Missing')
+
+  await page.getByRole('button', { name: 'Undo the last change' }).click()
+  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear3 Missing')
+  await expect(page.getByRole('button', { name: 'Undo the last change' })).toHaveCount(0)
+  await reply(page, 'S1: 1B')
+  await expect(page.locator('.counts')).toContainText('3 Confirmed')
+})
+
+test('an old preview cannot be applied after the questions change', async ({ page }) => {
+  await addBakeryPoints(page)
+  await page.getByRole('button', { name: '3 Ask' }).click()
+  await page.getByRole('button', { name: 'Make the next questions' }).click()
+  await page.getByLabel('Paste the reply').fill('S1: 1B')
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeVisible()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Make new questions' }).click()
+  await expect(page.getByRole('heading', { name: 'Question set S2' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Apply' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Preview the changes' }).click()
+  await expect(page.getByRole('alert')).toContainText('S1 is an old set')
 })
 
 test('selected words become the quote', async ({ page }) => {

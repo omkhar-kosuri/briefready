@@ -384,3 +384,26 @@ button.quote {
   padding-left: 1.25rem;
   overflow-wrap: anywhere;
 }
+
+.change,
+.extra-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--grey);
+  overflow-wrap: anywhere;
+}
+
+.consequence {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--light-orange);
+}
+
+.consequence dt {
+  font-weight: 700;
+}

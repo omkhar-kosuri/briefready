@@ -23,6 +23,7 @@ def check_points(project: Project) -> Project:
         place_is_known = bool(point.evidence and point.evidence.start is not None)
         check_proof(point, project)
         check_words(point, text, breaks, place_is_known)
+        check_own_words(point, project)
     project.points = merge_repeats(project.points)
     for point, reason in find_conflicts(project.points):
         make_unclear(point, reason)
@@ -45,10 +46,10 @@ def check_proof(point: Point, project: Project) -> None:
 
 
 def check_words(point: Point, text: str, breaks: Spans, place_is_known: bool) -> None:
-    """A Reply Code has a fixed meaning, so only words from the request are checked."""
+    """Check what the words in the request mean."""
     if point.evidence is None or point.evidence.source != "request":
         return
-    for problem in check_meaning(point, text, breaks):
+    for problem in check_meaning(point, text, breaks, point.evidence.start, point.evidence.end):
         make_unclear(point, problem)
     if not place_is_known:
         if warning := warning_elsewhere(point, text, breaks):
@@ -59,7 +60,7 @@ def check_words(point: Point, text: str, breaks: Spans, place_is_known: bool) ->
 
 def proof_is_real(evidence: Evidence, point: Point, project: Project) -> bool:
     if evidence.source == "client_reply":
-        return replies.supports(evidence, point, project)
+        return replies.supports(point, project)
     start = find_quote(evidence.quote, project.original_request, evidence.start)
     if start is None:
         return False
@@ -76,6 +77,16 @@ def find_quote(quote: str, request: str, hint: int | None) -> int | None:
         return hint
     start = request.find(quote)
     return None if start == -1 else start
+
+
+def check_own_words(point: Point, project: Project) -> None:
+    """A chosen letter has a fixed meaning, but free words in a reply need the same rules."""
+    if point.evidence is None or point.evidence.source != "client_reply":
+        return
+    words = plain(replies.own_words(point, project))
+    if words:
+        for problem in check_meaning(point, words, find_breaks(words), 0, len(words)):
+            make_unclear(point, problem)
 
 
 def make_unclear(point: Point, reason: str) -> None:
@@ -101,13 +112,11 @@ def give_ids(points: list[Point]) -> None:
 
 
 def replace_stale_sets(project: Project) -> None:
-    """Close an open set when its point was removed or settled another way.
+    """Close an open set when none of its unanswered questions is needed any more.
 
-    Otherwise a late reply could change something the user has already decided.
+    A single question that was settled another way is skipped when the reply arrives.
     """
-    open_keys = {point.key for point in project.points if point.status != "confirmed"}
     for question_set in project.question_sets:
-        if question_set.state == "open" and any(
-            question.point_key not in open_keys for question in question_set.questions
-        ):
-            question_set.state = "replaced"
+        unanswered = [question for question in question_set.questions if not question.answer]
+        if question_set.state == "open" and not any(replies.find_point(project, each) for each in unanswered):
+            question_set.state = "answered" if not unanswered else "replaced"

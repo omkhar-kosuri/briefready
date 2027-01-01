@@ -22,8 +22,9 @@ flowchart LR
 | `backend/app/meaning.py` | Rules for doubt, vague words and "no" |
 | `backend/app/dates.py` | Decides whether words hold a clear date |
 | `backend/app/conflicts.py` | Merges repeats and finds disagreements |
-| `backend/app/questions.py` | Chooses the next question |
-| `backend/app/replies.py` | Reads Reply Codes |
+| `backend/app/questions.py` | Chooses the next questions, up to five |
+| `backend/app/reply_codes.py` | Splits a reply into answers. Changes nothing |
+| `backend/app/replies.py` | Works out what the answers change, and checks stored replies |
 | `backend/app/brief.py` | Builds the brief from confirmed points |
 | `backend/app/analyse.py` | Turns AI's answer into checked points |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
@@ -83,6 +84,26 @@ wrong promise.
 **Limits.** The rules know a list of English words, not meaning. Other languages, spelling
 mistakes, sarcasm and unusual wording can pass unnoticed. A person must still check every point.
 If a rule is wrong, the user cannot overrule it yet. They can ask the client.
+
+## Questions and replies
+
+| The client sends | What happens |
+|---|---|
+| `S1: 1B` | The point becomes Confirmed, with the code as proof |
+| `S1: 1C`, an option that adds work | Stays Unclear. The next set asks for a clear yes |
+| `S1: 1N` | Stays open, and is asked again after the other questions |
+| `S1: 1X by phone`, or `S1: 1B but only on weekdays` | Stays Unclear until the user reads it and marks it Confirmed |
+| A normal sentence | The user chooses the point it is about, then reviews it |
+| An old set, unknown question or option, two different answers | Refused with a reason. Nothing changes |
+
+- Every answer is checked before any is used, so a reply with a mistake changes nothing.
+- A set can be answered in parts. Making new questions closes the old set.
+- The rules for doubt, "no" and dates also read the client's own words in a reply.
+- The server reads the stored reply again on every call, so a code cannot be moved to another
+  point or value.
+- Undo goes back one step. Making a question set cannot be undone, because its number would be
+  used twice and an old reply could then change the wrong question.
+- Points outside the checklist get a simple question about the client's own words.
 
 ## How AI is used
 

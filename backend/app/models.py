@@ -44,6 +44,8 @@ class Point(Model):
     reasons: Annotated[list[ShortText], Field(max_length=20)] = []
     awaiting_confirmation: bool = False
     edited_by_user: bool = False
+    # The user has read the client's own words in a reply and found them clear.
+    reviewed_by_user: bool = False
 
 
 class Option(Model):
@@ -61,6 +63,9 @@ class Question(Model):
     text: ShortText
     why_it_matters: ShortText
     options: Annotated[list[Option], Field(max_length=6)]
+    point_id: ShortText = ""  # only for points outside the checklist
+    confirms: LongText = ""  # the extra work that a "Yes" agrees to
+    answer: Annotated[str, Field(max_length=1)] = ""  # the letter the client chose
 
 
 class QuestionSet(Model):

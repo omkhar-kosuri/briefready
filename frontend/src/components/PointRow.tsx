@@ -7,11 +7,18 @@ type Props = {
   canRemove: boolean
   onSelect: () => void
   onRemove: () => void
+  onConfirm: () => void
 }
 
-export function PointRow({ point, selected, canRemove, onSelect, onRemove }: Props) {
+export function PointRow({ point, selected, canRemove, onSelect, onRemove, onConfirm }: Props) {
   const { evidence } = point
   const title = point.excluded ? `${point.title} (not wanted)` : point.title
+  // The client answered in their own words, so a person must read them first.
+  const needsReview =
+    point.status === 'unclear' &&
+    evidence?.source === 'client_reply' &&
+    !point.awaiting_confirmation &&
+    !point.reviewed_by_user
   return (
     <li className={selected ? 'point selected' : 'point'}>
       <StatusLabel status={point.status} />
@@ -32,6 +39,13 @@ export function PointRow({ point, selected, canRemove, onSelect, onRemove }: Pro
             {reason}
           </p>
         ))}
+        {needsReview && (
+          <div className="actions">
+            <button type="button" aria-label={`Mark ${point.title} as Confirmed`} onClick={onConfirm}>
+              Mark as Confirmed
+            </button>
+          </div>
+        )}
       </div>
       {canRemove && (
         <button type="button" aria-label={`Remove ${point.title}`} onClick={onRemove}>

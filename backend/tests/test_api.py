@@ -15,7 +15,7 @@ def test_full_path(client):
     checked = client.post("/api/points", json=data).json()
     asked = client.post("/api/questions", json=checked).json()
     preview = client.post("/api/replies/preview", json={"project": asked, "reply": "S1: 1B"}).json()
-    assert preview["change"]["after"] == "confirmed"
+    assert preview["changes"][0]["after"] == "confirmed"
     brief = client.post("/api/brief", json=preview["project"]).json()
     assert "WhatsApp button" in str(brief)
 

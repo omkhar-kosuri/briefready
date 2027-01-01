@@ -64,6 +64,7 @@ export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
       reasons: [],
       awaiting_confirmation: false,
       edited_by_user: true,
+      reviewed_by_user: false,
     })
     setQuote('')
     setStart(null)

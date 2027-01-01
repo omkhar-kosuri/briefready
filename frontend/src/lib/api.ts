@@ -33,6 +33,6 @@ export const getChecklists = () => call<Checklists>('/api/checklists')
 export const checkPoints = (project: Project) => call<Project>('/api/points', project)
 export const analyse = (project: Project) => call<Analysis>('/api/analyse', project)
 export const askNext = (project: Project) => call<Project>('/api/questions', project)
-export const previewReply = (project: Project, reply: string) =>
-  call<ReplyPreview>('/api/replies/preview', { project, reply })
+export const previewReply = (project: Project, reply: string, point_id: string) =>
+  call<ReplyPreview>('/api/replies/preview', { project, reply, point_id })
 export const getBrief = (project: Project) => call<Brief>('/api/brief', project)

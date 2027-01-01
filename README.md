@@ -17,7 +17,7 @@ brief, where every confirmed point shows the client's own words.
 | 2 | Full flow without AI, first deployment | Done |
 | 3 | AI extraction | Built and tested with fixed answers. Not yet tried with a real key |
 | 4 | Verification rules | Done |
-| 5 | Questions, Reply Codes, Consequence Preview | Not started |
+| 5 | Questions, Reply Codes, Consequence Preview, undo | Done |
 | 6 | Editable brief, copying, local saving | Not started |
 | 7 | Mobile, accessibility, errors, evaluation | Not started |
 | 8 | Final deployment and documents | Not started |
@@ -26,8 +26,9 @@ brief, where every confirmed point shows the client's own words.
 
 1. Press **Bakery website**, then **Start by hand**.
 2. Copy `Maybe online orders` into **Client's exact words**, choose **Ordering**, and add it.
-3. Go to **3 Ask** and make the next question. Copy the message if you like.
-4. Paste `S1: 1B` as the reply, preview the change and apply it.
+3. Go to **3 Ask** and make the next questions. Copy the message if you like.
+4. Paste `S1: 1B 2B` as the reply, preview the changes and apply them. **Undo the last change**
+   brings the old state back.
 5. Go to **4 Brief**. Ordering is now confirmed, with the reply as its proof.
 
 Until phase 6, your work is lost when the page is closed or reloaded.

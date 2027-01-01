@@ -50,6 +50,7 @@ export function ReviewStep({ project, checklist, onChange }: Props) {
         reasons: ['You chose to ask about this.'],
         awaiting_confirmation: false,
         edited_by_user: true,
+        reviewed_by_user: false,
       },
     ])
   }
@@ -76,6 +77,15 @@ export function ReviewStep({ project, checklist, onChange }: Props) {
                 canRemove={point.status !== 'missing' || !isRequired(point)}
                 onSelect={() => setSelectedId(point.id === selectedId ? '' : point.id)}
                 onRemove={() => onChange(points.filter((each) => each.id !== point.id))}
+                onConfirm={() =>
+                  onChange(
+                    points.map((each) =>
+                      each.id === point.id
+                        ? { ...each, status: 'confirmed', reviewed_by_user: true, reasons: [] }
+                        : each,
+                    ),
+                  )
+                }
               />
             ))}
           </ul>
