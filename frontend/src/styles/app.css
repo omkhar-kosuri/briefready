@@ -146,6 +146,11 @@ main:focus {
   outline: none;
 }
 
+/* Groups the controls so they can be locked together. It has no look of its own. */
+.controls {
+  display: contents;
+}
+
 .intro {
   display: grid;
   gap: var(--space-2);

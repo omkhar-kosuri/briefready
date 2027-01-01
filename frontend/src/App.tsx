@@ -32,12 +32,21 @@ export function App() {
   // The project before the last change, for one step of Undo.
   const [previous, setPrevious] = useState<Project | null>(null)
   const busy = useRef(false)
+  // While the server works, the controls are locked. Otherwise a quick second click would be lost.
+  const [working, setWorking] = useState(false)
+  const focusedBefore = useRef<Element | null>(null)
 
   useEffect(() => {
     getHealth()
       .then(setHealth)
       .catch(() => setHealth('offline'))
   }, [])
+
+  // Locking a button takes the keyboard focus away from it, so give it back.
+  useEffect(() => {
+    const element = focusedBefore.current
+    if (!working && element instanceof HTMLElement && document.activeElement === document.body) element.focus()
+  }, [working])
 
   // Warn before closing the page, because work is not saved until phase 6.
   useEffect(() => {
@@ -51,6 +60,8 @@ export function App() {
   async function run<T>(work: () => Promise<T>): Promise<T | null> {
     if (busy.current) return null
     busy.current = true
+    focusedBefore.current = document.activeElement
+    setWorking(true)
     setProblem('')
     setNote('')
     try {
@@ -60,6 +71,7 @@ export function App() {
       return null
     } finally {
       busy.current = false
+      setWorking(false)
     }
   }
 
@@ -141,42 +153,44 @@ export function App() {
             {note}
           </p>
         )}
-        {previous && step !== 'Paste' && (
-          <div>
-            <button type="button" onClick={undo}>
-              Undo the last change
-            </button>
-          </div>
-        )}
-        {step === 'Paste' && (
-          <PasteStep project={project} health={health} aiReading={aiReading} onStart={start} />
-        )}
-        {step === 'Review' && project && checklists && (
-          <ReviewStep
-            project={project}
-            checklist={checklists[project.project_type]}
-            onChange={(points) => update(() => checkPoints({ ...project, points }), true)}
-          />
-        )}
-        {step === 'Ask' && project && (
-          <AskStep
-            project={project}
-            onAsk={() => update(() => askNext(project))}
-            onEditSet={(changed) => {
-              const question_sets = project.question_sets.map((set) =>
-                set.number === changed.number ? changed : set,
-              )
-              update(() => checkPoints({ ...project, question_sets }), true)
-            }}
-            onPreview={(reply, pointId) => run(() => previewReply(project, reply, pointId))}
-            onApply={(changed) => {
-              setPrevious(project)
-              setProject(changed)
-              setNote('The reply was applied.')
-            }}
-          />
-        )}
-        {step === 'Brief' && project && <BriefStep project={project} />}
+        <fieldset className="controls" disabled={working} aria-busy={working}>
+          {previous && step !== 'Paste' && (
+            <div>
+              <button type="button" onClick={undo}>
+                Undo the last change
+              </button>
+            </div>
+          )}
+          {step === 'Paste' && (
+            <PasteStep project={project} health={health} aiReading={aiReading} onStart={start} />
+          )}
+          {step === 'Review' && project && checklists && (
+            <ReviewStep
+              project={project}
+              checklist={checklists[project.project_type]}
+              onChange={(points) => update(() => checkPoints({ ...project, points }), true)}
+            />
+          )}
+          {step === 'Ask' && project && (
+            <AskStep
+              project={project}
+              onAsk={() => update(() => askNext(project))}
+              onEditSet={(changed) => {
+                const question_sets = project.question_sets.map((set) =>
+                  set.number === changed.number ? changed : set,
+                )
+                update(() => checkPoints({ ...project, question_sets }), true)
+              }}
+              onPreview={(reply, pointId) => run(() => previewReply(project, reply, pointId))}
+              onApply={(changed) => {
+                setPrevious(project)
+                setProject(changed)
+                setNote('The reply was applied.')
+              }}
+            />
+          )}
+          {step === 'Brief' && project && <BriefStep project={project} />}
+        </fieldset>
       </main>
     </>
   )

@@ -10,7 +10,12 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 2 | 61 passed | 19 passed | 14 passed (7 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 3 | 105 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 4 | 252 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
-| 2027-01-01 | 5 | 304 passed | 20 passed | 24 passed (12 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | 5 | 304 passed | 20 passed | 28 passed (14 tests at 360 px and 1440 px) | Same |
+
+After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
+had passed on our computer. The public server is slower, and a click made while it was still
+working was lost without a message. The controls are now locked during that time, and
+`slow.spec.ts` repeats the problem with a slowed server.
 
 The rule tests in `test_meaning.py` and `test_conflicts.py` hold real phrases with the label each
 must get. We wrote both the phrases and the rules, so passing them does not show how often the
