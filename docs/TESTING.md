@@ -67,6 +67,7 @@ without sign-in. The tests with pretend AI answers are skipped there.
 | Mistake Checker for every sentence, `af4964b`, AI on | 74 passed |
 | An open wish stays, `335226e`, AI on | 76 passed |
 | First page, clear message and assistant, `1ee6b7b`, AI on | 110 passed, 2 failed, 22 skipped. The test did not wait for a picture to load. The pictures are right, and the test waits now |
+| Red underlines, new Review and Brief, `9413fb0`, AI on | 118 passed, 2 failed, 22 skipped. The test left the page before the slower server had made the questions. It waits now, and passed on the live site |
 
 Also checked on `c647878`:
 
@@ -85,7 +86,6 @@ no keys. `npm ci` reported no known security problems. The Python packages were 
 
 ## Not tested yet
 
-- The red underlines, the new Review and Brief pages and the approvals have not been tried on the live site or with real AI.
 - The comparison with a plain chatbot has not been repeated with the newest version.
 - Running the Docker image on our own computers (Docker is not installed). Render builds and runs it.
 - Setting up the project on a computer that is not ours.
@@ -178,6 +178,11 @@ BriefGuard's AI check gave no extra warning in all four. The assistant named the
 for one, refused an off-topic question and an order to confirm everything. When it rewrote a message it kept
 the vague word "soon", although we ask it not to. These few tries are no success rate. The clear message
 read clumsily with these answers, for example "Main features: menu page", and was improved afterwards.
+
+**The same four requests again with `9413fb0`, 2027-01-01:** no call failed. The analysis took 6 to 13 seconds, the
+BriefGuard check 3 to 13. The labels were the same as above in the places that matter. "Trending music" and "fast
+loading" stayed Confirmed with a note, and AI again gave no extra warning. The answers are in
+[examples-live-2027-01-01-second.json](../evaluation/results/examples-live-2027-01-01-second.json).
 
 **The Mistake Checker often misses a gap, 2027-01-01.** While preparing the demo we repeated the bakery
 example with the menu page removed. AI noticed it in 2 of 5 tries on our computer and not in 1 more try

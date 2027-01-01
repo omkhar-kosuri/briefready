@@ -39,6 +39,7 @@ test('the review keeps the underlines, also inside the highlighted quote', async
   await page.getByText('underlined in red').click()
   await expect(page.getByText('Do you want this or not?', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Write the questions' }).click()
+  await expect(page.getByRole('heading', { name: 'Ask the client' })).toBeVisible()
   await page.getByRole('button', { name: '2 Review' }).click()
   await show(page, 'Request')
   await expect(page.getByRole('heading', { name: 'Question set S1' })).toBeVisible()
