@@ -206,7 +206,10 @@ def vague_problems(point: Point, quote: str) -> list[str]:
         return []  # the date rule gives a better reason
     if found := VAGUE.search(quote):
         nothing_else = not re.search(r"\w", FILLER.sub("", VAGUE.sub("", quote)))
-        if point.category == "style" or point.key == "budget" or nothing_else:
+        # "Please start ASAP" names no thing to make, so nothing in it is clear.
+        # A responsibility says who does something, as in "Priya sends good photos", and that is clear.
+        names_a_thing = point.category in ("deliverable", "feature", "responsibility")
+        if not names_a_thing or point.key == "budget" or nothing_else:
             return [f"“{found.group()}” can mean different things to different people."]
     if point.category == "deliverable" and (found := VAGUE_AMOUNT.search(quote)):
         return [f"“{found.group()}” does not say how many."]

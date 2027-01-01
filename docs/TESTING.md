@@ -189,7 +189,9 @@ loading" stayed Confirmed with a note, and AI again gave no extra warning. The a
 "Build a modern website quickly" gave "modern" and "quickly" as Unclear, and pages, text, photos and approver as Missing. In the
 detailed request AI found 8 stated points, but missed that the manager also sends the photos, so the app asks about them.
 Three names read badly: the checklist said "modern website", "in English" was a Visual style, and one line said "Budget:
-Budget is". These were corrected afterwards, with tests, and not tried with real AI since.
+Budget is". After the correction, `37155f2` gave better names in a second live try. But this time AI called "Please start ASAP"
+Confirmed. Our rule now makes such a wish Unclear, as it does "trending music" and "fast loading" from the tries above. We
+checked this rule on the saved real answers, not yet with new ones.
 
 **The Mistake Checker often misses a gap, 2027-01-01.** While preparing the demo we repeated the bakery
 example with the menu page removed. AI noticed it in 2 of 5 tries on our computer and not in 1 more try
