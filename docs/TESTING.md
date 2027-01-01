@@ -51,7 +51,9 @@ without sign-in. The tests with pretend AI answers are skipped there.
 | Phase 5 with the fix, `1d73fd9` | 24 passed |
 | Phase 6, `e58d909` | 50 passed |
 | Phase 7, `c647878` | 66 passed |
-| Phase 8, `68e211e`, the final version | 66 passed |
+| Phase 8, `68e211e` | 66 passed |
+| With Cloudflare, `3bc1014`, AI off and then on | 66 passed both times |
+| Main item fix, `5cc8dcc`, AI on | 66 passed |
 
 Also checked on `c647878`:
 
@@ -60,7 +62,7 @@ Also checked on `c647878`:
 - The page sets no cookies and contacts no other site.
 - Project files such as `.env` cannot be opened. Wrong, short and very large data get a short error.
 
-The final version added a caching rule, which was seen working on the live site, and these documents.
+Version `68e211e` added a caching rule, which was seen working on the live site, and these documents.
 
 ## Setup and repository
 
@@ -115,6 +117,11 @@ made 12 calls: the bakery request 3 times and 9 new requests.
   "modern" were two Unclear points, so there were 4 Unclear points, not 3.
 - Still wrong: "romantic" was Confirmed as a style, and the date of a charity run was called the deadline.
 - The comparison on 20 requests below was made before this fix and was not repeated.
+
+**After the fix, on the live site, commit `5cc8dcc`:** the bakery request was sent 3 times. "Bakery
+website", the menu page and no online payment were Confirmed each time. Twice there were 3 Unclear
+points, and once 4, because "simple" and "modern" were separate. The demo in [DEMO.md](DEMO.md) was
+also run there from start to end by an automated browser.
 
 With AI on, the browser tests on the live site gave 66 passed and 4 skipped. The skipped tests need
 fixed AI answers.
