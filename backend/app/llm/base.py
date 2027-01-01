@@ -31,6 +31,7 @@ class ExtractedPoint(AIModel):
 
 class Extraction(AIModel):
     project_type: ProjectType
+    main_item: str  # asked for separately, because AI often forgets to list it
     points: list[ExtractedPoint]
 
 

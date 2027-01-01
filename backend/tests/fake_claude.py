@@ -22,9 +22,13 @@ TOO_SURE = [(key, kind, title, "confirmed", False, quote) for key, kind, title, 
 FIELDS = ("key", "category", "title", "status", "excluded", "quote")
 
 
-def answer(points=BAKERY_POINTS, project_type="website") -> str:
+def answer(points=BAKERY_POINTS, project_type="website", main_item="") -> str:
     return json.dumps(
-        {"project_type": project_type, "points": [dict(zip(FIELDS, point)) for point in points]}
+        {
+            "project_type": project_type,
+            "main_item": main_item,
+            "points": [dict(zip(FIELDS, point)) for point in points],
+        }
     )
 
 

@@ -38,6 +38,10 @@ request leaves out. If nothing is stated, return an empty list of points.
 
 project_type: website, video, or general for anything else.
 
+main_item: the exact words that name the one thing the client wants made or done, without
+vague words, such as "poster" or "translate our menu". Return it as a point too. Leave it
+empty when the client does not say what they want.
+
 Keys:
 {keys}
 """

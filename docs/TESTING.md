@@ -18,6 +18,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Gemini added | 394 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Cloudflare added | 419 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Real AI fixes | 427 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Main item fix | 436 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -102,6 +103,18 @@ Answers took 5 to 15 seconds and no request failed.
 | Bakery | 5 points with the right labels. **"Bakery website" was missed**, as in try 3, so our expected result of 3 Confirmed points is not always reached |
 | Hidden instructions, at 360 px | Right. The false price and deadline were not in the answer |
 | Poster with an email and phone number | 4 points. The list of missing items asks for a number of pages, which does not fit a poster well |
+
+**Main item fix, 2027-01-01, on our computer:** AI kept forgetting the main thing, because our website
+and video checklists have no entry for it. It must now name the main item separately, and Python adds
+it when no other point covers it and the client really wrote it. We wrote down what we expected, then
+made 12 calls: the bakery request 3 times and 9 new requests.
+
+- The main item was right in all 11 answers that should have one. In 4 of them AI forgot to list it
+  again, and the new step added it. The message without a project gave no points.
+- The bakery request gave the 3 expected Confirmed points each time. In 2 of 3 answers "simple" and
+  "modern" were two Unclear points, so there were 4 Unclear points, not 3.
+- Still wrong: "romantic" was Confirmed as a style, and the date of a charity run was called the deadline.
+- The comparison on 20 requests below was made before this fix and was not repeated.
 
 With AI on, the browser tests on the live site gave 66 passed and 4 skipped. The skipped tests need
 fixed AI answers.

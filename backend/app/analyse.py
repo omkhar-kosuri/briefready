@@ -22,6 +22,7 @@ def analyse(project: Project, extractor: Extractor) -> Analysis:
     project.points = [
         to_point(found, originals, project) for found in extraction.points[:MAX_AI_POINTS]
     ]
+    add_main_item(restore(extraction.main_item, originals).strip(), project)
     add_hidden_style(project)
     return Analysis(project=check_points(project), suggested_type=extraction.project_type)
 
@@ -42,6 +43,24 @@ def to_point(found: ExtractedPoint, originals: dict[str, str], project: Project)
         status=found.status,
         excluded=found.excluded,
         evidence=Evidence(source="request", quote=quote) if quote.strip() else None,
+    )
+
+
+def add_main_item(quote: str, project: Project) -> None:
+    """AI often lists the details but forgets the main thing, such as the website itself."""
+    if not quote or quote not in project.original_request:
+        return  # never add words the client did not write
+    for point in project.points:
+        known = point.evidence.quote if point.evidence else ""
+        names_a_thing = point.key in ("custom", "deliverable") and point.category in ("deliverable", "feature")
+        if known == quote or (known and names_a_thing and (quote in known or known in quote)):
+            return
+    item = find_item(project.project_type, "deliverable")
+    project.points.insert(
+        0,
+        Point(key=item.key if item else "custom", category="deliverable",
+              title=item.title if item else (quote[0].upper() + quote[1:])[:120], value=quote if item else "",
+              status="confirmed", evidence=Evidence(source="request", quote=quote)),
     )
 
 
