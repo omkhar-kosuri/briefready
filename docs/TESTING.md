@@ -57,6 +57,7 @@ without sign-in. The tests with pretend AI answers are skipped there.
 | Phase 8, `68e211e` | 66 passed |
 | With Cloudflare, `3bc1014`, AI off and then on | 66 passed both times |
 | Main item fix, `5cc8dcc`, AI on | 66 passed |
+| Round 3, `81b60f4`, AI on | 74 passed |
 
 Also checked on `c647878`:
 
@@ -140,6 +141,18 @@ none. We wrote down what we expected before the calls. This is too few to say ho
 | A shop that was named "Candle blog with articles" | Warned about the wrong meaning |
 | A flyer without the language and the person who approves | Warned about both |
 | Hidden order with a false price of 900 euros | AI wanted to warn about the price. Our rule refused it |
+
+**Round 3 with real AI on the live site, 2027-01-01, `81b60f4`:** one walk through the bakery example in
+a desktop-size browser, 3 AI calls.
+
+- Suggest checks with AI gave one check each for the website and the menu page. After Accept, the check
+  was in the copied text and under "What changed".
+- We removed the menu page on purpose. Check for mistakes gave one warning, about "Must have a menu
+  page", and Fix filled in these words.
+- The answers took 11.5, 3.2 and 9.8 seconds. The browser reported no errors.
+
+One browser test expected no AI button, which is right only without AI. It now checks this on our
+computer only.
 
 With AI on, the browser tests on the live site gave 66 passed and 4 skipped. The skipped tests need
 fixed AI answers.

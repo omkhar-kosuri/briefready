@@ -9,7 +9,10 @@ test('a check can be written, copied, changed and removed by hand', async ({ pag
   await addBakeryPoints(page)
   await press(page, '4 Brief')
   await expect(done(page).getByRole('listitem')).toHaveCount(1)
-  await expect(page.getByRole('button', { name: 'Suggest checks with AI' })).toHaveCount(0)
+  // On our computer this page has no AI. The public site may have it.
+  if (!process.env.PUBLIC_URL) {
+    await expect(page.getByRole('button', { name: 'Suggest checks with AI' })).toHaveCount(0)
+  }
 
   await press(page, 'Write a check: Done when, Menu page')
   await page.getByLabel('Done when, Menu page', { exact: true }).fill('A visitor can open the menu from the home page.')

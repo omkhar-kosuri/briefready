@@ -170,7 +170,7 @@ More limits, the fixes we made and what comes next: [Round 3](docs/ROUND-3.md).
 
 ## Round 3
 
-Built, not on the live site yet:
+Live since 2027-01-01:
 
 - **What Changed view:** in **4 Brief**, the old value, the new value, and the reply or edit that caused it.
 - **Done-when Checks:** in **4 Brief**, one sentence for each confirmed item that says how to test it. You
