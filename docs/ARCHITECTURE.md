@@ -177,17 +177,6 @@ Render builds the Dockerfile after each push to `main` and starts one container.
 page and the API from the same address. Nothing is stored on the server, so a restart loses no
 work, only the counts of the AI limits. The checklists are files in the repository.
 
-## Reliability fixes found by testing
-
-| Problem | Fix |
-|---|---|
-| The number rule read "it may be one page" as the month May and refused a good warning | In AI texts, "may" in small letters is not a month |
-| Quick clicks were lost on the slower public server | Controls are locked until the server answers |
-| A server that never answered locked the page for good | The page stops waiting after 90 seconds |
-| An old reply preview could be applied after the questions changed | The preview is cleared when the project changes |
-| A phone user could miss the message about AI | A new step starts at the top of the page |
-| A returning visitor could get a blank page after an update | The browser checks for a new page first |
-
 ## Access and errors
 
 - Everything works with the keyboard. When a pressed button disappears, the focus moves to the

@@ -166,6 +166,8 @@ Render's dashboard. This also turns off automatic updates, so turn them on again
   Check the preview before you press Apply.
 - BriefReady never suggests days or prices.
 
+More limits, the fixes we made and what comes next: [Round 3](docs/ROUND-3.md).
+
 ## Round 3
 
 Built, not on the live site yet:
@@ -179,4 +181,4 @@ Built, not on the live site yet:
 ## Documents
 
 [Demo script](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Disclosures](docs/DISCLOSURES.md) ·
-[Testing](docs/TESTING.md) · [Contributions](docs/CONTRIBUTIONS.md)
+[Testing](docs/TESTING.md) · [Round 3](docs/ROUND-3.md) · [Contributions](docs/CONTRIBUTIONS.md)
