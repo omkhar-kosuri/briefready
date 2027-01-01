@@ -16,6 +16,7 @@ import {
   type Health,
 } from './lib/api'
 import { keepFocus } from './lib/focus'
+import { withHistory } from './lib/history'
 import { deleteWork, loadWork, saveWork, STORAGE_KEY } from './lib/storage'
 import type { Analysis, Checklists, Project, ProjectType } from './lib/types'
 
@@ -141,7 +142,9 @@ export function App() {
 
   /** Change a part of the project. The server checks the result before it is shown. */
   async function change(part: Partial<Project>): Promise<boolean> {
-    return project !== null && (await update(() => checkPoints({ ...project, ...part }), true)) === true
+    if (!project) return false
+    const work = async () => withHistory(project, await checkPoints({ ...project, ...part }))
+    return (await update(work, true)) === true
   }
 
   async function addNote(note: string) {
@@ -206,6 +209,7 @@ export function App() {
       brief_edits: [],
       user_notes: '',
       not_needed: [],
+      history: [],
     }
     let aiProblem = ''
     let aiNote = ''
@@ -318,7 +322,7 @@ export function App() {
               onPreview={(reply, pointId) => run(() => previewReply(project, reply, pointId))}
               onApply={(changed) => {
                 setPrevious(project)
-                setProject(changed)
+                setProject(withHistory(project, changed, true))
                 setNote('The reply was applied.')
               }}
             />

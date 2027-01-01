@@ -10,6 +10,7 @@ const project: Project = {
   brief_edits: [],
   user_notes: '',
   not_needed: [],
+  history: [],
 }
 
 test('work comes back as it was saved, until it is deleted', () => {

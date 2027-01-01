@@ -6,6 +6,7 @@ import type { Brief, BriefEdit, BriefLine, Project } from '../lib/types'
 import { CopyBox } from './CopyBox'
 import { EditableText } from './EditableText'
 import { StepHeading } from './StepHeading'
+import { WhatChanged } from './WhatChanged'
 
 type Props = { project: Project; onChange: (change: Partial<Project>) => Promise<boolean> }
 
@@ -130,6 +131,7 @@ export function BriefStep({ project, onChange }: Props) {
               </EditableText>
             </section>
           </div>
+          <WhatChanged history={project.history} />
         </div>
       )}
     </>

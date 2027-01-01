@@ -166,13 +166,16 @@ Render's dashboard. This also turns off automatic updates, so turn them on again
   Check the preview before you press Apply.
 - BriefReady never suggests days or prices.
 
-## Planned for Round 3
+## Round 3
+
+Built, not on the live site yet:
+
+- **What Changed view:** in **4 Brief**, the old value, the new value, and the reply or edit that caused it.
 
 Not built yet:
 
 - **Mistake Checker:** a second AI pass that looks for missed points, wrong meaning and guesses.
 - **Done-when Checks:** one testable sentence for each confirmed deliverable.
-- **What Changed view:** the old value, the new value, and the reply or edit that caused it.
 
 ## Documents
 

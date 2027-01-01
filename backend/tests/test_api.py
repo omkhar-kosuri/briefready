@@ -73,3 +73,11 @@ def test_broken_characters_do_not_crash_the_server(client):
     body = '{"original_request": "Need a website \\ud800 now", "project_type": "website"}'
     answer = client.post("/api/points", content=body, headers={"Content-Type": "application/json"})
     assert answer.status_code in (200, 422) and "detail" in answer.json() or "points" in answer.json()
+
+
+def test_the_change_list_is_kept_but_never_read_as_proof(client):
+    line = {"title": "Deadline", "before": "Missing", "after": "Confirmed: 1 May", "cause": "Client reply S1: 1A"}
+    kept = client.post("/api/points", json=project(history=[line] * 100)).json()
+    assert kept["history"] == [line] * 100
+    assert not any(point["status"] == "confirmed" for point in kept["points"])
+    assert client.post("/api/points", json=project(history=[line] * 101)).status_code == 422

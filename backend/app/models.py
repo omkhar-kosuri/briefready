@@ -83,6 +83,15 @@ class BriefEdit(Model):
     text: Annotated[str, Field(min_length=1, max_length=MAX_REQUEST)]
 
 
+class PastChange(Model):
+    """One line of the "What changed" list. It is only shown: no rule reads it."""
+
+    title: ShortText
+    before: ShortText
+    after: ShortText
+    cause: ShortText
+
+
 class Project(Model):
     original_request: Annotated[str, Field(max_length=MAX_REQUEST)]
     project_type: ProjectType
@@ -92,6 +101,7 @@ class Project(Model):
     user_notes: Annotated[str, Field(max_length=MAX_NOTES)] = ""
     # Keys of required checklist items that the user, not the client, has ruled out.
     not_needed: Annotated[list[ShortText], Field(max_length=50)] = []
+    history: Annotated[list[PastChange], Field(max_length=100)] = []
 
     @field_validator("original_request")
     @classmethod

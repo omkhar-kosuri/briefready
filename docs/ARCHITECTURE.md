@@ -34,6 +34,7 @@ flowchart LR
 | `frontend/src/components/` | Small pieces of the page |
 | `frontend/src/lib/api.ts` | Calls to the server |
 | `frontend/src/lib/storage.ts` | Saves, opens and deletes the work in the browser |
+| `frontend/src/lib/history.ts` | Compares the brief before and after each action, for "What changed" |
 | `frontend/src/lib/focus.ts` | Keeps the keyboard focus in a useful place |
 | `evaluation/` | 20 requests, and the script that compares us with a plain chatbot |
 | `frontend/src/styles/tokens.css` | Every colour and size, named once |
@@ -126,6 +127,17 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
   page says that too. Undo is not saved.
 
 `localStorage` is not encrypted. Anyone who uses the same browser profile can read the brief.
+
+## What changed
+
+After every change and every applied reply, the browser compares the old and new brief and adds the
+differences to a list that is saved with the brief.
+
+- The list is only shown. No rule reads it, so changing it cannot confirm a point.
+- Undo brings back the whole older brief, so the undone change leaves the list too.
+- When one of our rules lowers a label after a change, the cause says so.
+- The points from AI are the starting state, not changes. Changes to notes and question sets are not listed.
+- The newest 100 changes are kept, and long words are cut after 300 characters. There are no times.
 
 ## Deployment
 

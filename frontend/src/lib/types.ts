@@ -62,6 +62,9 @@ export type QuestionSet = {
 /** The user's own wording for one line of the brief. */
 export type BriefEdit = { line_id: string; before: string; text: string }
 
+/** One line of the "What changed" list. */
+export type PastChange = { title: string; before: string; after: string; cause: string }
+
 export type Project = {
   original_request: string
   project_type: ProjectType
@@ -70,6 +73,7 @@ export type Project = {
   brief_edits: BriefEdit[]
   user_notes: string
   not_needed: string[]
+  history: PastChange[]
 }
 
 export type ChecklistItem = { key: string; title: string; category: Category; required: boolean }
