@@ -19,6 +19,7 @@ the order in which they were made.
 | Real AI | "Simple, modern" was hidden inside a Confirmed point, so nobody asked about it | Vague words become their own Unclear point | `2b1991b` |
 | Comparison on 20 requests | AI listed details and forgot the main item, such as the website itself | AI must name the main item, and Python adds it if the client wrote it | `5cc8dcc` |
 | Python test | "It may be one page" was read as the month May, so a good warning was refused | In AI texts, "may" in small letters is not a month | `483cd1d` |
+| Demo rehearsal | The Mistake Checker overlooked a missing menu page in 4 of 9 tries | Python numbers the sentences and marks those that no point quotes, and AI must answer for each one | `ee9f68a` |
 
 Every fix for AI is a rule or a check in Python too, not only a better instruction, because an AI can
 ignore instructions.
@@ -34,8 +35,8 @@ ignore instructions.
 - It is sometimes too careful: 7 of 47 clear points were called Unclear.
 - The Mistake Checker and the suggested Done-when Checks come from the same kind of AI, so they can
   make the same mistakes. We tried them on a few made-up projects only.
-- The Mistake Checker misses gaps. With the menu page removed from the bakery brief, it noticed this in
-  only 5 of 9 tries.
+- The Mistake Checker can miss gaps and can warn for nothing. After our last change it found a missing
+  menu page in 7 of 7 tries, but in 1 of 15 tries it warned about a sentence that asks for nothing.
 - It works for English requests.
 
 **How we measured**

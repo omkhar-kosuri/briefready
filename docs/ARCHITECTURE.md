@@ -135,6 +135,8 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
 
 AI compares the request with the points a second time. It can only add warnings.
 
+- Python numbers the sentences and marks those that no point quotes. AI must say for every sentence
+  which words no point covers. In a free list it often forgot gaps.
 - The route changes no point, and a test compares the brief before and after.
 - Every warning shows the client's exact words. Python refuses a warning without them, with a number
   that is nowhere in the request or the points, about words that a point already covers, or about

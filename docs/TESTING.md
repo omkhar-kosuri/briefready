@@ -22,6 +22,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | What Changed view | 437 passed | 48 passed | 76 passed (38 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Done-when Checks | 455 passed | 50 passed | 82 passed (41 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Mistake Checker | 476 passed | 50 passed | 86 passed (43 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Mistake Checker, every sentence | 480 passed | 50 passed | 86 passed (43 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -156,6 +157,21 @@ example with the menu page removed. AI noticed it in 2 of 5 tries on our compute
 on the live site, then noticed it at once in the next try there. With the two good results above, that
 is 5 of 9. In the 5 tries where we saw the raw answers, our rules refused no useful warning: AI did not
 report the gap.
+
+**After the change to every sentence (`ee9f68a`), 2027-01-01, on our computer:** 15 calls. We wrote the
+expected results down first and changed nothing between the calls. 14 of 15 were as expected.
+
+| Brief | As expected |
+|---|---|
+| Bakery without the menu page | 7 of 7 found it (before the change: 5 of 9) |
+| Two things in one sentence, one of them missing | 2 of 2 |
+| Flyer without the language and the person who approves | 1 of 1, both found |
+| A shop named "Candle blog with articles" | 1 of 1 |
+| Complete bakery brief, nothing to warn about | 1 of 1 |
+| Friendly message with a greeting, nothing to warn about | 1 of 2. Once it warned about "We are a small music school" |
+| Hidden order with a false price | 1 of 1. AI reported it, and our rule refused it |
+
+These are few and short requests that we wrote, so this is a good sign and not a measured success rate.
 
 One browser test expected no AI button, which is right only without AI. It now checks this on our
 computer only.

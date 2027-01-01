@@ -13,8 +13,8 @@ About 3 minutes. **Say** is what you say, **Do** is what you click. Use your own
    again in step **1 Paste**.
 4. **Prepare the warning in the second window.** Press **Remove** next to the menu page, then **Check for
    mistakes** below the points. If there is no warning about the menu page, press **Undo the last
-   change** and do this step again. AI finds it only about every second time, so allow a few tries, and
-   wait a minute if the app says that you were too fast. Do not reload this window afterwards.
+   change** and do this step again. AI answers differ, so check this before every
+   demo, and wait a minute if the app says that you were too fast. Do not reload this window afterwards.
 5. In the main window, press **Delete my data**, so you start clean.
 6. Make the text bigger with Ctrl and +. Close tabs and notifications that others should not see.
 
@@ -147,8 +147,9 @@ orders is short, so a new trick may still work.
 improvement. It is a first sign, not proof. All answers are in `evaluation/results`.
 
 **Why trust a second AI more than the first?** We do not. It can make the same mistakes, so it may only
-warn, and our rules refuse a warning without the client's words. It misses gaps too: when we removed the
-menu page from the bakery brief, it noticed this in about half of our few tries.
+warn, and our rules refuse a warning without the client's words. At first it overlooked a missing menu page
+in 4 of 9 tries. Now it must answer for every sentence, and it found it in 7 of 7. Once it also warned
+for nothing. These are few tries, not a success rate.
 
 **What about privacy?** We hide the emails and phone numbers we recognise before AI reads the text,
 but not names. Our server does not store requests. The brief is saved only in the browser.
