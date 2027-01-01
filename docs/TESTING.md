@@ -151,6 +151,12 @@ a desktop-size browser, 3 AI calls.
   page", and Fix filled in these words.
 - The answers took 11.5, 3.2 and 9.8 seconds. The browser reported no errors.
 
+**The Mistake Checker often misses a gap, 2027-01-01.** While preparing the demo we repeated the bakery
+example with the menu page removed. AI noticed it in 2 of 5 tries on our computer and not in 1 more try
+on the live site, then noticed it at once in the next try there. With the two good results above, that
+is 5 of 9. In the 5 tries where we saw the raw answers, our rules refused no useful warning: AI did not
+report the gap.
+
 One browser test expected no AI button, which is right only without AI. It now checks this on our
 computer only.
 

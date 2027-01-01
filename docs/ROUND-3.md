@@ -33,7 +33,9 @@ ignore instructions.
   chatbot: 24). The rules know a list of English words, not meaning.
 - It is sometimes too careful: 7 of 47 clear points were called Unclear.
 - The Mistake Checker and the suggested Done-when Checks come from the same kind of AI, so they can
-  make the same mistakes. We tried them on 5 and 3 made-up projects only.
+  make the same mistakes. We tried them on a few made-up projects only.
+- The Mistake Checker misses gaps. With the menu page removed from the bakery brief, it noticed this in
+  only 5 of 9 tries.
 - It works for English requests.
 
 **How we measured**
