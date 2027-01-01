@@ -31,6 +31,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Clearer names in the brief, branch `final-ui` | 643 passed | 52 passed | 142 passed | Same |
 | 2027-01-01 | Vague wishes, text and photos, branch `final-ui` | 653 passed | 52 passed | 142 passed | Same |
 | 2027-01-01 | Client requests, short codes, new dashboards, branch `final-ui` | 659 passed | 52 passed | 146 passed | Same |
+| 2027-01-01 | Points without AI, New brief, assistant button, branch `final-ui` | 668 passed | 52 passed | 150 passed | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still

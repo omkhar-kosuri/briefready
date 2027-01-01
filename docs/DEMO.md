@@ -93,7 +93,7 @@ always checks. AI proposes, rules verify, people approve."
 1. Press **Continue as Client** and type `NEW`. Write a request, such as "We need a modern website for our cafe
    soon", and send it. Vague words turn red while you type.
 2. Press **Open this project as the freelancer**. It opens in a new tab.
-3. Press **Start by hand**, then **Next: Ask the client**, and send the questions.
+3. Press **Analyse without AI**, then **Next: Ask the client**, and send the questions.
 4. Go back to the client's tab. The questions are there. Answer them, and the brief changes in the other tab.
 
 `BAKERY` and `GYM` start with questions already sent, if you have less time.

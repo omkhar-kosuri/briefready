@@ -4,14 +4,14 @@ import { AskStep } from './components/AskStep'
 import type { AiCheck, Target } from './components/BriefGuard'
 import { BriefStep } from './components/BriefStep'
 import { Counts } from './components/Counts'
-import { HomeStep } from './components/HomeStep'
+import { HomeStep, type StartMode } from './components/HomeStep'
 import { Icon } from './components/Icon'
 import { NextBar } from './components/NextBar'
 import { ReviewStep } from './components/ReviewStep'
 import { Shell, SiteLink } from './components/Shell'
 import { Steps, type Step } from './components/Steps'
 import {
-  analyse,
+  analyse, analyseByRules,
   askNext,
   checkPoints,
   findMistakes,
@@ -41,6 +41,13 @@ function noteAbout({ project, suggested_type }: Analysis): string {
   return suggested_type === project.project_type
     ? text
     : `${text} AI thinks the kind of project is “${KIND_NAMES[suggested_type]}”. You can change it in 1 Home.`
+}
+
+function noteAboutRules({ points }: Project): string {
+  const found = points.filter((point) => point.status !== 'missing').length
+  return found
+    ? 'Our rules found these points without AI. They can miss some, so compare them with the request and add the rest by hand.'
+    : 'Our rules found no points. You can add them by hand.'
 }
 
 const NO_AI_CHECK: AiCheck = { state: 'idle', problem: '' }
@@ -80,6 +87,8 @@ export function App({ shared, onInvited }: Props) {
   const isShared = shared !== undefined
   const clientName = shared?.record.name ?? ''
   const [checklists, setChecklists] = useState<Checklists | null>(null)
+  // “New brief” opens an empty form. The saved brief stays until the user starts the new one.
+  const [isBlank, setIsBlank] = useState(!shared && window.location.search === '?new')
   const [step, setStep] = useState<Step>(shared?.record.started ? 'Review' : 'Home')
   const [problem, setProblem] = useState('')
   const [note, setNote] = useState('')
@@ -312,8 +321,9 @@ export function App({ shared, onInvited }: Props) {
         const checked = await checkPoints(saved.project)
         setChecklists(lists)
         setProject(checked)
-        setStep(saved.step === 'Home' ? 'Review' : saved.step)
         setUnopened('none')
+        if (isBlank) return setNote('Your last brief is still saved. Starting a new one replaces it.')
+        setStep(saved.step === 'Home' ? 'Review' : saved.step)
         setNote('Your saved brief is open again.')
       } catch (error) {
         const refused = error instanceof RefusedError
@@ -350,7 +360,7 @@ export function App({ shared, onInvited }: Props) {
     return applied === true
   }
 
-  async function start(original_request: string, project_type: ProjectType, withAI: boolean) {
+  async function start(original_request: string, project_type: ProjectType, mode: StartMode) {
     const empty: Project = {
       original_request,
       project_type,
@@ -367,6 +377,7 @@ export function App({ shared, onInvited }: Props) {
       finished: [],
       approvals: [],
     }
+    const withAI = mode === 'ai'
     let aiProblem = ''
     let aiNote = ''
     let analysed: Project | null = null
@@ -375,7 +386,12 @@ export function App({ shared, onInvited }: Props) {
     setAiReading(withAI)
     const started = await update(async () => {
       if (!checklists) setChecklists(await getChecklists())
-      if (!withAI) return checkPoints(empty)
+      if (mode === 'hand') return checkPoints(empty)
+      if (mode === 'rules') {
+        const found = await analyseByRules(empty)
+        aiNote = noteAboutRules(found)
+        return found
+      }
       try {
         const result = await analyse(empty)
         aiNote = noteAbout(result)
@@ -384,22 +400,30 @@ export function App({ shared, onInvited }: Props) {
       } catch (error) {
         // AI is a helper, so the user can always go on without it.
         aiProblem = error instanceof Error ? error.message : 'AI did not work.'
-        return checkPoints(empty)
+        return analyseByRules(empty)
       }
     })
     setAiReading(false)
     if (!started) return
     setUnopened('none')
+    usedBlank()
     setStep('Review')
     setNote(aiNote)
     // Once after the analysis. After that, only when the user presses Recheck.
     if (analysed && !isShared) void checkWithAI(analysed)
     if (aiProblem) {
-      setProblem(`${aiProblem} You can add the points by hand here, or go back to 1 Home and try AI again.`)
+      setProblem(`${aiProblem} Our rules looked for points instead. They can miss some, so add those by hand, or try AI again in 1 Home.`)
     }
   }
 
+  function usedBlank() {
+    if (!isBlank) return
+    setIsBlank(false)
+    window.history.replaceState(null, '', window.location.pathname)
+  }
+
   function choose(next: Step) {
+    if (next !== 'Home') usedBlank()
     setProblem('')
     setNote('')
     setStep(next)
@@ -480,6 +504,7 @@ export function App({ shared, onInvited }: Props) {
             aiReading={aiReading}
             hasUnopenedWork={unopened !== 'none'}
             clientName={clientName}
+            isBlank={isBlank}
             onStart={start}
           />
         )}
@@ -527,10 +552,10 @@ export function App({ shared, onInvited }: Props) {
             onSuggest={suggest}
           />
         )}
-        {step === 'Home' && hasPoints && <NextBar label="Next: Review" onNext={() => choose('Review')} />}
+        {step === 'Home' && hasPoints && !isBlank && <NextBar label="Next: Review" onNext={() => choose('Review')} />}
         {step === 'Review' && <NextBar label="Next: Ask the client" onNext={() => void goToAsk()} />}
         {step === 'Ask' && <NextBar label="Next: Brief" onNext={() => choose('Brief')} />}
-        {step === 'Brief' && openCount > 0 && <NextBar label={`Next: Ask about ${openPoints(openCount)}`} onNext={() => void goToAsk()} />}
+        {step === 'Brief' && openCount > 0 && <NextBar label={`Ask about ${openPoints(openCount)}`} onNext={() => void goToAsk()} />}
         {step === 'Brief' && openCount === 0 && <NextBar label="Next: Start a new brief" onNext={() => choose('Home')} />}
         {!isShared && (project || unopened !== 'none') && (
           <footer className="actions">

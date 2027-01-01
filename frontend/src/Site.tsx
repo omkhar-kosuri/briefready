@@ -32,7 +32,7 @@ export function Site() {
   const goTo = useCallback((next: string) => {
     window.history.pushState(null, '', next)
     setMessage('')
-    setPath(next)
+    setPath(window.location.pathname)
   }, [])
 
   // Like a new page: start at the top, and tell screen readers where they are.
@@ -64,8 +64,8 @@ export function Site() {
 
   const signOut = useCallback(
     (reason = '') => {
-      // A client goes back to where clients sign in.
-      const next = window.location.pathname === '/client' ? '/join' : '/login'
+      // A client goes back to where clients sign in, and a freelancer to the first page.
+      const next = window.location.pathname === '/client' ? '/join' : '/'
       keepLogin('')
       setCode('')
       goTo(next)
@@ -76,7 +76,7 @@ export function Site() {
 
   function page() {
     const isDeveloper = path.startsWith('/developer')
-    if (path === '/') return <WelcomePage />
+    if (path === '/') return <WelcomePage message={message} />
     if (path === '/login') return <LoginPage message={message} onSignIn={signIn} />
     if (path === '/join' || (path === '/client' && !code)) return <JoinPage message={message} onSignIn={signIn} />
     // "mine" and "sample" are not clients: they open the area of this browser, whoever is signed in now.

@@ -5,7 +5,7 @@ import { GoTo, Shell, SiteLink } from '../components/Shell'
 import { getHealth, type Health } from '../lib/api'
 
 /** The first page: two ways to go on, and nothing else to decide. */
-export function WelcomePage() {
+export function WelcomePage({ message }: { message: string }) {
   const goTo = useContext(GoTo)
   const [health, setHealth] = useState<Health | 'checking' | 'offline'>('checking')
 
@@ -25,6 +25,11 @@ export function WelcomePage() {
           </h1>
           <p>Clear project briefs, with proof, before work starts</p>
         </div>
+        {message && (
+          <p role="alert" className="notice notice-problem">
+            {message}
+          </p>
+        )}
         <div className="roles">
           <section className="role" aria-labelledby="freelancer-title">
             <img src="/freelancer.webp" alt="" width="576" height="344" />

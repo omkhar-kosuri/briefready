@@ -163,7 +163,7 @@ test('answers chosen on the cards become Reply Codes, and show before and after'
 
 test('every step has a Next button, and the logo leads to the first page', async ({ page }) => {
   await addBakeryPoints(page)
-  for (const [name, title] of [['Next: Ask the client', 'Ask the client'], ['Next: Brief', 'Project brief'], ['Next: Ask about 7 open points', 'Ask the client']]) {
+  for (const [name, title] of [['Next: Ask the client', 'Ask the client'], ['Next: Brief', 'Project brief'], ['Ask about 7 open points', 'Ask the client']]) {
     await page.getByRole('button', { name }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!)
   }

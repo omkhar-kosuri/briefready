@@ -26,12 +26,12 @@ test('rules correct the AI, say why, and every quote can be shown', async ({ pag
   expect(extra).toBe(0)
 })
 
-test('when AI fails, the app says so and opens manual mode', async ({ page }) => {
+test('when AI fails, the app says so and uses our rules', async ({ page }) => {
   await page.getByLabel('Client’s request').fill('AI must fail. We need a website.')
   await page.getByRole('button', { name: 'Analyse with BriefGuard' }).click()
-  await expect(page.getByRole('alert')).toContainText('AI has a problem right now. You can add the points by hand')
+  await expect(page.getByRole('alert')).toContainText('AI has a problem right now. Our rules looked for points instead.')
   await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
-  await expect(page.locator('.counts')).toContainText('0 Confirmed')
+  await expect(page.locator('.counts')).toContainText('1 Confirmed0 Unclear5 Missing')
   await expect(page.getByRole('button', { name: 'Add point' })).toBeVisible()
   await show(page, 'Request')
   await expect(page.locator('.request-text')).toHaveText('AI must fail. We need a website.')

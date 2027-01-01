@@ -14,7 +14,7 @@ export function Menu({ code, clientId, onSignOut }: Props) {
         All clients
       </SiteLink>
       {code && <ClientLinks code={code} clientId={clientId} />}
-      <SiteLink to="/brief">
+      <SiteLink to="/brief?new">
         <Icon name="pencil" />
         New brief
       </SiteLink>

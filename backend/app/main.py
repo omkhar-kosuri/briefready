@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from .assistant import ChatAnswer, ChatInput, answer
 from .analyse import Analysis, analyse
+from .by_rules import find_by_rules
 from .brief import Brief, build_brief
 from .checklist import ChecklistItem, all_checklists
 from .clear_message import ClearMessage, clear_message
@@ -192,6 +193,11 @@ def create_app(
     def analyse_request(project: Project, request: Request) -> Analysis:
         """Let AI find the points, then check them."""
         return analyse(project, allow_ai(request))
+
+    @app.post("/api/analyse-by-rules")
+    def analyse_by_rules(project: Project) -> Project:
+        """Find the points that rules can prove. No AI reads the text."""
+        return find_by_rules(project)
 
     @app.post("/api/done-checks")
     def done_checks(project: Project, request: Request) -> Project:

@@ -13,6 +13,9 @@ import { MarkedText, VagueList, vagueCount } from './Vague'
 const MIN = 10
 const MAX = 6000
 
+/** With AI, with our rules only, or with an empty list. */
+export type StartMode = 'ai' | 'rules' | 'hand'
+
 type Props = {
   project: Project | null
   health: Health | 'checking' | 'offline'
@@ -21,11 +24,13 @@ type Props = {
   hasUnopenedWork: boolean
   /** Filled in when this brief is shared with a client who has a login of their own. */
   clientName: string
-  onStart: (text: string, type: ProjectType, withAI: boolean) => void
+  /** Show an empty form, although there is a brief already. */
+  isBlank: boolean
+  onStart: (text: string, type: ProjectType, mode: StartMode) => void
 }
 
-export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientName, onStart }: Props) {
-  const [text, setText] = useState(project?.original_request ?? '')
+export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientName, isBlank, onStart }: Props) {
+  const [text, setText] = useState((!isBlank && project?.original_request) || '')
   const [type, setType] = useState<ProjectType>(project?.project_type ?? 'website')
   const [problem, setProblem] = useState('')
   const found = useVagueWords(text)
@@ -46,11 +51,11 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
     setProblem('')
   }
 
-  function start(withAI: boolean) {
+  function start(mode: StartMode) {
     if (characterCount(text.trim()) < MIN) return setProblem(`Please paste at least ${MIN} characters.`)
     if (characterCount(text) > MAX) return setProblem('This is too long. Please shorten it to 6,000 characters.')
     if (hasWork && !window.confirm('Start a new brief? Your current brief, with its points, replies and notes, will be replaced.')) return
-    onStart(text, type, withAI)
+    onStart(text, type, mode)
   }
 
   return (
@@ -58,7 +63,7 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
       {clientName ? (
         <StepHeading>Client’s request</StepHeading>
       ) : (
-        <div className="intro">
+        <div className="intro home-intro">
           <h1 tabIndex={-1} className="intro-heading">Turn a vague request into a clear brief</h1>
           <p>Paste the client’s message. Vague words are underlined in red, and every point keeps the client’s own words as proof.</p>
         </div>
@@ -68,13 +73,13 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
         className="stack panel"
         onSubmit={(event) => {
           event.preventDefault()
-          start(aiName !== '')
+          start(aiName ? 'ai' : 'rules')
         }}
       >
         <label htmlFor="request">Client’s request</label>
         <textarea
           id="request"
-          rows={7}
+          rows={5}
           placeholder="Paste the message your client sent you"
           value={text}
           readOnly={aiReading}
@@ -91,15 +96,20 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
           )}
         </p>
         <p id="request-help" className="small">
-          {characterCount(text).toLocaleString('en')} of 6,000 characters. Please leave out passwords and
-          other secrets.{' '}
-          {clientName
-            ? `This is a demo, so use made-up details only. ${clientName} sees this text on their login.`
-            : 'While you type, our server checks your text for vague words. It does not store it. Your work is saved in this browser.'}{' '}
-          {aiName
-            ? `If you use AI, ${aiName} reads your text and may store it, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses.`
-            : 'No AI reads it.'}
+          {characterCount(text).toLocaleString('en')} of 6,000 characters. Please leave out passwords and other secrets.
+          {clientName && ` This is a demo, so use made-up details only. ${clientName} sees this text on their login.`}
+          {aiName && ` If you use AI, ${aiName} reads your text.`}
         </p>
+        <details className="small">
+          <summary>How your text is used</summary>
+          <p>
+            {!clientName &&
+              'While you type, our server checks your text for vague words. It does not store it. Your work is saved in this browser. '}
+            {aiName
+              ? `${aiName} may store the text it reads, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses. “Analyse without AI” uses our rules only.`
+              : health !== 'checking' && 'No AI reads it.'}
+          </p>
+        </details>
         {problem && (
           <p role="alert" className="notice notice-problem">
             {problem}
@@ -114,12 +124,14 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
             </button>
           ))}
         </div>}
+        <div className="inline-field">
         <label htmlFor="type">Kind of project</label>
         <select id="type" value={type} onChange={(event) => setType(event.target.value as ProjectType)}>
           <option value="website">Website</option>
           <option value="video">Video</option>
           <option value="general">Something else</option>
         </select>
+        </div>
         {aiWarning && (
           <p id="ai-warning" className="notice">
             {aiWarning}
@@ -140,8 +152,11 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
             type="button"
             className={aiName ? undefined : 'primary'}
             disabled={aiReading}
-            onClick={() => start(false)}
+            onClick={() => start('rules')}
           >
+            Analyse without AI
+          </button>
+          <button type="button" className="quiet" disabled={aiReading} onClick={() => start('hand')}>
             Start by hand
           </button>
         </div>

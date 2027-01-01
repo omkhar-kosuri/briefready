@@ -51,6 +51,7 @@ export async function call<T>(path: string, body?: unknown, code = ''): Promise<
 export const getHealth = () => call<Health>('/api/health')
 export const getChecklists = () => call<Checklists>('/api/checklists')
 export const checkPoints = (project: Project) => call<Project>('/api/points', project)
+export const analyseByRules = (project: Project) => call<Project>('/api/analyse-by-rules', project)
 export const analyse = (project: Project) => call<Analysis>('/api/analyse', project)
 export const suggestChecks = (project: Project) => call<Project>('/api/done-checks', project)
 export const findMistakes = (project: Project) => call<Project>('/api/mistakes', project)

@@ -194,6 +194,8 @@ test('the new pages pass the automatic checks', async ({ page }, info) => {
   await page.getByText('Add a client').click()
   await check(page, 'clients')
   await button(page, 'Sign out').click()
+  await expect(page.getByRole('link', { name: 'Continue as Freelancer' })).toBeVisible()
+  await page.goto('/login')
   await expect(button(page, 'Sign in as Pulse Gym')).toBeVisible()
   await check(page, 'login')
   expect(problems).toEqual([])

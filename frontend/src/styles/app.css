@@ -580,6 +580,29 @@ blockquote {
 }
 
 /* Home */
+.home-intro {
+  gap: var(--space-1);
+  max-width: none;
+}
+
+.home-intro h1 {
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+}
+
+.inline-field {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.inline-field label {
+  flex: none;
+}
+
+.inline-field select {
+  max-width: 16rem;
+}
+
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -970,7 +993,7 @@ blockquote {
 
 .filters {
   display: flex;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding-inline: var(--space-1);
   border-bottom: 1px solid var(--grey);
 }
@@ -1260,6 +1283,10 @@ main p > a {
     padding: var(--space-3);
   }
 
+  body:has(.with-menu .next-bar) .assistant-corner {
+    left: 15.5rem;
+  }
+
   .client-links {
     display: block;
     padding-left: 1.75rem;
@@ -1421,7 +1448,18 @@ body:has(.welcome, .join) {
   position: fixed;
   z-index: 2;
   right: var(--space-2);
-  bottom: 5rem;
+  bottom: var(--space-1);
+}
+
+/* With a Next button at the right, the assistant stands at the left of the same bar. */
+body:has(.next-bar) .assistant-corner {
+  right: auto;
+  left: max(var(--space-2), calc((100vw - var(--page-width)) / 2 + var(--space-2)));
+}
+
+/* Room at the end of the page, so that the button covers nothing there. */
+main:has(.assistant-corner) {
+  padding-bottom: 4.5rem;
 }
 
 .assistant-button {
