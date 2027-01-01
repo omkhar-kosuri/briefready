@@ -45,6 +45,7 @@ without sign-in. The tests with pretend AI answers are skipped there.
 | Phase 5 with the fix, `1d73fd9` | 24 passed |
 | Phase 6, `e58d909` | 50 passed |
 | Phase 7, `c647878` | 66 passed |
+| Phase 8, `68e211e`, the final version | 66 passed |
 
 Also checked on `c647878`:
 
@@ -53,7 +54,7 @@ Also checked on `c647878`:
 - The page sets no cookies and contacts no other site.
 - Project files such as `.env` cannot be opened. Wrong, short and very large data get a short error.
 
-The final version adds a caching rule and these documents. Repeat the Playwright tests after it is live.
+The final version added a caching rule, which was seen working on the live site, and these documents.
 
 ## Setup and repository
 
