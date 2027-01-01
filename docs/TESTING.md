@@ -61,6 +61,7 @@ without sign-in. The tests with pretend AI answers are skipped there.
 | Main item fix, `5cc8dcc`, AI on | 66 passed |
 | Round 3, `81b60f4`, AI on | 74 passed |
 | Mistake Checker for every sentence, `af4964b`, AI on | 74 passed |
+| An open wish stays, `335226e`, AI on | 76 passed |
 
 Also checked on `c647878`:
 
@@ -177,6 +178,11 @@ These are few and short requests that we wrote, so this is a good sign and not a
 
 On the live site (`af4964b`) it found the missing menu page in 3 of 3 more tries, in 4 to 9 seconds.
 Fix filled in the words, and Undo brought the menu page back.
+
+**The yoga message from the [user test](USER-TEST.md) with real AI on the live site, 2027-01-01,
+`335226e`:** 2 calls. AI filed "book online" once as a point of its own and once under "Main features",
+which is the case that lost the wish before. Both times it stayed Unclear after answers to other
+questions. In the second try the client then said yes, and the brief showed "Yes, include “book online”".
 
 One browser test expected no AI button, which is right only without AI. It now checks this on our
 computer only.

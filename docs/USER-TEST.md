@@ -38,8 +38,8 @@ message, because the text goes to an AI service.
 
 **When the questions arrive,** answer as the client. Answer only the questions about the **number of
 pages** and the **deadline**, both with B. If they are questions 2 and 5, send `S1: 2B 5B`. The numbers
-can change, so read them. If one of the two is not there, answer only the other. Do not answer
-the question about online booking, because question 2 below needs it to be still open.
+can change, so read them. If one of the two is not there, answer only the other. If there is a
+question about online booking, do not answer it, because question 2 below needs it to be still open.
 Then say: "Here is my answer. What do you do with it?"
 
 **Stop** when the brief is updated, when the tester wants to stop, or after 8 minutes. If they are stuck
