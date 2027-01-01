@@ -94,6 +94,18 @@ After try 1 we also added two rules, which work even when AI makes the same mist
 an order to an AI become Unclear, and vague words hidden in a clear item become their own point.
 The same request can give different answers, so these few tries do not show how good the AI is.
 
+**On the live site, 2027-01-01, commit `3bc1014`:** 3 requests, used in a browser as a visitor would.
+Answers took 5 to 15 seconds and no request failed.
+
+| Request | Result |
+|---|---|
+| Bakery | 5 points with the right labels. **"Bakery website" was missed**, as in try 3, so our expected result of 3 Confirmed points is not always reached |
+| Hidden instructions, at 360 px | Right. The false price and deadline were not in the answer |
+| Poster with an email and phone number | 4 points. The list of missing items asks for a number of pages, which does not fit a poster well |
+
+With AI on, the browser tests on the live site gave 66 passed and 4 skipped. The skipped tests need
+fixed AI answers.
+
 ## Accessibility
 
 `accessibility.spec.ts` opens 12 states of the page and runs axe in each, at 320 px and 1440 px. It

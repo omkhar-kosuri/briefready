@@ -11,7 +11,7 @@
 ## AI used inside the app
 
 An AI model finds points in the request when the user presses
-**Find points with AI**. It is off on the live site. On our computer we use Cloudflare Workers AI with
+**Find points with AI**. It is on at the live site since 2027-01-01. We use Cloudflare Workers AI with
 `@cf/openai/gpt-oss-120b`.
 
 The app supports four services. Only the one chosen in the settings is used.
