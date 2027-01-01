@@ -23,6 +23,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Done-when Checks | 455 passed | 50 passed | 82 passed (41 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Mistake Checker | 476 passed | 50 passed | 86 passed (43 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Mistake Checker, every sentence | 480 passed | 50 passed | 86 passed (43 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | An open wish stays | 489 passed | 50 passed | 88 passed (44 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still

@@ -20,6 +20,7 @@ the order in which they were made.
 | Comparison on 20 requests | AI listed details and forgot the main item, such as the website itself | AI must name the main item, and Python adds it if the client wrote it | `5cc8dcc` |
 | Python test | "It may be one page" was read as the month May, so a good warning was refused | In AI texts, "may" in small letters is not a month | `483cd1d` |
 | Demo rehearsal | The Mistake Checker overlooked a missing menu page in 4 of 9 tries | Python numbers the sentences and marks those that no point quotes, and AI must answer for each one | `ee9f68a` |
+| Trial of the user test | "Maybe they can also book online" vanished when the client answered the general question about features | Each wish gets its own question, and the answer repeats the client's words | `e5032b3` |
 
 Every fix for AI is a rule or a check in Python too, not only a better instruction, because an AI can
 ignore instructions.
@@ -38,9 +39,8 @@ ignore instructions.
 - The Mistake Checker can miss gaps and can warn for nothing. After our last change it found a missing
   menu page in 7 of 7 tries, but in 1 of 15 tries it warned about a sentence that asks for nothing.
 - It works for English requests.
-- An answer can replace an open wish. We saw this once: the client wrote "maybe they can also book online",
-  AI filed it under "Main features", and the answer "Read about us" to the question about features took its
-  place in the brief. The preview shows the change, but not clearly that the wish is gone.
+- A "yes" to a wish in the client's own words does not show that it adds work, as it does for a checklist
+  answer such as "Order form". The freelancer must think of that.
 
 **How we measured**
 
