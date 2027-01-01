@@ -6,6 +6,8 @@ a warning when the point behind it changes. There is one look for each version o
 
 import hashlib
 import json
+import re
+import secrets
 
 from .clauses import plain
 from .conflicts import adds_numbers
@@ -18,6 +20,9 @@ from .models import MistakeWarning, Point, Project
 
 MAX_WARNINGS = 10
 MAX_MESSAGE = 300
+MAX_SENTENCES = 60  # the rest stays together in the last one, so the answer cannot get too long
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\s*\n\s*")
+NOT_COVERED = "No point seems to cover these words."
 
 
 def find_mistakes(project: Project, extractor: Extractor) -> Project:
@@ -26,19 +31,45 @@ def find_mistakes(project: Project, extractor: Extractor) -> Project:
     if project.mistake_check.current:
         return project  # the same brief would only use up AI calls
     lines = [describe(number, point) for number, point in enumerate(project.points, start=1)]
-    system, message = build_mistakes_prompt(project.original_request, "\n".join(lines) or "No points yet.")
-    message, originals = mask(message)
+    # Both parts are masked together, so a contact has the same placeholder in each.
+    divider = f"\n<x{secrets.token_hex(6)}>\n"  # the x keeps it from looking like a phone number
+    masked, originals = mask(project.original_request + divider + "\n".join(lines))
+    request, points = masked.split(divider)
+    sentences = number_sentences(request, project, originals)
+    system, message = build_mistakes_prompt(sentences, points or "No points yet.")
     answer = extractor.ask_twice(system, message, FoundMistakes)
 
     check = project.mistake_check
     check.version, check.current, check.warnings = version_of(project), True, []
-    ignored = {identity(warning) for warning in check.ignored}
-    for found in answer.mistakes:
+    missed = [
+        FoundMistake(kind="missed", point=0, quote=sentence.not_covered, message=NOT_COVERED)
+        for sentence in answer.sentences
+    ]
+    # Missed points come only from the sentences, because AI forgot them in a free list.
+    others = [found for found in answer.mistakes if found.kind != "missed"]
+    for found in missed + others:
         warning = to_warning(found, originals, project)
-        if warning and identity(warning) not in ignored and len(check.warnings) < MAX_WARNINGS:
+        known = check.ignored + check.warnings  # the same warning twice helps nobody
+        if warning and not any(same(warning, each) for each in known) and len(check.warnings) < MAX_WARNINGS:
             check.warnings.append(warning)
-            ignored.add(identity(warning))  # the same warning twice helps nobody
     return project
+
+
+def number_sentences(request: str, project: Project, originals: dict[str, str]) -> str:
+    """Number each sentence, and mark the ones that no point quotes, so AI looks at them."""
+    quotes = []
+    for point in project.points:
+        if point.evidence and point.evidence.source == "request":
+            quote = point.evidence.quote
+            for placeholder, original in originals.items():
+                quote = quote.replace(original, placeholder)
+            quotes.append(quote)
+    lines = []
+    for number, sentence in enumerate(SENTENCE_END.split(request.strip(), MAX_SENTENCES - 1), start=1):
+        quoted = any(quote in sentence or sentence in quote for quote in quotes)
+        mark = "" if quoted else "(no point quotes this sentence) "
+        lines.append(f"{number}. {mark}{one_line(sentence)}")
+    return "\n".join(lines)
 
 
 def describe(number: int, point: Point) -> str:
@@ -113,8 +144,10 @@ def version_of(project: Project) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-def identity(warning: MistakeWarning) -> tuple[str, str, str]:
-    return warning.kind, warning.point_id, warning.quote
+def same(one: MistakeWarning, other: MistakeWarning) -> bool:
+    """AI does not always copy the same number of words, for example with or without the full stop."""
+    first, second = one.quote.casefold(), other.quote.casefold()
+    return (one.kind, one.point_id) == (other.kind, other.point_id) and (first in second or second in first)
 
 
 def one_line(text: str) -> str:

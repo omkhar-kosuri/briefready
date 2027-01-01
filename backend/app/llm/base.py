@@ -46,12 +46,18 @@ class SuggestedChecks(AIModel):
 
 class FoundMistake(AIModel):
     kind: MistakeKind
-    point: int  # the number of the point in our list, or 0 for a missed point
+    point: int  # the number of the point in our list
     quote: str
     message: str
 
 
+class CheckedSentence(AIModel):
+    number: int  # the number of the sentence in our list
+    not_covered: str  # the client's words that no point covers, or empty
+
+
 class FoundMistakes(AIModel):
+    sentences: list[CheckedSentence]
     mistakes: list[FoundMistake]
 
 

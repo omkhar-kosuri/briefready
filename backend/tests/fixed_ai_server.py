@@ -13,11 +13,13 @@ CHECKS = {"checks": [
     {"item": 2, "statement": "The menu page lists 12 cakes."},
 ]}
 
-# The last warning has words the client never wrote, so our rules must refuse it.
-MISTAKES = {"mistakes": [
-    {"kind": "missed", "point": 0, "quote": "We close on Mondays", "message": "No point says when the shop is closed."},
+# The last sentence has words the client never wrote, so our rules must refuse it.
+MISTAKES = {"sentences": [
+    {"number": 1, "not_covered": ""},
+    {"number": 2, "not_covered": "We close on Mondays"},
+    {"number": 3, "not_covered": "We want an app"},
+], "mistakes": [
     {"kind": "guess", "point": 1, "quote": "a menu page", "message": "The client may have meant something else."},
-    {"kind": "missed", "point": 0, "quote": "We want an app", "message": "The app is missing."},
 ]}
 
 
