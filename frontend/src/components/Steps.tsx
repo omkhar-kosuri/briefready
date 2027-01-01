@@ -1,14 +1,25 @@
 export const STEPS = ['Paste', 'Review', 'Ask', 'Brief'] as const
 export type Step = (typeof STEPS)[number]
 
-export function Steps({ current }: { current: Step }) {
+type Props = { current: Step; canLeavePaste: boolean; onChoose: (step: Step) => void }
+
+export function Steps({ current, canLeavePaste, onChoose }: Props) {
   return (
-    <ol className="steps" aria-label="Steps">
-      {STEPS.map((step, index) => (
-        <li key={step} aria-current={step === current ? 'step' : undefined}>
-          {index + 1} {step}
-        </li>
-      ))}
-    </ol>
+    <nav aria-label="Steps">
+      <ol className="steps">
+        {STEPS.map((step, index) => (
+          <li key={step}>
+            <button
+              type="button"
+              aria-current={step === current ? 'step' : undefined}
+              disabled={step !== 'Paste' && !canLeavePaste}
+              onClick={() => onChoose(step)}
+            >
+              {index + 1} {step}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
   )
 }

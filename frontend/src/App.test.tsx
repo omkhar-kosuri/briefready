@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { App } from './App'
 
@@ -15,6 +15,7 @@ test('shows the four steps and marks the current one', async () => {
   const steps = screen.getAllByRole('listitem').map((item) => item.textContent)
   expect(steps).toEqual(['1 Paste', '2 Review', '3 Ask', '4 Brief'])
   expect(screen.getByText('1 Paste')).toHaveAttribute('aria-current', 'step')
+  expect(screen.getByText('2 Review')).toBeDisabled()
   await screen.findByText(/No AI provider is set up/)
 })
 
@@ -37,4 +38,22 @@ test('says when the server has a problem', async () => {
   serverAnswers({}, 500)
   render(<App />)
   expect(await screen.findByText(/cannot be reached/)).toBeVisible()
+})
+
+test('asks for more text before starting', async () => {
+  serverAnswers({ status: 'ok', ai_configured: false })
+  render(<App />)
+  fireEvent.click(screen.getByText('Start by hand'))
+  expect(screen.getByRole('alert')).toHaveTextContent('at least 10 characters')
+  await screen.findByText(/No AI provider is set up/)
+})
+
+test('keeps the text when the server fails', async () => {
+  serverAnswers({}, 500)
+  render(<App />)
+  const box = screen.getByLabelText('Client’s request')
+  fireEvent.change(box, { target: { value: 'Please build me a website' } })
+  fireEvent.click(screen.getByText('Start by hand'))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
+  expect(box).toHaveValue('Please build me a website')
 })

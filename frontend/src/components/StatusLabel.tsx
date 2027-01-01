@@ -1,6 +1,6 @@
-export type Status = 'confirmed' | 'unclear' | 'missing'
+import type { Status } from '../lib/types'
 
-const WORDS: Record<Status, string> = {
+export const STATUS_WORDS: Record<Status, string> = {
   confirmed: 'Confirmed',
   unclear: 'Unclear',
   missing: 'Missing',
@@ -8,5 +8,5 @@ const WORDS: Record<Status, string> = {
 
 /** Always shows the word, so nobody has to rely on colour. */
 export function StatusLabel({ status }: { status: Status }) {
-  return <span className={`status-label status-${status}`}>{WORDS[status]}</span>
+  return <span className={`status-label status-${status}`}>{STATUS_WORDS[status]}</span>
 }

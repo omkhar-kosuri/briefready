@@ -1,0 +1,185 @@
+[
+  {
+    "key": "deliverable",
+    "title": "What is delivered",
+    "category": "deliverable",
+    "required": true,
+    "priority": 1,
+    "question": "What should you receive at the end?",
+    "why_it_matters": "Everyone must agree what the finished work is.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "A document"
+      },
+      {
+        "letter": "B",
+        "text": "Design or image files"
+      },
+      {
+        "letter": "C",
+        "text": "A working tool or product"
+      },
+      {
+        "letter": "D",
+        "text": "A service or an event"
+      }
+    ]
+  },
+  {
+    "key": "purpose",
+    "title": "Purpose",
+    "category": "constraint",
+    "required": false,
+    "priority": 2,
+    "question": "What is the main goal?",
+    "why_it_matters": "The goal helps us choose between good options.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Get more customers"
+      },
+      {
+        "letter": "B",
+        "text": "Save time"
+      },
+      {
+        "letter": "C",
+        "text": "Inform or teach people"
+      }
+    ]
+  },
+  {
+    "key": "features",
+    "title": "Main features",
+    "category": "feature",
+    "required": false,
+    "priority": 3,
+    "question": "How much should the first version include?",
+    "why_it_matters": "This stops the work from growing by surprise.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Only the most important part"
+      },
+      {
+        "letter": "B",
+        "text": "Everything in the request"
+      }
+    ]
+  },
+  {
+    "key": "content_owner",
+    "title": "Who provides content",
+    "category": "responsibility",
+    "required": false,
+    "priority": 4,
+    "question": "Who will provide the text, images or data?",
+    "why_it_matters": "Waiting for content often delays work.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "We will send everything"
+      },
+      {
+        "letter": "B",
+        "text": "You create it",
+        "adds_work": true,
+        "consequence": "Additional content time",
+        "scope": "Creating the text, images or data"
+      }
+    ]
+  },
+  {
+    "key": "deadline",
+    "title": "Deadline",
+    "category": "date",
+    "required": true,
+    "priority": 5,
+    "question": "When must it be ready?",
+    "why_it_matters": "A deadline needs a clear starting point. For an exact date, reply X and the date.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Within 2 weeks of agreeing this brief"
+      },
+      {
+        "letter": "B",
+        "text": "Within 1 month of agreeing this brief"
+      },
+      {
+        "letter": "C",
+        "text": "Within 3 months of agreeing this brief"
+      },
+      {
+        "letter": "D",
+        "text": "No fixed date"
+      }
+    ]
+  },
+  {
+    "key": "approver",
+    "title": "Who approves",
+    "category": "responsibility",
+    "required": true,
+    "priority": 6,
+    "question": "Who gives the final yes?",
+    "why_it_matters": "Work can stall when nobody knows who decides.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "One person: me"
+      },
+      {
+        "letter": "B",
+        "text": "Me and one other person"
+      },
+      {
+        "letter": "C",
+        "text": "A team or a manager"
+      }
+    ]
+  },
+  {
+    "key": "revisions",
+    "title": "Number of revisions",
+    "category": "constraint",
+    "required": false,
+    "priority": 7,
+    "question": "How many rounds of changes should be included?",
+    "why_it_matters": "Without a limit, changes can go on forever.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "1 round"
+      },
+      {
+        "letter": "B",
+        "text": "2 rounds"
+      },
+      {
+        "letter": "C",
+        "text": "3 rounds"
+      }
+    ]
+  },
+  {
+    "key": "budget",
+    "title": "Budget",
+    "category": "constraint",
+    "required": false,
+    "priority": 8,
+    "question": "Do you have a budget? To give an amount, reply X and the amount.",
+    "why_it_matters": "The budget decides how much can be included.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "No set budget, please send a quote"
+      },
+      {
+        "letter": "B",
+        "text": "Please offer a small and a larger version"
+      }
+    ]
+  }
+]

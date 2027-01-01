@@ -1,0 +1,84 @@
+// These shapes mirror backend/app/models.py. Change both together.
+export type ProjectType = 'website' | 'video' | 'general'
+export type Status = 'confirmed' | 'unclear' | 'missing'
+export type Category =
+  | 'deliverable'
+  | 'feature'
+  | 'constraint'
+  | 'date'
+  | 'responsibility'
+  | 'style'
+  | 'other'
+
+export type Evidence = {
+  source: 'request' | 'client_reply'
+  quote: string
+  start: number | null
+  end: number | null
+  reply_code: string | null
+}
+
+export type Point = {
+  id: string
+  key: string
+  category: Category
+  title: string
+  value: string
+  status: Status
+  excluded: boolean
+  evidence: Evidence | null
+  reasons: string[]
+  awaiting_confirmation: boolean
+  edited_by_user: boolean
+}
+
+export type Option = {
+  letter: string
+  text: string
+  excludes: boolean
+  adds_work: boolean
+  consequence: string
+  scope: string
+}
+
+export type Question = {
+  number: number
+  point_key: string
+  text: string
+  why_it_matters: string
+  options: Option[]
+}
+
+export type QuestionSet = {
+  number: number
+  questions: Question[]
+  state: 'open' | 'answered' | 'replaced'
+}
+
+export type Project = {
+  original_request: string
+  project_type: ProjectType
+  points: Point[]
+  question_sets: QuestionSet[]
+}
+
+export type ChecklistItem = { key: string; title: string; category: Category; required: boolean }
+export type Checklists = Record<ProjectType, ChecklistItem[]>
+
+export type ReplyPreview = {
+  change: {
+    title: string
+    before: Status
+    after: Status
+    excluded: boolean
+    value: string
+    note: string
+  }
+  project: Project
+}
+
+export type Brief = {
+  open_count: number
+  ready_to_quote: boolean
+  sections: { title: string; lines: { text: string; proof: string }[] }[]
+}

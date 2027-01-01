@@ -1,0 +1,83 @@
+"""The shapes of data shared by the whole app. frontend/src/lib/types.ts mirrors this file."""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+MIN_REQUEST = 10
+MAX_REQUEST = 6_000
+
+ProjectType = Literal["website", "video", "general"]
+Category = Literal["deliverable", "feature", "constraint", "date", "responsibility", "style", "other"]
+Status = Literal["confirmed", "unclear", "missing"]
+ShortText = Annotated[str, Field(max_length=300)]
+LongText = Annotated[str, Field(max_length=MAX_REQUEST)]
+
+
+class Model(BaseModel):
+    # Unknown fields are refused, so a spelling mistake cannot pass unnoticed.
+    model_config = ConfigDict(extra="forbid")
+
+
+class Evidence(Model):
+    """The client's own words behind a point."""
+
+    source: Literal["request", "client_reply"]
+    quote: LongText
+    # Where the quote is in the request. Empty for client replies.
+    start: int | None = None
+    end: int | None = None
+    # For example "S1: 1B". Empty for quotes from the request.
+    reply_code: ShortText | None = None
+
+
+class Point(Model):
+    id: ShortText = ""  # the server fills this in
+    key: ShortText  # a checklist key such as "ordering", or "custom"
+    category: Category
+    title: Annotated[str, Field(min_length=1, max_length=120)]
+    value: LongText = ""
+    status: Status
+    excluded: bool = False  # True: the client said they do NOT want this
+    evidence: Evidence | None = None
+    reasons: Annotated[list[ShortText], Field(max_length=20)] = []
+    awaiting_confirmation: bool = False
+    edited_by_user: bool = False
+
+
+class Option(Model):
+    letter: Annotated[str, Field(pattern="^[A-DNX]$")]
+    text: ShortText
+    excludes: bool = False  # choosing this means the client does not want the item
+    adds_work: bool = False
+    consequence: ShortText = ""
+    scope: ShortText = ""
+
+
+class Question(Model):
+    number: int
+    point_key: ShortText
+    text: ShortText
+    why_it_matters: ShortText
+    options: Annotated[list[Option], Field(max_length=6)]
+
+
+class QuestionSet(Model):
+    number: int
+    questions: Annotated[list[Question], Field(max_length=5)]
+    state: Literal["open", "answered", "replaced"] = "open"
+
+
+class Project(Model):
+    original_request: Annotated[str, Field(max_length=MAX_REQUEST)]
+    project_type: ProjectType
+    points: Annotated[list[Point], Field(max_length=100)] = []
+    question_sets: Annotated[list[QuestionSet], Field(max_length=100)] = []
+
+    @field_validator("original_request")
+    @classmethod
+    def long_enough(cls, text: str) -> str:
+        # Only measured without outer spaces. The client's text itself is never changed.
+        if len(text.strip()) < MIN_REQUEST:
+            raise ValueError("too short")
+        return text

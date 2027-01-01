@@ -10,7 +10,7 @@
 
 ## AI used inside the app
 
-None yet. The provider and model will be listed here in phase 3.
+None yet. Claude by Anthropic is planned for phase 3, and the exact model will be listed here.
 
 ## Libraries
 
@@ -33,5 +33,6 @@ None yet. The provider and model will be listed here in phase 3.
 
 ## Templates and design
 
-No code template was used. The workspace layout will follow our own design PDF, which
+No code template was used. The questions and options in `backend/catalog/` were drafted by
+Claude Code from the team's plan and still need the team's review. The workspace layout will follow our own design PDF, which
 credits "WayGo" by Phenomenon Labs for Phenomenon Studio (Dribbble) as a visual reference.

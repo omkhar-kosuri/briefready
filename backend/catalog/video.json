@@ -1,0 +1,269 @@
+[
+  {
+    "key": "length",
+    "title": "Length",
+    "category": "deliverable",
+    "required": true,
+    "priority": 1,
+    "question": "How long?",
+    "why_it_matters": "The length decides how much editing is needed.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Under 15 s"
+      },
+      {
+        "letter": "B",
+        "text": "15–30 s"
+      },
+      {
+        "letter": "C",
+        "text": "31–60 s"
+      }
+    ]
+  },
+  {
+    "key": "footage",
+    "title": "Footage",
+    "category": "responsibility",
+    "required": true,
+    "priority": 2,
+    "question": "Who provides the video clips?",
+    "why_it_matters": "Editing cannot start without clips.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "We will send our own clips"
+      },
+      {
+        "letter": "B",
+        "text": "Use stock clips",
+        "adds_work": true,
+        "consequence": "Additional search time and possible licence fees",
+        "scope": "Finding stock clips and checking their licences"
+      },
+      {
+        "letter": "C",
+        "text": "Please film it",
+        "adds_work": true,
+        "consequence": "Additional filming time",
+        "scope": "Planning and filming new clips"
+      }
+    ]
+  },
+  {
+    "key": "footage_size",
+    "title": "Footage size",
+    "category": "constraint",
+    "required": false,
+    "priority": 3,
+    "question": "How much footage will you send?",
+    "why_it_matters": "Watching and sorting long footage takes time.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "A few short clips"
+      },
+      {
+        "letter": "B",
+        "text": "Up to 1 hour"
+      },
+      {
+        "letter": "C",
+        "text": "More than 1 hour",
+        "adds_work": true,
+        "consequence": "Additional sorting time",
+        "scope": "Watching and sorting long footage"
+      }
+    ]
+  },
+  {
+    "key": "format",
+    "title": "Format",
+    "category": "deliverable",
+    "required": false,
+    "priority": 4,
+    "question": "Which shape should the video be?",
+    "why_it_matters": "The shape decides how every shot is framed.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Vertical, for phones"
+      },
+      {
+        "letter": "B",
+        "text": "Wide, for YouTube or TV"
+      },
+      {
+        "letter": "C",
+        "text": "Square"
+      }
+    ]
+  },
+  {
+    "key": "music",
+    "title": "Music and permission",
+    "category": "constraint",
+    "required": false,
+    "priority": 5,
+    "question": "Which music should we use?",
+    "why_it_matters": "Using a song without permission can get a video removed.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "We will send a track we may use"
+      },
+      {
+        "letter": "B",
+        "text": "Choose a free-to-use track"
+      },
+      {
+        "letter": "C",
+        "text": "No music",
+        "excludes": true
+      }
+    ]
+  },
+  {
+    "key": "style",
+    "title": "Style example",
+    "category": "style",
+    "required": false,
+    "priority": 6,
+    "question": "Which style is closest to what you want?",
+    "why_it_matters": "Words like “cinematic” mean different things to different people.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Slow and calm"
+      },
+      {
+        "letter": "B",
+        "text": "Fast cuts"
+      },
+      {
+        "letter": "C",
+        "text": "Simple, like a phone video"
+      }
+    ]
+  },
+  {
+    "key": "captions",
+    "title": "Text or captions",
+    "category": "feature",
+    "required": false,
+    "priority": 7,
+    "question": "Should there be words on the screen?",
+    "why_it_matters": "Many people watch without sound.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "No words",
+        "excludes": true
+      },
+      {
+        "letter": "B",
+        "text": "A title only"
+      },
+      {
+        "letter": "C",
+        "text": "Captions for all speech",
+        "adds_work": true,
+        "consequence": "Additional editing time",
+        "scope": "Writing, timing and checking captions"
+      }
+    ]
+  },
+  {
+    "key": "revisions",
+    "title": "Number of revisions",
+    "category": "constraint",
+    "required": true,
+    "priority": 8,
+    "question": "How many rounds of changes should be included?",
+    "why_it_matters": "Without a limit, changes can go on forever.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "1 round"
+      },
+      {
+        "letter": "B",
+        "text": "2 rounds"
+      },
+      {
+        "letter": "C",
+        "text": "3 rounds"
+      }
+    ]
+  },
+  {
+    "key": "deadline",
+    "title": "Deadline",
+    "category": "date",
+    "required": true,
+    "priority": 9,
+    "question": "When must the video be ready?",
+    "why_it_matters": "A deadline needs a clear starting point. For an exact date, reply X and the date.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Within 2 weeks of agreeing this brief"
+      },
+      {
+        "letter": "B",
+        "text": "Within 1 month of agreeing this brief"
+      },
+      {
+        "letter": "C",
+        "text": "Within 3 months of agreeing this brief"
+      },
+      {
+        "letter": "D",
+        "text": "No fixed date"
+      }
+    ]
+  },
+  {
+    "key": "file_type",
+    "title": "Final file type",
+    "category": "deliverable",
+    "required": false,
+    "priority": 10,
+    "question": "What file do you need at the end?",
+    "why_it_matters": "Some places accept only certain files.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "MP4 file"
+      },
+      {
+        "letter": "B",
+        "text": "MP4 and the editing project files"
+      }
+    ]
+  },
+  {
+    "key": "approver",
+    "title": "Who approves",
+    "category": "responsibility",
+    "required": false,
+    "priority": 11,
+    "question": "Who gives the final yes?",
+    "why_it_matters": "Work can stall when nobody knows who decides.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "One person: me"
+      },
+      {
+        "letter": "B",
+        "text": "Me and one other person"
+      },
+      {
+        "letter": "C",
+        "text": "A team or a manager"
+      }
+    ]
+  }
+]

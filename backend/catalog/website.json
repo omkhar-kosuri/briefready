@@ -1,0 +1,278 @@
+[
+  {
+    "key": "ordering",
+    "title": "Ordering",
+    "category": "feature",
+    "required": false,
+    "priority": 1,
+    "question": "How should customers order?",
+    "why_it_matters": "Each way of ordering needs different work.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "No online orders",
+        "excludes": true
+      },
+      {
+        "letter": "B",
+        "text": "WhatsApp button"
+      },
+      {
+        "letter": "C",
+        "text": "Order form (takes longer)",
+        "adds_work": true,
+        "consequence": "Additional development time",
+        "scope": "Form validation and order submission"
+      }
+    ]
+  },
+  {
+    "key": "payment",
+    "title": "Online payment",
+    "category": "feature",
+    "required": false,
+    "priority": 2,
+    "question": "Should customers pay on the website?",
+    "why_it_matters": "Taking payments needs a payment service and extra testing.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "No online payment",
+        "excludes": true
+      },
+      {
+        "letter": "B",
+        "text": "Yes, online payment",
+        "adds_work": true,
+        "consequence": "Additional development and testing time",
+        "scope": "Payment service setup, payment page and receipts"
+      }
+    ]
+  },
+  {
+    "key": "features",
+    "title": "Main features",
+    "category": "feature",
+    "required": false,
+    "priority": 3,
+    "question": "What must visitors be able to do first?",
+    "why_it_matters": "The main action decides what we build first.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Read about us and find our details"
+      },
+      {
+        "letter": "B",
+        "text": "Send us a message",
+        "adds_work": true,
+        "consequence": "Additional development time",
+        "scope": "Contact form and message delivery"
+      },
+      {
+        "letter": "C",
+        "text": "Book a time",
+        "adds_work": true,
+        "consequence": "Additional development time",
+        "scope": "Booking calendar and confirmations"
+      }
+    ]
+  },
+  {
+    "key": "page_count",
+    "title": "Number of pages",
+    "category": "deliverable",
+    "required": true,
+    "priority": 4,
+    "question": "How many pages do you need?",
+    "why_it_matters": "The number of pages decides how big the project is.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "1 page"
+      },
+      {
+        "letter": "B",
+        "text": "2 to 5 pages"
+      },
+      {
+        "letter": "C",
+        "text": "6 to 10 pages"
+      },
+      {
+        "letter": "D",
+        "text": "More than 10 pages"
+      }
+    ]
+  },
+  {
+    "key": "content",
+    "title": "Text and photos",
+    "category": "responsibility",
+    "required": true,
+    "priority": 5,
+    "question": "Who will provide the text and photos?",
+    "why_it_matters": "Waiting for text and photos often delays a website.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "We will send all text and photos"
+      },
+      {
+        "letter": "B",
+        "text": "We send photos, you write the text",
+        "adds_work": true,
+        "consequence": "Additional writing time",
+        "scope": "Writing and correcting the website text"
+      },
+      {
+        "letter": "C",
+        "text": "You provide both",
+        "adds_work": true,
+        "consequence": "Additional writing and photo time",
+        "scope": "Writing the text and finding or taking photos"
+      }
+    ]
+  },
+  {
+    "key": "style",
+    "title": "Visual style",
+    "category": "style",
+    "required": false,
+    "priority": 6,
+    "question": "Which style is closest to what you want?",
+    "why_it_matters": "Words like “modern” mean different things to different people.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Plain, with lots of white space"
+      },
+      {
+        "letter": "B",
+        "text": "Warm, with large photos"
+      },
+      {
+        "letter": "C",
+        "text": "Bright and colourful"
+      }
+    ]
+  },
+  {
+    "key": "deadline",
+    "title": "Deadline",
+    "category": "date",
+    "required": true,
+    "priority": 7,
+    "question": "When must the website be ready?",
+    "why_it_matters": "A deadline needs a clear starting point. For an exact date, reply X and the date.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Within 2 weeks of agreeing this brief"
+      },
+      {
+        "letter": "B",
+        "text": "Within 1 month of agreeing this brief"
+      },
+      {
+        "letter": "C",
+        "text": "Within 3 months of agreeing this brief"
+      },
+      {
+        "letter": "D",
+        "text": "No fixed date"
+      }
+    ]
+  },
+  {
+    "key": "approver",
+    "title": "Who approves",
+    "category": "responsibility",
+    "required": true,
+    "priority": 8,
+    "question": "Who gives the final yes?",
+    "why_it_matters": "Work can stall when nobody knows who decides.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "One person: me"
+      },
+      {
+        "letter": "B",
+        "text": "Me and one other person"
+      },
+      {
+        "letter": "C",
+        "text": "A team or a manager"
+      }
+    ]
+  },
+  {
+    "key": "revisions",
+    "title": "Number of revisions",
+    "category": "constraint",
+    "required": false,
+    "priority": 9,
+    "question": "How many rounds of changes should be included?",
+    "why_it_matters": "Without a limit, changes can go on forever.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "1 round"
+      },
+      {
+        "letter": "B",
+        "text": "2 rounds"
+      },
+      {
+        "letter": "C",
+        "text": "3 rounds"
+      }
+    ]
+  },
+  {
+    "key": "budget",
+    "title": "Budget",
+    "category": "constraint",
+    "required": false,
+    "priority": 10,
+    "question": "Do you have a budget? To give an amount, reply X and the amount.",
+    "why_it_matters": "The budget decides how much can be included.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "No set budget, please send a quote"
+      },
+      {
+        "letter": "B",
+        "text": "Please offer a small and a larger version"
+      }
+    ]
+  },
+  {
+    "key": "hosting",
+    "title": "Hosting and domain",
+    "category": "responsibility",
+    "required": false,
+    "priority": 11,
+    "question": "Who arranges the web address and hosting?",
+    "why_it_matters": "The website cannot go live without them.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "We already have both"
+      },
+      {
+        "letter": "B",
+        "text": "We will buy them"
+      },
+      {
+        "letter": "C",
+        "text": "Please set them up for us",
+        "adds_work": true,
+        "consequence": "Additional setup time",
+        "scope": "Registering the address and setting up hosting"
+      }
+    ]
+  }
+]

@@ -15,9 +15,87 @@ h1,
 h2,
 p,
 ol,
+ul,
 dl,
 dd {
   margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--green);
+  border-radius: var(--touch-target);
+  background: var(--white);
+  color: var(--green);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+button:disabled {
+  color: var(--text);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button.primary {
+  background: var(--dark-green);
+  border-color: var(--dark-green);
+  color: var(--white);
+  font-weight: 700;
+}
+
+input:not([type='radio'], [type='checkbox']),
+select,
+textarea {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1);
+  border: 1px solid var(--green);
+  border-radius: 0.5rem;
+  background: var(--white);
+}
+
+textarea {
+  resize: vertical;
+}
+
+label,
+legend {
+  font-weight: 700;
+}
+
+label:has(input) {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--touch-target);
+  font-weight: 400;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+summary {
+  min-height: var(--touch-target);
+  padding-block: var(--space-1);
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 :focus-visible {
@@ -58,6 +136,8 @@ dd {
 
 main.width {
   display: grid;
+  /* minmax(0, ...) stops long words from making the page wider than the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   padding-block: var(--space-3) var(--space-4);
 }
@@ -92,16 +172,18 @@ h2 {
   list-style: none;
 }
 
-.steps li {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.steps button {
+  width: 100%;
   min-height: var(--touch-target);
-  padding-block: var(--space-1);
+  padding: var(--space-1) 0;
+  border: 0;
   border-top: 3px solid var(--grey);
+  border-radius: 0;
+  background: none;
+  text-align: left;
 }
 
-.steps li[aria-current] {
+.steps button[aria-current] {
   border-color: var(--green);
   color: var(--green);
   font-weight: 700;
@@ -157,4 +239,148 @@ h2 {
 
 .notice-problem {
   background: var(--light-orange);
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  margin-block: var(--space-1);
+}
+
+.small {
+  font-size: var(--text-small);
+}
+
+.panel {
+  padding: var(--space-2);
+  border: 1px solid var(--grey);
+  border-radius: var(--radius);
+}
+
+.panel h2 {
+  margin-bottom: var(--space-1);
+}
+
+.step-heading {
+  font-size: 1.75rem;
+}
+
+.step-heading:focus {
+  outline: none;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+/* The client's words stay in view while the user works through the points. */
+.original {
+  position: sticky;
+  top: 0;
+  max-height: 30vh;
+  overflow-y: auto;
+  background: var(--white);
+}
+
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: 38fr 62fr;
+  }
+
+  .split.even {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .original {
+    top: var(--space-2);
+    max-height: calc(100vh - var(--space-4));
+  }
+}
+
+.request-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+mark {
+  background: var(--light-green);
+  color: var(--text);
+  outline: 2px solid var(--green);
+}
+
+.points {
+  padding: 0;
+  border-top: 1px solid var(--grey);
+  list-style: none;
+}
+
+.point {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1);
+  align-items: start;
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--grey);
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the label sits on its own line above the text. */
+.point > .status-label {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (min-width: 40rem) {
+  .point {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+  }
+
+  .point > .status-label {
+    grid-column: auto;
+  }
+}
+
+.point.selected {
+  background: var(--light-green);
+}
+
+.point.selected .status-label {
+  outline: 1px solid currentColor;
+}
+
+button.quote {
+  border: 0;
+  padding-inline: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.brief ul {
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
 }

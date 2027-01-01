@@ -1,0 +1,65 @@
+"""Loads the checklists in /catalog and finds what a request does not mention."""
+
+import json
+from functools import cache
+from pathlib import Path
+from typing import Annotated, get_args
+
+from pydantic import Field
+
+from .models import Category, Model, Option, Point, Project, ProjectType
+
+CATALOG_DIR = Path(__file__).resolve().parents[1] / "catalog"
+
+# Every question ends with these two, so the client is never forced to guess.
+ALWAYS_OFFERED = [
+    Option(letter="X", text="Other (please say what)"),
+    Option(letter="N", text="Not sure"),
+]
+
+
+class ChecklistItem(Model):
+    key: str
+    title: str
+    category: Category
+    required: bool  # required items become "Missing" when nobody mentions them
+    priority: int  # 1 is asked first
+    question: str
+    why_it_matters: str
+    options: Annotated[list[Option], Field(min_length=2, max_length=4)]
+
+
+@cache
+def load_checklist(project_type: ProjectType) -> list[ChecklistItem]:
+    text = (CATALOG_DIR / f"{project_type}.json").read_text(encoding="utf-8")
+    items = [ChecklistItem.model_validate(item) for item in json.loads(text)]
+    return sorted(items, key=lambda item: item.priority)
+
+
+def all_checklists() -> dict[str, list[ChecklistItem]]:
+    return {name: load_checklist(name) for name in get_args(ProjectType)}
+
+
+def find_item(project_type: ProjectType, key: str) -> ChecklistItem | None:
+    return next((item for item in load_checklist(project_type) if item.key == key), None)
+
+
+def add_missing(project: Project) -> None:
+    """Add a Missing point for every required item that has no point yet."""
+    mentioned = {point.key for point in project.points if point.status != "missing"}
+    # A point the user has just added takes the place of the Missing one.
+    project.points = [
+        point for point in project.points if point.status != "missing" or point.key not in mentioned
+    ]
+    present = {point.key for point in project.points}
+    for item in load_checklist(project.project_type):
+        if item.required and item.key not in present:
+            project.points.append(
+                Point(
+                    key=item.key,
+                    category=item.category,
+                    title=item.title,
+                    status="missing",
+                    reasons=["The request does not mention this."],
+                )
+            )

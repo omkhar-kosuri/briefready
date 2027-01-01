@@ -13,14 +13,24 @@ brief, where every confirmed point shows the client's own words.
 
 | Phase | What it adds | State |
 |---|---|---|
-| 1 | Running skeleton: FastAPI serves React, tests, Dockerfile | Built (Docker image not yet tested) |
-| 2 | Full flow without AI, first deployment | Not started |
+| 1 | Running skeleton: FastAPI serves React, tests, Dockerfile | Done (Docker image not yet tested) |
+| 2 | Full flow without AI, first deployment | Flow done, not deployed yet |
 | 3 | AI extraction | Not started |
 | 4 | Verification rules | Not started |
 | 5 | Questions, Reply Codes, Consequence Preview | Not started |
 | 6 | Editable brief, copying, local saving | Not started |
 | 7 | Mobile, accessibility, errors, evaluation | Not started |
 | 8 | Final deployment and documents | Not started |
+
+## Try the bakery example
+
+1. Press **Bakery website**, then **Start by hand**.
+2. Copy `Maybe online orders` into **Client's exact words**, choose **Ordering**, and add it.
+3. Go to **3 Ask** and make the next question. Copy the message if you like.
+4. Paste `S1: 1B` as the reply, preview the change and apply it.
+5. Go to **4 Brief**. Ordering is now confirmed, with the reply as its proof.
+
+Until phase 6, your work is lost when the page is closed or reloaded.
 
 ## Set up (Windows PowerShell)
 
