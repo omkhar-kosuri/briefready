@@ -18,7 +18,7 @@ brief, where every confirmed point shows the client's own words.
 | 3 | AI extraction | Built and tested with fixed answers. Not yet tried with a real key |
 | 4 | Verification rules | Done |
 | 5 | Questions, Reply Codes, Consequence Preview, undo | Done |
-| 6 | Editable brief, copying, local saving | Not started |
+| 6 | Editable brief, copying, local saving | Done |
 | 7 | Mobile, accessibility, errors, evaluation | Not started |
 | 8 | Final deployment and documents | Not started |
 
@@ -30,8 +30,10 @@ brief, where every confirmed point shows the client's own words.
 4. Paste `S1: 1B 2B` as the reply, preview the changes and apply them. **Undo the last change**
    brings the old state back.
 5. Go to **4 Brief**. Ordering is now confirmed, with the reply as its proof.
+6. Press **Edit** on a line and change it. It is marked "Edited by you", and its label stays the same.
+7. Press **Copy brief** or **Copy checklist**, then reload the page. Your work is still there.
 
-Until phase 6, your work is lost when the page is closed or reloaded.
+Your brief is saved in your browser only. **Delete my data** at the bottom of the page removes it.
 
 ## Turn on AI
 

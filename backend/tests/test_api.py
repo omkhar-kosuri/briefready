@@ -50,3 +50,20 @@ def test_huge_body_is_refused(client):
 
 def test_body_without_a_size_is_refused(client):
     assert client.post("/api/points", content=iter([b"{}"])).status_code == 411
+
+
+def test_notes_and_edits_come_back_unchanged(client):
+    project = {
+        "original_request": "Need a bakery website.", "project_type": "website", "user_notes": "Call\non Monday",
+        "brief_edits": [{"line_id": "Summary", "before": "Website project", "text": "A bakery website"}],
+    }
+    checked = client.post("/api/points", json=project).json()
+    assert checked["user_notes"] == "Call\non Monday" and checked["brief_edits"] == project["brief_edits"]
+    brief = client.post("/api/brief", json=checked).json()
+    assert brief["sections"][0]["lines"][0]["before_edit"] == "Website project"
+
+
+def test_notes_that_are_too_long_are_explained(client):
+    project = {"original_request": "Need a bakery website.", "project_type": "website", "user_notes": "n" * 2001}
+    answer = client.post("/api/points", json=project)
+    assert answer.status_code == 422 and "2,000 characters" in answer.json()["detail"]

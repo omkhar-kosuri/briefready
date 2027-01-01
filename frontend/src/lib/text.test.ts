@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { briefText, questionMessage, readSelection, splitAtQuote } from './text'
+import { briefText, checklistText, questionMessage, readSelection, splitAtQuote } from './text'
 
 test('splits at positions counted by Python, even after emoji', () => {
   // Python counts 🍞 as one character, JavaScript as two.
@@ -46,9 +46,31 @@ test('the message is plain, warns about extra work and ends with an example', ()
   )
 })
 
-test('a brief with open points is marked as a draft', () => {
-  const sections = [{ title: 'Checklist', lines: [{ text: 'Menu page', proof: '“a menu page”' }] }]
-  expect(briefText({ open_count: 1, ready_to_quote: false, sections })).toBe(
-    'DRAFT. Not ready to quote: 1 open point\n\nChecklist\n[ ] Menu page (“a menu page”)',
+const line = { id: '', proof: '', confirmed: false, before_edit: '' }
+
+test('a copied brief shows what is open, what was edited and what is only a note', () => {
+  const brief = {
+    open_count: 1,
+    ready_to_quote: false,
+    old_edits: [{ line_id: 'P9', before: 'Blog', text: 'An old edit' }],
+    sections: [
+      { title: 'Dates', lines: [{ ...line, text: 'Deadline: 5 March', before_edit: 'Deadline: To be confirmed' }] },
+      {
+        title: 'Checklist',
+        lines: [
+          { ...line, text: 'Menu page', proof: '“a menu page”', confirmed: true },
+          { ...line, text: 'Order by chat', proof: 'Client reply S1: 1B', confirmed: true, before_edit: 'WhatsApp' },
+        ],
+      },
+    ],
+  }
+  const checklist =
+    'Checklist\n[ ] Menu page (“a menu page”)\n[ ] Order by chat (edited, was: WhatsApp; Client reply S1: 1B)'
+  expect(briefText(brief, 'Call on Monday')).toBe(
+    'DRAFT. Not ready to quote: 1 open point\n\n' +
+      `Dates\n- Deadline: 5 March (edited, not confirmed by the client)\n\n${checklist}\n\n` +
+      'Notes (not confirmed by the client)\nCall on Monday',
   )
+  expect(briefText(brief, '')).not.toContain('Notes')
+  expect(checklistText(brief)).toBe(`DRAFT. Not ready to quote: 1 open point\n\n${checklist}`)
 })

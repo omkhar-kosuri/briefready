@@ -13,15 +13,22 @@ type Props = {
   project: Project | null
   health: Health | 'checking' | 'offline'
   aiReading: boolean
+  /** Saved work that could not be opened. Starting a new brief replaces it. */
+  hasUnopenedWork: boolean
   onStart: (text: string, type: ProjectType, withAI: boolean) => void
 }
 
-export function PasteStep({ project, health, aiReading, onStart }: Props) {
+export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart }: Props) {
   const [text, setText] = useState(project?.original_request ?? '')
   const [type, setType] = useState<ProjectType>(project?.project_type ?? 'website')
   const [problem, setProblem] = useState('')
   const aiName = typeof health === 'object' && health.ai_configured ? health.ai_name : ''
-  const hasWork = project?.points.some((point) => point.status !== 'missing' || point.edited_by_user)
+  const hasWork =
+    hasUnopenedWork ||
+    (project !== null &&
+      (project.points.some((point) => point.status !== 'missing' || point.edited_by_user) ||
+        project.question_sets.length + project.brief_edits.length + project.not_needed.length > 0 ||
+        project.user_notes !== ''))
 
   function useSample(sample: (typeof SAMPLES)[number]) {
     const isOwnText = text.trim() && !SAMPLES.some((each) => each.text === text)
@@ -34,7 +41,7 @@ export function PasteStep({ project, health, aiReading, onStart }: Props) {
   function start(withAI: boolean) {
     if (characterCount(text.trim()) < MIN) return setProblem(`Please paste at least ${MIN} characters.`)
     if (characterCount(text) > MAX) return setProblem('This is too long. Please shorten it to 6,000 characters.')
-    if (hasWork && !window.confirm('Start a new brief? The current points and replies will be lost.')) return
+    if (hasWork && !window.confirm('Start a new brief? Your current brief, with its points, replies and notes, will be replaced.')) return
     onStart(text, type, withAI)
   }
 
@@ -69,7 +76,7 @@ export function PasteStep({ project, health, aiReading, onStart }: Props) {
         />
         <p id="request-help" className="small">
           {characterCount(text).toLocaleString('en')} of 6,000 characters. Please leave out passwords and
-          other secrets. Your text is checked on our server but not stored there.{' '}
+          other secrets. Your text is checked on our server but not stored there. Your work is saved in this browser.{' '}
           {aiName
             ? `If you use AI, ${aiName} reads your text and may store it, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses.`
             : 'No AI reads it.'}

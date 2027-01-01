@@ -11,6 +11,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 3 | 105 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 4 | 252 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 5 | 304 passed | 20 passed | 28 passed (14 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | 6 | 314 passed | 31 passed | 54 passed (27 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -21,6 +22,9 @@ The rule tests in `test_meaning.py` and `test_conflicts.py` hold real phrases wi
 must get. We wrote both the phrases and the rules, so passing them does not show how often the
 rules are right on new requests. A first check with about 50 new phrases found 15 or so that the
 rules got wrong, most of them doubts they missed. Those were fixed and the main ones became tests.
+
+`saving.spec.ts` covers a reload, deleting, damaged and changed storage, a full browser, a server
+that does not answer, and two tabs.
 
 In the browser test, the pretend AI calls every bakery point Confirmed. The rules correct it.
 

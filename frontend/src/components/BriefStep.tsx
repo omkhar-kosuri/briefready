@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react'
 import { getBrief } from '../lib/api'
-import { briefText } from '../lib/text'
-import type { Brief, Project } from '../lib/types'
+import { briefText, checklistText } from '../lib/text'
+import type { Brief, BriefEdit, BriefLine, Project } from '../lib/types'
 import { CopyBox } from './CopyBox'
+import { EditableText } from './EditableText'
 import { StepHeading } from './StepHeading'
 
-export function BriefStep({ project }: { project: Project }) {
+type Props = { project: Project; onChange: (change: Partial<Project>) => Promise<boolean> }
+
+export function BriefStep({ project, onChange }: Props) {
   const [brief, setBrief] = useState<Brief | null>(null)
   const [problem, setProblem] = useState('')
 
   useEffect(() => {
     let current = true
+    setProblem('')
     getBrief(project)
       .then((result) => current && setBrief(result))
       .catch((error: Error) => current && setProblem(error.message))
@@ -18,6 +22,15 @@ export function BriefStep({ project }: { project: Project }) {
       current = false
     }
   }, [project])
+
+  const without = (line: { line_id: string; before: string }) =>
+    project.brief_edits.filter((edit) => edit.line_id !== line.line_id || edit.before !== line.before)
+
+  /** Keep the user's wording next to our own line. Writing our line again removes the edit. */
+  function editLine(line: BriefLine, text: string) {
+    const edit: BriefEdit = { line_id: line.id, before: line.before_edit || line.text, text }
+    return onChange({ brief_edits: text === edit.before ? without(edit) : [...without(edit), edit] })
+  }
 
   return (
     <>
@@ -31,21 +44,89 @@ export function BriefStep({ project }: { project: Project }) {
       {brief && (
         <div className="split even">
           <div className="panel brief">
+            <p className="small">
+              You can change the words of every line. This never changes a label: only the client’s words
+              can make a point Confirmed.
+            </p>
             {brief.sections.map((section) => (
               <section key={section.title}>
                 <h2>{section.title}</h2>
                 <ul>
-                  {section.lines.map((line, index) => (
-                    <li key={index}>
-                      {line.text} {line.proof && <span className="small">{line.proof}</span>}
+                  {section.lines.map((line) => (
+                    <li key={line.id}>
+                      <EditableText
+                        name={`${section.title}, ${line.before_edit || line.text}`}
+                        text={line.text}
+                        onSave={(text) => editLine(line, text)}
+                      >
+                        <p>{line.text}</p>
+                        {line.before_edit && (
+                          <p className="small edited">
+                            <strong>Edited by you.</strong>{' '}
+                            {!line.confirmed && 'The client has not confirmed this. '}
+                            Before: {line.before_edit}
+                          </p>
+                        )}
+                        {line.proof && <p className="small">{line.proof}</p>}
+                      </EditableText>
+                      {line.before_edit && (
+                        <button
+                          type="button"
+                          aria-label={`Remove your edit: ${section.title}, ${line.before_edit}`}
+                          onClick={() => editLine(line, line.before_edit)}
+                        >
+                          Remove your edit
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
               </section>
             ))}
+            {brief.old_edits.length > 0 && (
+              <section className="notice notice-problem">
+                <h2>Edits that no longer fit</h2>
+                <p className="small">
+                  These lines have changed since you edited them, so your words are not in the brief.
+                </p>
+                <ul>
+                  {brief.old_edits.map((edit) => (
+                    <li key={edit.line_id + edit.before}>
+                      <p>{edit.text}</p>
+                      <p className="small">Was written for: {edit.before}</p>
+                      <button
+                        type="button"
+                        aria-label={`Delete this edit: ${edit.text}`}
+                        onClick={() => onChange({ brief_edits: without(edit) })}
+                      >
+                        Delete
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <section>
+              <h2>Your notes</h2>
+              <EditableText
+                isNote
+                name="Your notes"
+                text={project.user_notes}
+                button={project.user_notes ? 'Edit' : 'Add a note'}
+                onSave={(user_notes) => onChange({ user_notes })}
+              >
+                <p className="request-text">{project.user_notes || 'No notes yet.'}</p>
+                <p className="small">Notes are copied with the brief, marked as not confirmed by the client.</p>
+              </EditableText>
+            </section>
           </div>
-          <div className="panel">
-            <CopyBox label="Brief as plain text" text={briefText(brief)} button="Copy brief" />
+          <div className="stack">
+            <div className="panel">
+              <CopyBox label="Brief as plain text" text={briefText(brief, project.user_notes)} button="Copy brief" />
+            </div>
+            <div className="panel">
+              <CopyBox label="Checklist as plain text" text={checklistText(brief)} button="Copy checklist" />
+            </div>
           </div>
         </div>
       )}

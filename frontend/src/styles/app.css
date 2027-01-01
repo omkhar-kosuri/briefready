@@ -412,3 +412,27 @@ button.quote {
 .consequence dt {
   font-weight: 700;
 }
+
+.brief ul {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.editable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1);
+  align-items: start;
+}
+
+/* A line at the side, as well as the words, shows which text is the user's own. */
+.edited {
+  padding-left: var(--space-1);
+  border-left: 3px solid var(--orange);
+}
+
+footer.actions {
+  justify-content: space-between;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--grey);
+}

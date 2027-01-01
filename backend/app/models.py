@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MIN_REQUEST = 10
 MAX_REQUEST = 6_000
+MAX_NOTES = 2_000
 
 ProjectType = Literal["website", "video", "general"]
 Category = Literal["deliverable", "feature", "constraint", "date", "responsibility", "style", "other"]
@@ -74,11 +75,23 @@ class QuestionSet(Model):
     state: Literal["open", "answered", "replaced"] = "open"
 
 
+class BriefEdit(Model):
+    """The user's own wording for one line of the brief. The point behind it never changes."""
+
+    line_id: ShortText
+    before: LongText  # the line as it was. When it changes, this edit no longer fits
+    text: Annotated[str, Field(min_length=1, max_length=MAX_REQUEST)]
+
+
 class Project(Model):
     original_request: Annotated[str, Field(max_length=MAX_REQUEST)]
     project_type: ProjectType
     points: Annotated[list[Point], Field(max_length=100)] = []
     question_sets: Annotated[list[QuestionSet], Field(max_length=100)] = []
+    brief_edits: Annotated[list[BriefEdit], Field(max_length=200)] = []
+    user_notes: Annotated[str, Field(max_length=MAX_NOTES)] = ""
+    # Keys of required checklist items that the user, not the client, has ruled out.
+    not_needed: Annotated[list[ShortText], Field(max_length=50)] = []
 
     @field_validator("original_request")
     @classmethod

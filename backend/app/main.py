@@ -16,7 +16,7 @@ from .checklist import ChecklistItem, all_checklists
 from .config import Settings, load_settings
 from .llm import make_extractor
 from .llm.base import AIError, Extractor
-from .models import MAX_REQUEST, MIN_REQUEST, Model, Project, ShortText
+from .models import MAX_NOTES, MAX_REQUEST, MIN_REQUEST, Model, Project, ShortText
 from .questions import ask_next
 from .rate_limit import RateLimiter
 from .replies import MAX_REPLY, ReplyPreview, preview_reply, show_result
@@ -63,6 +63,8 @@ def explain_bad_input(error: RequestValidationError) -> str:
         return f"The request must have between {MIN_REQUEST} and {MAX_REQUEST:,} characters."
     if "reply" in fields:
         return f"The reply must have between 1 and {MAX_REPLY:,} characters."
+    if "user_notes" in fields:
+        return f"The notes can have up to {MAX_NOTES:,} characters."
     return "Something in this project could not be read. Please check what you entered."
 
 

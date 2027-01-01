@@ -8,9 +8,10 @@ type Props = {
   onSelect: () => void
   onRemove: () => void
   onConfirm: () => void
+  onNotNeeded: () => void
 }
 
-export function PointRow({ point, selected, canRemove, onSelect, onRemove, onConfirm }: Props) {
+export function PointRow({ point, selected, canRemove, onSelect, onRemove, onConfirm, onNotNeeded }: Props) {
   const { evidence } = point
   const title = point.excluded ? `${point.title} (not wanted)` : point.title
   // The client answered in their own words, so a person must read them first.
@@ -50,6 +51,11 @@ export function PointRow({ point, selected, canRemove, onSelect, onRemove, onCon
       {canRemove && (
         <button type="button" aria-label={`Remove ${point.title}`} onClick={onRemove}>
           Remove
+        </button>
+      )}
+      {!canRemove && (
+        <button type="button" aria-label={`${point.title} is not needed`} onClick={onNotNeeded}>
+          Not needed
         </button>
       )}
     </li>

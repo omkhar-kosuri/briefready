@@ -25,7 +25,7 @@ flowchart LR
 | `backend/app/questions.py` | Chooses the next questions, up to five |
 | `backend/app/reply_codes.py` | Splits a reply into answers. Changes nothing |
 | `backend/app/replies.py` | Works out what the answers change, and checks stored replies |
-| `backend/app/brief.py` | Builds the brief from confirmed points |
+| `backend/app/brief.py` | Builds the brief from confirmed points and adds the user's edits |
 | `backend/app/analyse.py` | Turns AI's answer into checked points |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
 | `backend/app/llm/` | The AI provider: shape, instructions and Claude adapter |
@@ -33,6 +33,7 @@ flowchart LR
 | `frontend/src/App.tsx` | Holds the project and shows the current step |
 | `frontend/src/components/` | Small pieces of the page |
 | `frontend/src/lib/api.ts` | Calls to the server |
+| `frontend/src/lib/storage.ts` | Saves, opens and deletes the work in the browser |
 | `frontend/src/styles/tokens.css` | Every colour and size, named once |
 
 ## How data moves
@@ -104,6 +105,24 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
 - Undo goes back one step. Making a question set cannot be undone, because its number would be
   used twice and an old reply could then change the wrong question.
 - Points outside the checklist get a simple question about the client's own words.
+
+## The brief, edits and saving
+
+- An edit is stored next to our own line, not in the point. It changes the wording and never a
+  label, so "Ready to quote" depends only on the client's words and on "Not needed" choices.
+- Edited lines are marked on the page and in the copied text.
+- When the line behind an edit changes, for example after a reply, the edit is put aside and
+  shown under "Edits that no longer fit". It is not copied.
+- An idea that is not in the request can only be saved as a note.
+- "Not needed" works for Missing items only. The brief lists it as decided by us, not by the
+  client. It is dropped when the client answers that question after all.
+- The project is saved in `localStorage` after every change, with a version number. When it is
+  opened, the server checks it like any other project, so changed storage cannot confirm a point.
+- Work that cannot be read is kept until the user starts a new brief or deletes it.
+- If the browser does not allow saving, the page says so. If another tab changes the work, the
+  page says that too. Undo is not saved.
+
+`localStorage` is not encrypted. Anyone who uses the same browser profile can read the brief.
 
 ## How AI is used
 

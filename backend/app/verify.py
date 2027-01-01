@@ -4,7 +4,7 @@ The order: is the proof real, what do the words mean, do two points disagree, wh
 """
 
 from . import replies
-from .checklist import add_missing
+from .checklist import add_missing, give_ids
 from .clauses import Spans, find_breaks, plain
 from .conflicts import find_conflicts, merge_repeats
 from .meaning import check_meaning, vague_note, warning_elsewhere
@@ -100,15 +100,6 @@ def add_reason(point: Point, reason: str) -> None:
     reason = reason[:300]
     if reason not in point.reasons and len(point.reasons) < 20:
         point.reasons.append(reason)
-
-
-def give_ids(points: list[Point]) -> None:
-    used = [int(point.id[1:]) for point in points if point.id[1:].isdecimal()]
-    next_number = max(used, default=0) + 1
-    for point in points:
-        if not point.id:
-            point.id = f"P{next_number}"
-            next_number += 1
 
 
 def replace_stale_sets(project: Project) -> None:

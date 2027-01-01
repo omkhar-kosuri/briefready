@@ -8,13 +8,14 @@ import { StepHeading } from './StepHeading'
 type Props = {
   project: Project
   checklist: ChecklistItem[]
-  onChange: (points: Point[]) => void
+  onChange: (change: Partial<Project>) => void
+  onNote: (note: string) => void
 }
 
-export function ReviewStep({ project, checklist, onChange }: Props) {
+export function ReviewStep({ project, checklist, onChange, onNote }: Props) {
   const requestRef = useRef<HTMLParagraphElement>(null)
   const [selectedId, setSelectedId] = useState('')
-  const { points, original_request: request } = project
+  const { points, original_request: request, not_needed } = project
 
   const selected = points.find((point) => point.id === selectedId)?.evidence
   const [before, quote, after] =
@@ -36,23 +37,21 @@ export function ReviewStep({ project, checklist, onChange }: Props) {
   )
 
   function addMissing(item: ChecklistItem) {
-    onChange([
-      ...points,
-      {
-        id: '',
-        key: item.key,
-        category: item.category,
-        title: item.title,
-        value: '',
-        status: 'missing',
-        excluded: false,
-        evidence: null,
-        reasons: ['You chose to ask about this.'],
-        awaiting_confirmation: false,
-        edited_by_user: true,
-        reviewed_by_user: false,
-      },
-    ])
+    const point: Point = {
+      id: '',
+      key: item.key,
+      category: item.category,
+      title: item.title,
+      value: '',
+      status: 'missing',
+      excluded: false,
+      evidence: null,
+      reasons: ['You chose to ask about this.'],
+      awaiting_confirmation: false,
+      edited_by_user: true,
+      reviewed_by_user: false,
+    }
+    onChange({ points: [...points, point] })
   }
 
   return (
@@ -76,19 +75,39 @@ export function ReviewStep({ project, checklist, onChange }: Props) {
                 selected={point.id === selectedId}
                 canRemove={point.status !== 'missing' || !isRequired(point)}
                 onSelect={() => setSelectedId(point.id === selectedId ? '' : point.id)}
-                onRemove={() => onChange(points.filter((each) => each.id !== point.id))}
+                onRemove={() => onChange({ points: points.filter((each) => each.id !== point.id) })}
                 onConfirm={() =>
-                  onChange(
-                    points.map((each) =>
+                  onChange({
+                    points: points.map((each) =>
                       each.id === point.id
                         ? { ...each, status: 'confirmed', reviewed_by_user: true, reasons: [] }
                         : each,
                     ),
-                  )
+                  })
                 }
+                onNotNeeded={() => onChange({ not_needed: [...not_needed, point.key] })}
               />
             ))}
           </ul>
+          {not_needed.length > 0 && (
+            <section className="panel" aria-labelledby="not-needed-title">
+              <h2 id="not-needed-title">Not needed</h2>
+              <p className="small">You decided this, not the client. The brief says so.</p>
+              <div className="actions">
+                {checklist
+                  .filter((item) => not_needed.includes(item.key))
+                  .map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => onChange({ not_needed: not_needed.filter((key) => key !== item.key) })}
+                    >
+                      Bring back: {item.title}
+                    </button>
+                  ))}
+              </div>
+            </section>
+          )}
           {optional.length > 0 && (
             <details>
               <summary>Also worth asking</summary>
@@ -105,7 +124,8 @@ export function ReviewStep({ project, checklist, onChange }: Props) {
             request={request}
             getRequestElement={() => requestRef.current}
             items={unused}
-            onAdd={(point) => onChange([...points, point])}
+            onAdd={(point) => onChange({ points: [...points, point] })}
+            onNote={onNote}
           />
         </div>
       </div>

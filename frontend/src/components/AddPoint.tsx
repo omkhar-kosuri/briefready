@@ -18,9 +18,11 @@ type Props = {
   getRequestElement: () => HTMLElement | null
   items: ChecklistItem[]
   onAdd: (point: Point) => void
+  /** For ideas that are not in the request. They must not become points. */
+  onNote: (note: string) => void
 }
 
-export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
+export function AddPoint({ request, getRequestElement, items, onAdd, onNote }: Props) {
   const [quote, setQuote] = useState('')
   const [start, setStart] = useState<number | null>(null)
   const [key, setKey] = useState('custom')
@@ -30,6 +32,7 @@ export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
   const [status, setStatus] = useState<'confirmed' | 'unclear'>('unclear')
   const [excluded, setExcluded] = useState(false)
   const [problem, setProblem] = useState('')
+  const [canBeNote, setCanBeNote] = useState(false)
 
   function takeSelection() {
     const element = getRequestElement()
@@ -37,6 +40,7 @@ export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
     if (!selected) return setProblem('Select some words in the original request first.')
     setQuote(selected.quote)
     setStart(selected.start)
+    setCanBeNote(false)
     setProblem('')
   }
 
@@ -48,8 +52,11 @@ export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
   }
 
   function add() {
-    if (!quote.trim() || !request.includes(quote))
+    setCanBeNote(false)
+    if (!quote.trim() || !request.includes(quote)) {
+      setCanBeNote(quote.trim() !== '')
       return setProblem('The client’s words must be copied exactly from the original request.')
+    }
     if (!title.trim()) return setProblem('Please give this point a short name.')
     onAdd({
       id: '',
@@ -66,6 +73,16 @@ export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
       edited_by_user: true,
       reviewed_by_user: false,
     })
+    reset()
+  }
+
+  function addNote() {
+    onNote(title.trim() ? `${title.trim()}: ${quote.trim()}` : quote.trim())
+    reset()
+  }
+
+  function reset() {
+    setCanBeNote(false)
     setQuote('')
     setStart(null)
     chooseKey('custom')
@@ -91,6 +108,8 @@ export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
         onChange={(event) => {
           setQuote(event.target.value)
           setStart(null)
+          setCanBeNote(false)
+          setProblem('')
         }}
       />
       <div className="actions">
@@ -155,6 +174,13 @@ export function AddPoint({ request, getRequestElement, items, onAdd }: Props) {
         <p role="alert" className="notice notice-problem">
           {problem}
         </p>
+      )}
+      {canBeNote && (
+        <div className="actions">
+          <button type="button" onClick={addNote}>
+            Save it as my own note
+          </button>
+        </div>
       )}
       <div className="actions">
         <button className="primary">Add point</button>

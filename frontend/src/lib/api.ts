@@ -2,6 +2,9 @@ import type { Analysis, Brief, Checklists, Project, ReplyPreview } from './types
 
 export type Health = { status: string; ai_configured: boolean; ai_name: string }
 
+/** The server read the data and refused it. Other errors may go away when you try again. */
+export class RefusedError extends Error {}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
@@ -21,9 +24,8 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   const data = await response.json().catch(() => null)
   if (!response.ok) {
     // The server writes its messages for users, so they can be shown as they are.
-    throw new Error(
-      typeof data?.detail === 'string' ? data.detail : 'Something went wrong. Please try again.',
-    )
+    const message = typeof data?.detail === 'string' ? data.detail : 'Something went wrong. Please try again.'
+    throw response.status === 422 || response.status === 413 ? new RefusedError(message) : new Error(message)
   }
   return data as T
 }

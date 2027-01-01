@@ -59,11 +59,17 @@ export type QuestionSet = {
   state: 'open' | 'answered' | 'replaced'
 }
 
+/** The user's own wording for one line of the brief. */
+export type BriefEdit = { line_id: string; before: string; text: string }
+
 export type Project = {
   original_request: string
   project_type: ProjectType
   points: Point[]
   question_sets: QuestionSet[]
+  brief_edits: BriefEdit[]
+  user_notes: string
+  not_needed: string[]
 }
 
 export type ChecklistItem = { key: string; title: string; category: Category; required: boolean }
@@ -87,8 +93,11 @@ export type ReplyPreview = {
 
 export type Analysis = { project: Project; suggested_type: ProjectType }
 
+export type BriefLine = { id: string; text: string; proof: string; confirmed: boolean; before_edit: string }
+
 export type Brief = {
   open_count: number
   ready_to_quote: boolean
-  sections: { title: string; lines: { text: string; proof: string }[] }[]
+  sections: { title: string; lines: BriefLine[] }[]
+  old_edits: BriefEdit[]
 }

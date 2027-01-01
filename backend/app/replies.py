@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from .checklist import add_missing, give_ids
 from .conflicts import MANY_ANSWERS
 from .models import Evidence, Model, Option, Point, Project, Question, QuestionSet, Status
 from .reply_codes import Answer, ReplyError, read_codes
@@ -117,6 +118,11 @@ def apply_answer(
     project: Project, question_set: QuestionSet, question: Question, option: Option, answer: Answer, reply: str
 ) -> Change:
     question.answer = option.letter
+    if question.point_key in project.not_needed and option.letter != "N":
+        # The user ruled this out, but now the client answers, and the client's words count more.
+        project.not_needed.remove(question.point_key)
+        add_missing(project)
+        give_ids(project.points)
     point = find_point(project, question)
     if point is None:
         return Change(

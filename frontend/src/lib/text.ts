@@ -1,4 +1,4 @@
-import type { Brief, QuestionSet } from './types'
+import type { Brief, BriefLine, QuestionSet } from './types'
 
 /** Length as Python counts it. JavaScript counts most emoji as two characters, Python as one. */
 export const characterCount = (text: string) => Array.from(text).length
@@ -44,16 +44,29 @@ export function questionMessage(set: QuestionSet): string {
   return [`Question set S${set.number}`, ...questions, example].join('\n\n')
 }
 
-export function briefText(brief: Brief): string {
-  const status = brief.ready_to_quote
-    ? 'Ready to quote'
-    : `DRAFT. Not ready to quote: ${openPoints(brief.open_count)}`
-  const sections = brief.sections.map((section) => {
-    const box = section.title === 'Checklist' ? '[ ] ' : '- '
-    const lines = section.lines.map((line) => box + line.text + (line.proof ? ` (${line.proof})` : ''))
-    return [section.title, ...lines].join('\n')
-  })
-  return [status, ...sections].join('\n\n')
+/** One line for copying. It says when the words are the user's own, so nobody takes them for the client's. */
+function copiedLine(line: BriefLine): string {
+  const details = []
+  if (line.before_edit) details.push(line.confirmed ? `edited, was: ${line.before_edit}` : 'edited, not confirmed by the client')
+  if (line.proof) details.push(line.proof)
+  return line.text + (details.length ? ` (${details.join('; ')})` : '')
 }
+
+const statusText = (brief: Brief) =>
+  brief.ready_to_quote ? 'Ready to quote' : `DRAFT. Not ready to quote: ${openPoints(brief.open_count)}`
+
+function sectionText({ title, lines }: Brief['sections'][number]): string {
+  const box = title === 'Checklist' ? '[ ] ' : '- '
+  return [title, ...lines.map((line) => box + copiedLine(line))].join('\n')
+}
+
+export function briefText(brief: Brief, notes: string): string {
+  const parts = [statusText(brief), ...brief.sections.map(sectionText)]
+  if (notes) parts.push(`Notes (not confirmed by the client)\n${notes}`)
+  return parts.join('\n\n')
+}
+
+export const checklistText = (brief: Brief) =>
+  [statusText(brief), ...brief.sections.filter(({ title }) => title === 'Checklist').map(sectionText)].join('\n\n')
 
 export const openPoints = (count: number) => `${count} open ${count === 1 ? 'point' : 'points'}`

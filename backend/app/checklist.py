@@ -46,14 +46,21 @@ def find_item(project_type: ProjectType, key: str) -> ChecklistItem | None:
 
 def add_missing(project: Project) -> None:
     """Add a Missing point for every required item that has no point yet."""
+    # A Missing point may be ruled out by the user. A point with client words may not.
+    project.points = [
+        point for point in project.points if point.status != "missing" or point.key not in project.not_needed
+    ]
     mentioned = {point.key for point in project.points if point.status != "missing"}
     # A point the user has just added takes the place of the Missing one.
     project.points = [
         point for point in project.points if point.status != "missing" or point.key not in mentioned
     ]
     present = {point.key for point in project.points}
-    for item in load_checklist(project.project_type):
-        if item.required and item.key not in present:
+    required = [item for item in load_checklist(project.project_type) if item.required and item.key not in present]
+    # The client's words count more: a choice is dropped once the client mentions the item.
+    project.not_needed = [item.key for item in required if item.key in project.not_needed]
+    for item in required:
+        if item.key not in project.not_needed:
             project.points.append(
                 Point(
                     key=item.key,
@@ -63,3 +70,12 @@ def add_missing(project: Project) -> None:
                     reasons=["The request does not mention this."],
                 )
             )
+
+
+def give_ids(points: list[Point]) -> None:
+    used = [int(point.id[1:]) for point in points if point.id[1:].isdecimal()]
+    next_number = max(used, default=0) + 1
+    for point in points:
+        if not point.id:
+            point.id = f"P{next_number}"
+            next_number += 1

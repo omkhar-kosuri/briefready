@@ -1,6 +1,11 @@
-"""Builds the brief. Facts come from Confirmed points only."""
+"""Builds the brief. Facts come from Confirmed points only.
 
-from .models import Evidence, Model, Point, Project
+The user can reword any line. An edit changes the wording, never the label behind it, and
+the brief always says which lines were edited.
+"""
+
+from .checklist import find_item
+from .models import BriefEdit, Evidence, Model, Point, Project
 
 OPEN = "To be confirmed"
 SECTION_FOR = {
@@ -15,8 +20,11 @@ SECTION_FOR = {
 
 
 class Line(Model):
+    id: str
     text: str
     proof: str = ""
+    confirmed: bool = False
+    before_edit: str = ""  # our own line, when the user has reworded it
 
 
 class Section(Model):
@@ -28,52 +36,80 @@ class Brief(Model):
     open_count: int
     ready_to_quote: bool
     sections: list[Section]
+    # Edits whose line has changed or gone. They are kept, because the user wrote them.
+    old_edits: list[BriefEdit]
 
 
 def build_brief(project: Project) -> Brief:
     confirmed = [point for point in project.points if point.status == "confirmed"]
     still_open = [point for point in project.points if point.status != "confirmed"]
     wanted = [point for point in confirmed if not point.excluded]
-    excluded = [point for point in confirmed if point.excluded]
+    excluded = [fact(point) for point in confirmed if point.excluded]
+    work = [fact(point) for point in wanted if point.category in ("deliverable", "feature")]
 
-    def section(title: str) -> Section:
+    def section(title: str, lines: list[Line], empty: str = OPEN) -> Section:
+        return Section(title=title, lines=lines or [Line(id=title, text=empty)])
+
+    def points_section(title: str) -> Section:
         lines = [fact(point) for point in wanted if SECTION_FOR[point.category] == title]
         lines += [
-            Line(text=f"{point.title}: {OPEN}")
+            Line(id=f"{point.id}:open", text=f"{point.title}: {OPEN}")
             for point in still_open
             if SECTION_FOR[point.category] == title
         ]
-        return Section(title=title, lines=lines or [Line(text=OPEN)])
+        return section(title, lines)
 
-    summary = (
-        f"{project.project_type.capitalize()} project. "
-        f"{len(confirmed)} confirmed, {len(still_open)} still open."
-    )
-    work = [point for point in wanted if point.category in ("deliverable", "feature")]
     sections = [
-        Section(title="Summary", lines=[Line(text=summary)]),
-        section("Deliverables"),
-        section("Features"),
-        Section(title="Not included", lines=[fact(p) for p in excluded] or [Line(text="Nothing confirmed")]),
-        section("Constraints"),
-        section("Dates"),
-        section("Responsibilities"),
-        Section(title="Open points", lines=[open_line(p) for p in still_open] or [Line(text="None")]),
-        Section(title="Checklist", lines=[fact(p) for p in work] or [Line(text=OPEN)]),
+        section("Summary", [], f"{project.project_type.capitalize()} project"),
+        points_section("Deliverables"),
+        points_section("Features"),
+        section("Not included", excluded + not_needed_lines(project), "Nothing confirmed"),
+        points_section("Constraints"),
+        points_section("Dates"),
+        points_section("Responsibilities"),
+        section("Open points", [open_line(point) for point in still_open], "None"),
+        section("Checklist", work),
     ]
-    return Brief(open_count=len(still_open), ready_to_quote=not still_open, sections=sections)
+    return Brief(
+        open_count=len(still_open),
+        ready_to_quote=not still_open,
+        old_edits=apply_edits(sections, project.brief_edits),
+        sections=sections,
+    )
+
+
+def apply_edits(sections: list[Section], edits: list[BriefEdit]) -> list[BriefEdit]:
+    """Put the user's wording in place and return the edits that no longer fit."""
+    used = set()
+    by_line = {(edit.line_id, edit.before): edit for edit in edits}
+    # The same point can appear twice, for example under Features and in the Checklist.
+    for line in [line for section in sections for line in section.lines]:
+        if edit := by_line.get((line.id, line.text)):
+            used.add((edit.line_id, edit.before))
+            line.before_edit, line.text = line.text, edit.text
+    return [edit for edit in edits if (edit.line_id, edit.before) not in used]
 
 
 def fact(point: Point) -> Line:
     text = f"{point.title}: {point.value}" if point.value else point.title
-    return Line(text=text, proof=proof(point.evidence))
+    # An edit must not survive when "wanted" becomes "not wanted", so the two have their own ids.
+    line_id = f"{point.id}:no" if point.excluded else point.id
+    return Line(id=line_id, text=text, proof=proof(point.evidence), confirmed=True)
 
 
 def open_line(point: Point) -> Line:
     text = f"{point.title} ({point.status.capitalize()})"
     if point.awaiting_confirmation:
         text += ": awaiting client confirmation"
-    return Line(text=text, proof=proof(point.evidence))
+    return Line(id=f"{point.id}:status", text=text, proof=proof(point.evidence))
+
+
+def not_needed_lines(project: Project) -> list[Line]:
+    titles = {key: find_item(project.project_type, key).title for key in project.not_needed}
+    return [
+        Line(id=f"{key}:not-needed", text=f"{title}: not needed", proof="Decided by us, not by the client")
+        for key, title in titles.items()
+    ]
 
 
 def proof(evidence: Evidence | None) -> str:

@@ -5,10 +5,23 @@ import { Counts } from './components/Counts'
 import { PasteStep } from './components/PasteStep'
 import { ReviewStep } from './components/ReviewStep'
 import { Steps, type Step } from './components/Steps'
-import { analyse, askNext, checkPoints, getChecklists, getHealth, previewReply, type Health } from './lib/api'
+import {
+  analyse,
+  askNext,
+  checkPoints,
+  getChecklists,
+  getHealth,
+  previewReply,
+  RefusedError,
+  type Health,
+} from './lib/api'
+import { deleteWork, loadWork, saveWork, STORAGE_KEY } from './lib/storage'
 import type { Analysis, Checklists, Project, ProjectType } from './lib/types'
 
 const TYPE_NAMES: Record<ProjectType, string> = { website: 'Website', video: 'Video', general: 'Something else' }
+
+const DAMAGED =
+  'Your saved brief could not be read, so it was not opened. It stays in this browser until you start a new brief or delete your data.'
 
 function noteAbout({ project, suggested_type }: Analysis): string {
   const found = project.points.filter((point) => point.status !== 'missing').length
@@ -31,6 +44,11 @@ export function App() {
   const [health, setHealth] = useState<Health | 'checking' | 'offline'>('checking')
   // The project before the last change, for one step of Undo.
   const [previous, setPrevious] = useState<Project | null>(null)
+  const [isSaved, setIsSaved] = useState(true)
+  // Saved work that could not be opened. It is never thrown away without asking.
+  const [unopened, setUnopened] = useState<'none' | 'damaged' | 'try again'>('none')
+  // A new number gives an empty first step after the user deletes their data.
+  const [pasteKey, setPasteKey] = useState(0)
   const busy = useRef(false)
   // While the server works, the controls are locked. Otherwise a quick second click would be lost.
   const [working, setWorking] = useState(false)
@@ -48,12 +66,36 @@ export function App() {
     if (!working && element instanceof HTMLElement && document.activeElement === document.body) element.focus()
   }, [working])
 
-  // Warn before closing the page, because work is not saved until phase 6.
+  // Open the work from last time. This runs once, when the page loads.
   useEffect(() => {
-    if (!project) return
+    void openSaved()
+  }, [])
+
+  useEffect(() => {
+    if (project) setIsSaved(saveWork(project, step))
+  }, [project, step])
+
+  // Warn before closing the page, but only when the browser did not let us save.
+  useEffect(() => {
+    if (!project || isSaved) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
+  }, [project, isSaved])
+
+  // The browser tells us when another tab changes the saved work.
+  useEffect(() => {
+    if (!project) return
+    const compare = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return
+      const saved = loadWork()
+      if (typeof saved === 'object' && JSON.stringify(saved.project) === JSON.stringify(project)) return
+      setProblem(
+        'Your brief was changed or deleted in another tab. Reload this page to see that version. If you go on here, this version replaces it.',
+      )
+    }
+    window.addEventListener('storage', compare)
+    return () => window.removeEventListener('storage', compare)
   }, [project])
 
   /** Run one server call at a time and show its error, if any. */
@@ -84,6 +126,54 @@ export function App() {
       return true
     })
 
+  /** Change a part of the project. The server checks the result before it is shown. */
+  async function change(part: Partial<Project>): Promise<boolean> {
+    return project !== null && (await update(() => checkPoints({ ...project, ...part }), true)) === true
+  }
+
+  async function addNote(note: string) {
+    const user_notes = project?.user_notes ? `${project.user_notes}\n${note}` : note
+    if (await change({ user_notes })) setNote('Saved in your notes. You can find them in 4 Brief.')
+  }
+
+  /** Saved work can be old or damaged, so the server checks it like any other project. */
+  async function openSaved() {
+    const saved = loadWork()
+    if (saved === 'empty') return
+    if (saved === 'damaged') {
+      setUnopened('damaged')
+      setProblem(DAMAGED)
+      return
+    }
+    await run(async () => {
+      try {
+        const lists = await getChecklists()
+        const checked = await checkPoints(saved.project)
+        setChecklists(lists)
+        setProject(checked)
+        setStep(saved.step === 'Paste' ? 'Review' : saved.step)
+        setUnopened('none')
+        setNote('Your saved brief is open again.')
+      } catch (error) {
+        const refused = error instanceof RefusedError
+        setUnopened(refused ? 'damaged' : 'try again')
+        throw new Error(refused ? DAMAGED : 'Your saved brief could not be opened yet, because the server did not answer.')
+      }
+    })
+  }
+
+  function deleteData() {
+    if (!window.confirm('Delete your brief from this browser? This cannot be undone.')) return
+    if (!deleteWork()) return setProblem('Your browser did not allow this. Please clear its data for this site.')
+    setProject(null)
+    setPrevious(null)
+    setUnopened('none')
+    setStep('Paste')
+    setPasteKey(pasteKey + 1)
+    setProblem('')
+    setNote('Your data was deleted from this browser.')
+  }
+
   // A new question set cannot be undone. Its number would be used again, and a reply to the
   // first set could then change the wrong question.
   function undo() {
@@ -95,7 +185,15 @@ export function App() {
   }
 
   async function start(original_request: string, project_type: ProjectType, withAI: boolean) {
-    const empty: Project = { original_request, project_type, points: [], question_sets: [] }
+    const empty: Project = {
+      original_request,
+      project_type,
+      points: [],
+      question_sets: [],
+      brief_edits: [],
+      user_notes: '',
+      not_needed: [],
+    }
     let aiProblem = ''
     let aiNote = ''
     if (busy.current) return
@@ -115,6 +213,7 @@ export function App() {
     })
     setAiReading(false)
     if (!started) return
+    setUnopened('none')
     setStep('Review')
     setNote(aiNote)
     if (aiProblem) {
@@ -153,6 +252,11 @@ export function App() {
             {note}
           </p>
         )}
+        {project && !isSaved && (
+          <p role="alert" className="notice notice-problem">
+            This browser did not let us save your work. Copy your brief before you close the page.
+          </p>
+        )}
         <fieldset className="controls" disabled={working} aria-busy={working}>
           {previous && step !== 'Paste' && (
             <div>
@@ -161,14 +265,29 @@ export function App() {
               </button>
             </div>
           )}
+          {unopened === 'try again' && (
+            <div>
+              <button type="button" onClick={openSaved}>
+                Open my saved brief
+              </button>
+            </div>
+          )}
           {step === 'Paste' && (
-            <PasteStep project={project} health={health} aiReading={aiReading} onStart={start} />
+            <PasteStep
+              key={pasteKey}
+              project={project}
+              health={health}
+              aiReading={aiReading}
+              hasUnopenedWork={unopened !== 'none'}
+              onStart={start}
+            />
           )}
           {step === 'Review' && project && checklists && (
             <ReviewStep
               project={project}
               checklist={checklists[project.project_type]}
-              onChange={(points) => update(() => checkPoints({ ...project, points }), true)}
+              onChange={change}
+              onNote={addNote}
             />
           )}
           {step === 'Ask' && project && (
@@ -179,7 +298,7 @@ export function App() {
                 const question_sets = project.question_sets.map((set) =>
                   set.number === changed.number ? changed : set,
                 )
-                update(() => checkPoints({ ...project, question_sets }), true)
+                void change({ question_sets })
               }}
               onPreview={(reply, pointId) => run(() => previewReply(project, reply, pointId))}
               onApply={(changed) => {
@@ -189,7 +308,15 @@ export function App() {
               }}
             />
           )}
-          {step === 'Brief' && project && <BriefStep project={project} />}
+          {step === 'Brief' && project && <BriefStep project={project} onChange={change} />}
+          {(project || unopened !== 'none') && (
+            <footer className="actions">
+              <p className="small">Your brief is saved in this browser only. On a shared computer, delete it when you finish.</p>
+              <button type="button" onClick={deleteData}>
+                Delete my data
+              </button>
+            </footer>
+          )}
         </fieldset>
       </main>
     </>
