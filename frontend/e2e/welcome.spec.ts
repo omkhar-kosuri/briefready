@@ -7,7 +7,8 @@ test('the first page offers two ways, and each one leads on', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clear requirements. Confident agreements.')
   await expect(page.locator('.role')).toHaveCount(2)
   for (const picture of await page.locator('.role img').all()) {
-    expect(await picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+    // A slower server may still be sending it.
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   }
   await noSidewaysScroll(page)
   expect((await new AxeBuilder({ page }).analyze()).violations.map((each) => each.id)).toEqual([])

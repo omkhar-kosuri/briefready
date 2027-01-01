@@ -1,0 +1,455 @@
+{
+  "date": "2027-01-01T20:08+05:30",
+  "site": "https://briefready-civ4.onrender.com",
+  "version": "1ee6b7b",
+  "model": "Cloudflare Workers AI, the model set on Render",
+  "results": {
+    "Bakery website": {
+      "request": "Need a simple, modern bakery website in one month. Must have a menu page. Maybe online orders. No online payment.",
+      "seconds": 5.2,
+      "check_seconds": 13.0,
+      "ai_warnings": [],
+      "points": [
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "custom",
+          "title": "Bakery website",
+          "quote": "bakery website",
+          "reasons": []
+        },
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "features",
+          "title": "Main features",
+          "quote": "menu page",
+          "reasons": []
+        },
+        {
+          "label": "confirmed",
+          "not_wanted": true,
+          "key": "payment",
+          "title": "Online payment",
+          "quote": "No online payment",
+          "reasons": []
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "style",
+          "title": "Visual style",
+          "quote": "simple",
+          "reasons": [
+            "“simple” can mean different things to different people."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "style",
+          "title": "Visual style",
+          "quote": "modern",
+          "reasons": [
+            "“modern” can mean different things to different people."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "deadline",
+          "title": "Deadline",
+          "quote": "one month",
+          "reasons": [
+            "“one month” needs a start date, and the client did not give one."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "ordering",
+          "title": "Ordering",
+          "quote": "Maybe online orders",
+          "reasons": [
+            "The client wrote “Maybe”, so this is not decided."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "page_count",
+          "title": "Number of pages",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "text",
+          "title": "Text",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "photos",
+          "title": "Photos",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "approver",
+          "title": "Who approves",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        }
+      ],
+      "rules": [
+        [
+          "vague",
+          "Visual style",
+          "“simple” can mean different things to different people."
+        ],
+        [
+          "vague",
+          "Visual style",
+          "“modern” can mean different things to different people."
+        ],
+        [
+          "date",
+          "Deadline",
+          "“one month” needs a start date, and the client did not give one."
+        ],
+        [
+          "undecided",
+          "Ordering",
+          "The client wrote “Maybe”, so this is not decided."
+        ]
+      ]
+    },
+    "Video reel": {
+      "request": "Make a cinematic reel quickly. Use trending music.",
+      "seconds": 20.2,
+      "check_seconds": 2.2,
+      "ai_warnings": [],
+      "points": [
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "custom",
+          "title": "Cinematic Reel",
+          "quote": "cinematic reel",
+          "reasons": [
+            "The item is clear, but “cinematic” is not. Ask what the client means by it."
+          ]
+        },
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "music",
+          "title": "Music and permission",
+          "quote": "trending music",
+          "reasons": [
+            "The item is clear, but “trending” is not. Ask what the client means by it."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "style",
+          "title": "Style example",
+          "quote": "cinematic",
+          "reasons": [
+            "“cinematic” can mean different things to different people."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "custom",
+          "title": "Quickly",
+          "quote": "quickly",
+          "reasons": [
+            "“quickly” can mean different things to different people."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "length",
+          "title": "Length",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "footage",
+          "title": "Footage",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "revisions",
+          "title": "Number of revisions",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "deadline",
+          "title": "Deadline",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        }
+      ],
+      "rules": [
+        [
+          "vague",
+          "Style example",
+          "“cinematic” can mean different things to different people."
+        ],
+        [
+          "vague",
+          "Quickly",
+          "“quickly” can mean different things to different people."
+        ]
+      ]
+    },
+    "Gym website": {
+      "request": "need site for my gym. client can see class time and trainer. booking if possible. not too much colour pls. fast loading very important",
+      "seconds": 5.6,
+      "check_seconds": 5.6,
+      "ai_warnings": [],
+      "points": [
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "custom",
+          "title": "Gym site",
+          "quote": "site for my gym",
+          "reasons": []
+        },
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "features",
+          "title": "Main features",
+          "quote": "client can see class time and trainer",
+          "reasons": []
+        },
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "custom",
+          "title": "Fast loading",
+          "quote": "fast loading",
+          "reasons": [
+            "The item is clear, but “fast” is not. Ask what the client means by it."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "features",
+          "title": "Main features",
+          "quote": "booking if possible",
+          "reasons": [
+            "The client wrote “if possible”, so this is not decided."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "style",
+          "title": "Visual style",
+          "quote": "not too much colour",
+          "reasons": [
+            "It is not certain what “not” is about here."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "page_count",
+          "title": "Number of pages",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "text",
+          "title": "Text",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "photos",
+          "title": "Photos",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "deadline",
+          "title": "Deadline",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "approver",
+          "title": "Who approves",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        }
+      ],
+      "rules": [
+        [
+          "undecided",
+          "Main features",
+          "The client wrote “if possible”, so this is not decided."
+        ],
+        [
+          "undecided",
+          "Visual style",
+          "It is not certain what “not” is about here."
+        ]
+      ]
+    },
+    "Saree shop": {
+      "request": "Need a website for my saree shop with 5 pages. No online payments. Customers should pay through Razorpay.",
+      "seconds": 9.7,
+      "check_seconds": 9.8,
+      "ai_warnings": [],
+      "points": [
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "custom",
+          "title": "Website",
+          "quote": "website",
+          "reasons": []
+        },
+        {
+          "label": "confirmed",
+          "not_wanted": false,
+          "key": "page_count",
+          "title": "Number of pages",
+          "quote": "5 pages",
+          "reasons": []
+        },
+        {
+          "label": "unclear",
+          "not_wanted": true,
+          "key": "payment",
+          "title": "Online payment",
+          "quote": "No online payments.",
+          "reasons": [
+            "The client wrote “No”, so this is marked as not wanted.",
+            "This disagrees with “Customers should pay through Razorpay.”."
+          ]
+        },
+        {
+          "label": "unclear",
+          "not_wanted": false,
+          "key": "payment",
+          "title": "Online payment",
+          "quote": "Customers should pay through Razorpay.",
+          "reasons": [
+            "This disagrees with “No online payments.”."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "text",
+          "title": "Text",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "photos",
+          "title": "Photos",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "deadline",
+          "title": "Deadline",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        },
+        {
+          "label": "missing",
+          "not_wanted": false,
+          "key": "approver",
+          "title": "Who approves",
+          "quote": "",
+          "reasons": [
+            "Not added yet. Check whether the request mentions it."
+          ]
+        }
+      ],
+      "rules": [
+        [
+          "conflict",
+          "Online payment",
+          "This disagrees with “Customers should pay through Razorpay.”."
+        ],
+        [
+          "conflict",
+          "Online payment",
+          "This disagrees with “No online payments.”."
+        ]
+      ]
+    }
+  }
+}

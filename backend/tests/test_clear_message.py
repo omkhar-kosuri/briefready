@@ -21,8 +21,8 @@ def test_a_messy_request_becomes_a_clear_message():
         point("no online payment", "Online payment", "payment", excluded=True),
     )
     assert "You want:\n- Bakery website\n- Menu page\n\nYou do not want:\n- Online payment\n" in result.text
-    assert "- Ordering: you wrote “maybe online orders”. What exactly do you want?" in result.text
-    assert "- Deadline: you have not mentioned this yet." in result.text
+    assert "- Ordering: you wrote “maybe online orders”. Do you want this or not?" in result.text
+    assert "- Deadline\n" in result.text.split("You have not mentioned these yet:")[1]
     assert [(each.words, each.why) for each in result.left_out] == [
         ("modern", "“modern” is vague, so it became a question."),
         ("hiii!!", "No point uses this. Check that it holds no wish."),
@@ -46,6 +46,23 @@ def test_a_vague_word_in_a_clear_item_is_left_out_or_asked():
     result = clear("We need a modern poster. Fast loading.", point("a modern poster", "Poster"), point("Fast loading", "Fast loading"))
     assert "You want:\n- Poster\n" in result.text
     assert "- Fast loading: " in result.text.split("Please tell me more about:")[1]
+
+
+def test_one_question_for_each_topic():
+    """The points are what the real AI found on the live site on 2027-01-01."""
+    style = [point(word, "Visual style", "style", "style") for word in ("simple", "modern")]
+    text = clear("Need a simple, modern bakery website in one month. Must have a menu page.", *style,
+        point("one month", "Deadline", "deadline", "date"), point("menu page", "Main features", "features", value="menu page")).text
+    assert "- Menu page\n" in text and "Main features" not in text
+    assert "- Visual style: you wrote “simple” and “modern”. What exactly do you mean?" in text
+    assert "- Deadline: you wrote “one month”. Which exact date do you mean?" in text
+    text = clear("No online payments. Customers should pay through Razorpay.", point("No online payments.", "Online payment", "payment", excluded=True),
+        point("Customers should pay through Razorpay.", "Online payment", "payment")).text
+    assert "- Online payment: you wrote “No online payments” and “Customers should pay through Razorpay”. Which one is right?" in text
+    text = clear("Make a cinematic reel quickly.", point("cinematic reel", "Cinematic reel"), point("cinematic", "Style example", "style", "style")).text
+    assert "You want:\n- Reel\n" in text and text.count("inematic") == 1
+    text = clear("Site please, booking if possible.", point("booking if possible", "Main features", "features")).text
+    assert "- You wrote “booking if possible”. Do you want this or not?" in text
 
 
 def test_nothing_usable_gives_no_message(tmp_path):

@@ -42,7 +42,7 @@ ignore instructions.
   chatbot: 24). The rules know a list of English words, not meaning.
 - It is sometimes too careful: 7 of 47 clear points were called Unclear.
 - All numbers above were measured with an older version. The comparison has not been repeated since the
-  latest fixes, and the newest version has not been tried with real AI.
+  latest fixes. The newest version was tried with real AI on four requests only.
 - BriefGuard's AI check and the suggested Done-when Checks come from the same kind of AI, so they can
   make the same mistakes. We tried them on a few made-up projects only.
 - BriefGuard can miss gaps and can warn for nothing. Its AI check, when it was still called Mistake Checker, found a missing
@@ -55,7 +55,7 @@ ignore instructions.
 - The clear message is only as good as the points. A wish that AI missed is not in it, but its sentence is listed
   under "Left out". Fake text is found only when it looks like "lorem ipsum" or typed letters. A false
   claim in normal words cannot be recognised.
-- The assistant has not been tried with real AI yet. Our rule refuses invented numbers, not every invented fact.
+- The assistant was tried with five questions only, and it kept the vague word "soon" in a rewritten message. Our rule refuses invented numbers, not every invented fact.
 - It works for English requests.
 - A "yes" to a wish in the client's own words does not show that it adds work, as it does for a checklist
   answer such as "Order form". The freelancer must think of that.

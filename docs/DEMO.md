@@ -2,8 +2,6 @@
 
 About 3 minutes. **Say** is what you say, **Do** is what you click. Use your own words if you like.
 
-The new interface is on the branch `final-ui`. Use this script once it is live, or on your own computer.
-
 ## 15 minutes before
 
 1. Open https://briefready-civ4.onrender.com and wait until the page shows. The first visit can take

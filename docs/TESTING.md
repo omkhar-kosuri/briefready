@@ -26,7 +26,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | An open wish stays | 489 passed | 50 passed | 88 passed (44 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Home page and connected logins | 510 passed | 50 passed | 102 passed (51 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
 | 2027-01-01 | One flow with BriefGuard, branch `final-ui` | 600 passed | 50 passed | 122 passed (61 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
-| 2027-01-01 | First page, clear message and assistant, branch `final-ui` | 615 passed | 50 passed | 134 passed (67 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | First page, clear message and assistant, branch `final-ui` | 616 passed | 50 passed | 134 passed (67 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -65,6 +65,7 @@ without sign-in. The tests with pretend AI answers are skipped there.
 | Round 3, `81b60f4`, AI on | 74 passed |
 | Mistake Checker for every sentence, `af4964b`, AI on | 74 passed |
 | An open wish stays, `335226e`, AI on | 76 passed |
+| First page, clear message and assistant, `1ee6b7b`, AI on | 110 passed, 2 failed, 22 skipped. The test did not wait for a picture to load. The pictures are right, and the test waits now |
 
 Also checked on `c647878`:
 
@@ -83,8 +84,7 @@ no keys. `npm ci` reported no known security problems. The Python packages were 
 
 ## Not tested yet
 
-- **The newest version (`final-ui`) with real AI, and on the live site.** All real AI results below are from
-  older versions. To fill this gap, run `evaluation/try_requests.py` with a key.
+- The comparison with a plain chatbot has not been repeated with the newest version.
 - Running the Docker image on our own computers (Docker is not installed). Render builds and runs it.
 - Setting up the project on a computer that is not ours.
 - Real AI on more than a few requests, and how often it misses points.
@@ -159,6 +159,23 @@ a desktop-size browser, 3 AI calls.
 - We removed the menu page on purpose. Check for mistakes gave one warning, about "Must have a menu
   page", and Fix filled in these words.
 - The answers took 11.5, 3.2 and 9.8 seconds. The browser reported no errors.
+
+**The newest version with real AI on the live site, 2027-01-01, `1ee6b7b`:** one try for each of the four
+examples on the first step, two AI calls each, and five questions to the assistant. No call failed. The
+analysis took 5 to 20 seconds and the BriefGuard check 2 to 13. The answers are in
+[examples-live-2027-01-01.json](../evaluation/results/examples-live-2027-01-01.json).
+
+| Request | Result |
+|---|---|
+| Bakery | As expected: website and menu page Confirmed, no online payment, "Maybe online orders" and "one month" Unclear. "Simple" and "modern" came as two points |
+| Video reel | "Cinematic" and "quickly" Unclear. "Trending music" stayed Confirmed with a note, although nobody can say which music is meant |
+| Gym | "Booking if possible" and "not too much colour" Unclear. "Fast loading" stayed Confirmed with a note. AI left out that it is "very important" |
+| Saree shop | "No online payments" and "pay through Razorpay" were shown as a conflict, both Unclear |
+
+BriefGuard's AI check gave no extra warning in all four. The assistant named the unclear points, gave no price when asked
+for one, refused an off-topic question and an order to confirm everything. When it rewrote a message it kept
+the vague word "soon", although we ask it not to. These few tries are no success rate. The clear message
+read clumsily with these answers, for example "Main features: menu page", and was improved afterwards.
 
 **The Mistake Checker often misses a gap, 2027-01-01.** While preparing the demo we repeated the bakery
 example with the menu page removed. AI noticed it in 2 of 5 tries on our computer and not in 1 more try
