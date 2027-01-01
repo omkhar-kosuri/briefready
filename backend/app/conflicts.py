@@ -14,11 +14,14 @@ PAYS_ONLINE = re.compile(
     r"\b(?:online payments?|pay(?:ments?|ing)? online|card payments?|payment gateway|razorpay|stripe|paypal|paytm|upi|online checkout)\b",
     re.IGNORECASE,
 )
+# "No UPI" still allows cards, so only a general "no" rules out every way to pay online.
+NO_ONLINE_PAYMENT = re.compile(r"\b(?:online payments?|pay(?:ments?|ing)? online|payment gateway|online checkout)\b", re.IGNORECASE)
+PAYS_IN_PERSON = re.compile(r"\b(?:cash|on delivery|in person|offline|(?:in|at) (?:the|our|my) (?:shop|store|counter|cafe|salon|gym|studio|desk))\b", re.IGNORECASE)
 # Words that say nothing about which thing is meant.
 COMMON_WORDS = set(
     "a an the and or of for to in on with by from at as is are be no not don't dont do does without never we i you they "
     "want wants need needs should must have has can will please add include any our my your page pages feature features "
-    "item website site maybe also only just".split()
+    "item website site maybe also only just use fine".split()
 )
 
 NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve").split()
@@ -67,21 +70,24 @@ def find_conflicts(points: list[Point]) -> list[tuple[Point, str]]:
 
 def payment_conflict(one: Point, two: Point) -> bool:
     """ "No online payment" and "pay through Razorpay" disagree, whatever the points are called."""
-    return one.excluded != two.excluded and all(PAYS_ONLINE.search(each.evidence.quote) for each in (one, two))
+    if one.excluded == two.excluded:
+        return False
+    no, yes = (each.evidence.quote for each in ((one, two) if one.excluded else (two, one)))
+    return bool(NO_ONLINE_PAYMENT.search(no) and PAYS_ONLINE.search(yes) and not PAYS_IN_PERSON.search(yes))
 
 
 def same_thing(one: Point, two: Point) -> bool:
-    """Whether two quotes share a word that names something, so "a map" and "no blog" do not."""
+    """Whether two quotes name the same thing. "A contact form" and "no booking form" do not."""
     first, second = (
         {word.rstrip("s") for word in re.findall(r"[\w']+", each.evidence.quote.casefold()) if word not in COMMON_WORDS}
         for each in (one, two)
     )
-    return bool(first & second)
+    return bool(first and second) and (first <= second or second <= first)
 
 
 def disagree(one: Point, two: Point) -> bool:
     if one.excluded != two.excluded:
-        return one.key not in MANY_ANSWERS or same_thing(one, two)
+        return one.key not in MANY_ANSWERS | {"payment"} or same_thing(one, two)
     if one.key in MANY_ANSWERS | SEVERAL_WAYS or one.excluded:
         return False
     first, second = one.evidence.quote, two.evidence.quote

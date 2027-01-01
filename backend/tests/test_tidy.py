@@ -100,6 +100,19 @@ def test_no_online_payments_and_razorpay_is_a_conflict(names):
         assert all("This disagrees with" in " ".join(point.reasons) for point in points)
 
 
+@pytest.mark.parametrize(("no", "yes", "key"), [
+    ("No booking form", "We want a contact form", "features"),
+    ("No UPI", "Card payments are fine", "payment"),
+    ("No Stripe", "Use Razorpay", "payment"),
+    ("No online payments", "We accept card payments in the shop", "payment"),
+    ("No online payments", "Customers pay by UPI on delivery", "payment"),
+])
+def test_a_no_to_one_thing_is_not_a_no_to_another(no, yes, key):
+    points = [quoted(key, "feature", "A", no, "confirmed", True), quoted(key, "feature", "A", yes, "confirmed")]
+    project = check_points(Project(original_request=f"{no}. {yes}.", project_type="website", points=points))
+    assert [point.status for point in project.points if point.evidence] == ["confirmed", "confirmed"]
+
+
 def test_paying_in_the_shop_is_no_conflict():
     text = "No online payments. Customers pay in cash at the shop."
     points = by_quote(found(text, wish("No online payments", "payment", True), wish("pay in cash at the shop")))
