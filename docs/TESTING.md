@@ -9,6 +9,14 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 1 | 8 passed | 11 passed | 6 passed (3 tests at 360 px and 1440 px) | Windows 11, Python 3.13, Node 20.19 |
 | 2027-01-01 | 2 | 61 passed | 19 passed | 14 passed (7 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 3 | 105 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | 4 | 252 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
+
+The rule tests in `test_meaning.py` and `test_conflicts.py` hold real phrases with the label each
+must get. We wrote both the phrases and the rules, so passing them does not show how often the
+rules are right on new requests. A first check with about 50 new phrases found 15 or so that the
+rules got wrong, most of them doubts they missed. Those were fixed and the main ones became tests.
+
+In the browser test, the pretend AI calls every bakery point Confirmed. The rules correct it.
 
 The AI tests use the real adapter and library with fixed answers, so they show that our code
 handles good, broken, late and refused answers. They do not show how well Claude reads requests.
@@ -24,6 +32,7 @@ session without sign-in. HTTPS, the security headers and the "no copy kept" head
 - Running the Docker image on our own computers (Docker is not installed).
 - Any call to the real Claude API: no key was available.
 - Whether Claude resists instructions hidden in a request.
+- The rules on requests written by other people.
 - Screen readers, and browsers other than Chromium.
 
 ## Evaluation on 20 requests

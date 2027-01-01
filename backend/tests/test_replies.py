@@ -1,5 +1,6 @@
 import pytest
 
+from app.models import Evidence
 from app.questions import ask_next
 from app.replies import ReplyError, preview_reply
 from app.verify import check_points
@@ -97,7 +98,9 @@ def test_same_set_cannot_be_answered_twice(asked):
 
 
 def test_late_reply_cannot_change_a_settled_point(asked):
-    find(asked, "ordering").status = "confirmed"
+    ordering = find(asked, "ordering")
+    ordering.status = "confirmed"
+    ordering.evidence = Evidence(source="request", quote="Must have a menu page")
     with pytest.raises(ReplyError, match="old set"):
         preview_reply(check_points(asked), "S1: 1A")
 

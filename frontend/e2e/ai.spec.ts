@@ -9,11 +9,14 @@ test.beforeEach(async ({ page }, info) => {
   await page.goto('http://127.0.0.1:8124/')
 })
 
-test('AI finds the bakery points and every quote can be shown', async ({ page }) => {
+// The pretend AI calls every point Confirmed, so these labels come from our rules.
+test('rules correct the AI, say why, and every quote can be shown', async ({ page }) => {
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Find points with AI' }).click()
   await expect(page.getByText(/AI suggested these points/)).toBeInViewport({ ratio: 1 })
   await expect(page.locator('.counts')).toContainText('3 Confirmed3 Unclear3 Missing')
+  await expect(page.getByText('The client wrote “Maybe”, so this is not decided.')).toBeVisible()
+  await expect(page.getByText('Online payment (not wanted)')).toBeVisible()
   await page.getByRole('button', { name: '“Maybe online orders”' }).click()
   await expect(page.locator('mark')).toHaveText('Maybe online orders')
   const extra = await page.evaluate(

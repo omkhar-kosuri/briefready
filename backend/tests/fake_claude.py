@@ -17,6 +17,8 @@ BAKERY_POINTS = [
     ("deadline", "date", "Deadline", "unclear", False, "in one month"),
     ("ordering", "feature", "Online orders", "unclear", False, "Maybe online orders"),
 ]
+# An AI that is sure about everything and misses the "no". The rules must correct it.
+TOO_SURE = [(key, kind, title, "confirmed", False, quote) for key, kind, title, _, _, quote in BAKERY_POINTS]
 FIELDS = ("key", "category", "title", "status", "excluded", "quote")
 
 

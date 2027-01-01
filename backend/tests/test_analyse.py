@@ -9,7 +9,7 @@ from app.models import Project
 from app.rate_limit import RateLimiter
 
 from .conftest import BAKERY, count, find
-from .fake_claude import BAKERY_POINTS, answer, extractor_with, message, problem
+from .fake_claude import BAKERY_POINTS, TOO_SURE, answer, extractor_with, message, problem
 
 REQUEST = {"original_request": BAKERY, "project_type": "website"}
 
@@ -36,6 +36,13 @@ def test_bakery(tmp_path):
         if point.evidence:
             proof = point.evidence
             assert BAKERY[proof.start : proof.end] == proof.quote
+
+
+def test_rules_correct_an_ai_that_is_too_sure():
+    project = analyse_text(BAKERY, TOO_SURE)
+    assert [count(project, status) for status in ("confirmed", "unclear", "missing")] == [3, 3, 3]
+    assert find(project, "payment").excluded
+    assert {point.key for point in project.points if point.status == "unclear"} == {"style", "deadline", "ordering"}
 
 
 def test_an_invented_quote_is_never_confirmed_or_used_as_a_value():

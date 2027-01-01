@@ -5,6 +5,7 @@ Phase 2 reads one answer at a time. Phase 5 adds several answers and normal sent
 
 import re
 
+from .conflicts import MANY_ANSWERS
 from .models import Evidence, Model, Option, Point, Project, Question, QuestionSet, Status
 
 MAX_REPLY = 1_000
@@ -50,6 +51,8 @@ def preview_reply(project: Project, reply: str) -> ReplyPreview:
     code = f"S{set_number}: {question_number}{letter}"
     note = answer_point(point, option, words, Evidence(source="client_reply", quote=reply.strip(), reply_code=code))
     question_set.state = "answered"
+    if point.status == "confirmed" and drop_older_answers(project, point):
+        note += " It replaces what the request said about this."
     change = Change(
         title=point.title,
         before=before,
@@ -59,6 +62,16 @@ def preview_reply(project: Project, reply: str) -> ReplyPreview:
         note=note,
     )
     return ReplyPreview(change=change, project=project)
+
+
+def drop_older_answers(project: Project, answered: Point) -> bool:
+    """When the request disagreed with itself, the client's new answer settles it."""
+    if answered.key in MANY_ANSWERS:
+        return False
+    kept = [point for point in project.points if point is answered or point.key != answered.key]
+    dropped = len(kept) < len(project.points)
+    project.points = kept
+    return dropped
 
 
 def read_code(reply: str) -> tuple[int, int, str, str]:

@@ -17,7 +17,11 @@ flowchart LR
 | `backend/app/main.py` | API routes, security headers, serves the built page |
 | `backend/app/models.py` | The shapes of all data |
 | `backend/app/checklist.py`, `backend/catalog/` | Checklists and questions per project type |
-| `backend/app/verify.py` | Checks that the proof of every point is real |
+| `backend/app/verify.py` | Runs all rules. The only place where a rule changes a label |
+| `backend/app/clauses.py` | Finds the clause around a quote |
+| `backend/app/meaning.py` | Rules for doubt, vague words and "no" |
+| `backend/app/dates.py` | Decides whether words hold a clear date |
+| `backend/app/conflicts.py` | Merges repeats and finds disagreements |
 | `backend/app/questions.py` | Chooses the next question |
 | `backend/app/replies.py` | Reads Reply Codes |
 | `backend/app/brief.py` | Builds the brief from confirmed points |
@@ -54,6 +58,31 @@ when the user presses Apply.
 | Quote positions counted by Python | JavaScript counts emoji differently, so `text.ts` converts |
 | Only some checklist items are required | The rest appear under "Also worth asking", so a small project is not flooded |
 | New points start as Unclear | Confirmed must be a deliberate choice |
+
+## The verification rules
+
+They run on every call, for points from AI and from people. They can lower a label to Unclear
+and never raise one to Confirmed. Each change adds a short reason.
+
+| Rule | Example | Result |
+|---|---|---|
+| The quote must exist | Invented words | Quote removed, Unclear |
+| Doubt in the same clause | "Maybe online orders", "a blog if possible" | Unclear |
+| Vague quality | "simple, modern" | Unclear |
+| Vague word in a clear item | "a modern poster" | Stays Confirmed, with a note about "modern" |
+| Clear "no" | "No online payment", "a blog is not needed" | Marked as not wanted. The label is not raised |
+| Uncertain "no" | "no blog for now", "the page should not be long" | Unclear |
+| Not really "no" | "not only", "no later than" | Ignored |
+| Date without a start, in the past, or readable two ways | "in one month", "05/03/2027" | Unclear |
+| Two answers that disagree | "5 pages" and "8 pages" | Both Unclear, each quoting the other |
+| Required item not mentioned | No number of pages | Missing |
+
+When the wording is uncertain, the rules choose Unclear. A needless question costs less than a
+wrong promise.
+
+**Limits.** The rules know a list of English words, not meaning. Other languages, spelling
+mistakes, sarcasm and unusual wording can pass unnoticed. A person must still check every point.
+If a rule is wrong, the user cannot overrule it yet. They can ask the client.
 
 ## How AI is used
 

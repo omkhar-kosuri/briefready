@@ -16,7 +16,7 @@ brief, where every confirmed point shows the client's own words.
 | 1 | Running skeleton: FastAPI serves React, tests, Dockerfile | Done |
 | 2 | Full flow without AI, first deployment | Done |
 | 3 | AI extraction | Built and tested with fixed answers. Not yet tried with a real key |
-| 4 | Verification rules | Not started |
+| 4 | Verification rules | Done |
 | 5 | Questions, Reply Codes, Consequence Preview | Not started |
 | 6 | Editable brief, copying, local saving | Not started |
 | 7 | Mobile, accessibility, errors, evaluation | Not started |
