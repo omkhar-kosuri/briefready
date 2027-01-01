@@ -4,6 +4,8 @@ import { ConsequenceList } from '../components/ConsequenceList'
 import { Shell } from '../components/Shell'
 import { ConflictError } from '../lib/api'
 import { getMyProject, sendAnswers, type AskedQuestion } from '../lib/demo'
+import { useVagueWords } from '../lib/vague'
+import { MarkedText, VagueList } from '../components/Vague'
 import { usePolling } from '../lib/usePolling'
 import type { Login } from './DeveloperPage'
 
@@ -16,6 +18,7 @@ export function ClientPage({ code, onSignOut }: Login) {
   const [note, setNote] = useState('')
   const [working, setWorking] = useState(false)
   const seen = view?.seen
+  const request = useVagueWords(view?.request ?? '')
   const before = useRef(seen)
 
   // Answers belong to the words the client has read. When those change, choose again.
@@ -125,7 +128,14 @@ export function ClientPage({ code, onSignOut }: Login) {
             </section>
             <section className="panel stack" aria-labelledby="request-title">
               <h2 id="request-title">Your request</h2>
-              <p className="request-text">{view.request || `${view.developer} has not added it yet.`}</p>
+              <p className="request-text">
+                {request.text && request.text === view.request ? (
+                  <MarkedText text={request.text} words={request.words} />
+                ) : (
+                  view.request || `${view.developer} has not added it yet.`
+                )}
+              </p>
+              {request.words.length > 0 && <p className="small">Words underlined in red can mean different things.</p>}
             </section>
           </div>
         </div>
@@ -150,6 +160,7 @@ type QuestionProps = {
 
 function Question({ question, given, onChange }: QuestionProps) {
   const name = `question-${question.number}`
+  const vague = useVagueWords(given?.letter === 'X' ? given.words : '').words
   const answered = question.options.find((option) => option.letter === question.answer)
   if (answered) {
     return (
@@ -206,6 +217,14 @@ function Question({ question, given, onChange }: QuestionProps) {
             value={given.words}
             onChange={(event) => onChange({ letter: 'X', words: event.target.value })}
           />
+          <div role="status">
+            {vague.length > 0 && (
+              <>
+                <p className="small">These words are vague. Can you be more exact?</p>
+                <VagueList words={vague} />
+              </>
+            )}
+          </div>
         </>
       )}
     </fieldset>

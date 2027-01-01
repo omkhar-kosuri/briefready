@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { readSelection, splitAtQuote } from '../lib/text'
+import { readSelection } from '../lib/text'
+import { useVagueWords, withUnclear } from '../lib/vague'
 import type { ChecklistItem, Point, Project } from '../lib/types'
 import { AddPoint } from './AddPoint'
 import { ClearText } from './ClearText'
 import { BriefGuard, countWarnings, type AiCheck, type Target } from './BriefGuard'
+import { Shield } from './Icon'
+import { NextQuestions } from './NextQuestions'
 import { PointRow } from './PointRow'
 import { StepHeading } from './StepHeading'
+import { MarkedText, VagueList, vagueCount } from './Vague'
 
 type Props = {
   project: Project
@@ -18,12 +22,13 @@ type Props = {
   onRecheck: () => void
   onAsk: (target: Target) => void
   onNote: (note: string) => void
+  onQuestions: () => void
 }
 
 const TABS = ['Request', 'Points', 'BriefGuard'] as const
 type Tab = (typeof TABS)[number]
 
-export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRecheck, onAsk, onNote }: Props) {
+export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRecheck, onAsk, onNote, onQuestions }: Props) {
   const { points, original_request: request, not_needed } = project
   const requestRef = useRef<HTMLParagraphElement>(null)
   const backRef = useRef<HTMLButtonElement>(null)
@@ -36,12 +41,15 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
     number: 0, quote: '', start: null, focus: false,
   })
   const [hint, setHint] = useState('')
+  const [guardOpen, setGuardOpen] = useState(false)
 
   const selected = points.find((point) => point.id === selectedId)?.evidence
-  const [before, quote, after] =
+  const quote =
     selected?.source === 'request' && selected.start !== null && selected.end !== null
-      ? splitAtQuote(request, selected.start, selected.end)
-      : [request, '', '']
+      ? { start: selected.start, end: selected.end }
+      : null
+  const found = useVagueWords(request)
+  const vague = withUnclear(found.words, points)
 
   // In a long request, bring the highlighted words into view.
   useEffect(() => {
@@ -72,6 +80,11 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
       reviewed_by_user: false,
     }
     onChange({ points: [...points, point] })
+  }
+
+  function showTab(name: Tab) {
+    setTab(name)
+    if (name === 'BriefGuard') setGuardOpen(true)
   }
 
   function select(point: Point) {
@@ -135,37 +148,14 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
   return (
     <>
       <StepHeading>Review each point</StepHeading>
-      <ClearText project={project} />
       <div className="tabs" role="group" aria-label="Show">
         {TABS.map((name) => (
-          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
+          <button key={name} type="button" aria-pressed={tab === name} onClick={() => showTab(name)}>
             {name === 'BriefGuard' ? `BriefGuard (${countWarnings(project)})` : name}
           </button>
         ))}
       </div>
       <div className="review">
-        <div className={`${part('Request')} fixed-part`}>
-          <section className="stack" aria-labelledby="original-title">
-            <h2 id="original-title">Client’s request</h2>
-            <p ref={requestRef} className="request-text">
-              {before}
-              {quote && <mark>{quote}</mark>}
-              {after}
-            </p>
-            {quote && (
-              <button ref={backRef} type="button" className="fit only-small" onClick={() => goToPoint(selectedId)}>
-                Back to the point
-              </button>
-            )}
-            <div>
-              {/* Stopping mousedown keeps the selection in the text. */}
-              <button type="button" className="fit" onMouseDown={(event) => event.preventDefault()} onClick={addSelection}>
-                Add selected words
-              </button>
-              <p role="status" className="small">{hint}</p>
-            </div>
-          </section>
-        </div>
         <div className={`${part('Points')} stack`}>
           <section aria-label="Points" className="stack">
             {open.length > 0 && (
@@ -225,17 +215,59 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
               </div>
             </details>
           )}
+          <ClearText project={project} />
         </div>
-        <div className={`${part('BriefGuard')} fixed-part`}>
-          <BriefGuard
-            project={project}
-            aiName={aiName}
-            aiCheck={aiCheck}
-            onRecheck={onRecheck}
-            onAsk={onAsk}
-            onFix={startFix}
-            onDismiss={onChange}
-          />
+        <div className="side-column">
+          <div className={`${part('Request')} stack`}>
+            <section className="panel stack" aria-labelledby="original-title">
+              <h2 id="original-title">Client’s request</h2>
+              <p ref={requestRef} className="request-text">
+                <MarkedText text={request} words={vague} quote={quote} />
+              </p>
+              {vague.length > 0 && (
+                <details>
+                  <summary>
+                    <span className="vague-sign">{vagueCount(vague.length)}</span> underlined in red
+                  </summary>
+                  <VagueList words={vague} />
+                </details>
+              )}
+              {quote && (
+                <button ref={backRef} type="button" className="fit only-small" onClick={() => goToPoint(selectedId)}>
+                  Back to the point
+                </button>
+              )}
+              <div>
+                {/* Stopping mousedown keeps the selection in the text. */}
+                <button type="button" className="quiet" onMouseDown={(event) => event.preventDefault()} onClick={addSelection}>
+                  Add selected words
+                </button>
+                <p role="status" className="small">{hint}</p>
+              </div>
+            </section>
+          </div>
+          <div className={part('BriefGuard')}>
+            <details className="panel guard-fold" open={guardOpen} onToggle={(event) => setGuardOpen(event.currentTarget.open)}>
+              <summary>
+                <h2>
+                  <Shield />
+                  BriefGuard ({countWarnings(project)})
+                </h2>
+              </summary>
+              <BriefGuard
+                project={project}
+                aiName={aiName}
+                aiCheck={aiCheck}
+                onRecheck={onRecheck}
+                onAsk={onAsk}
+                onFix={startFix}
+                onDismiss={onChange}
+              />
+            </details>
+          </div>
+          <div className={part('Request')}>
+              <NextQuestions project={project} onOpen={onQuestions} />
+          </div>
         </div>
       </div>
     </>

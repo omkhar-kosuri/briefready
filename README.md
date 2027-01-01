@@ -17,11 +17,11 @@ from when? If nobody asks, the freelancer guesses, and the work is done twice or
 The first page offers two ways: **I'm a Freelancer** and **I'm a Client**. For a freelancer, BriefReady
 helps in four steps:
 
-1. **Home:** paste the client's request and press **Analyse with BriefGuard**.
-2. **Review** the **clear message** that BriefReady makes, without vague words and filler, and each point. It is Confirmed, Unclear or Missing, with the client's words as proof.
-   **BriefGuard** warns at the side about conflicts, doubts and gaps.
+1. **Home:** paste the client's request. Vague words are underlined in red next to it, with what to ask. Then press **Analyse with BriefGuard**.
+2. **Review** each point. It is Confirmed, Unclear or Missing, with the client's words as proof. The request, **BriefGuard**'s
+   warnings and the next question stand at the side.
 3. **Ask** up to five short questions. The client answers with a code such as `S1: 1B 2A`.
-4. **Brief:** edit it, copy it, print it or save it as PDF, and see whether it is ready to quote.
+4. **Brief:** edit it, tick the checklist, copy it, print it or save it as PDF. When every point is settled, record who approved this version.
 
 Without the client's words or reply, a point is never Confirmed.
 
@@ -182,13 +182,15 @@ More limits, the fixes we made and what comes next: [Fixes, limits and roadmap](
 - **What Changed:** in **4 Brief**, the old value, the new value, and the reply or edit that caused it.
 - **Done when:** in **4 Brief**, one sentence under each confirmed item that says how to test it. You
   write it, or AI suggests it. A suggestion counts only after you accept it.
-- **BriefGuard:** in **2 Review**, a panel next to the points. Rules check after every change. AI looks once
+- **BriefGuard:** in **2 Review**, a fold-out panel next to the points. Rules check after every change. AI looks once
   after the analysis, and again only when you press **Recheck**. Each warning says what is wrong, why it
   matters and what the client wrote. **Ask client**, **Fix** and **Dismiss** leave the choice to you.
 
-## Clear message and assistant
+## Vague words, clear message and assistant
 
-- **Clear message:** at the top of **2 Review**. It holds what the client wants, does not want, and must still
+- **Vague words:** our rules underline them in red while you type, and again in **2 Review**, where unclear points found by
+  AI are underlined too. The rules know common English words only. They can miss a vague word or mark a harmless one.
+- **Clear message:** below the points in **2 Review**. It holds what the client wants, does not want, and must still
   tell you, ready to copy. It is made from the checked points without AI, so nothing can be invented. Next
   to it you see what was left out and why: vague words, unused sentences, placeholder text such as "lorem
   ipsum", and orders to an AI.

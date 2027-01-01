@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addBakeryPoints, noSidewaysScroll, reply } from './helpers'
+import { addBakeryPoints, addPoint, noSidewaysScroll, reply } from './helpers'
 
 async function editLine(page: Page, line: string, text: string) {
   await page.getByRole('button', { name: `Edit: ${line}`, exact: true }).click()
@@ -13,7 +13,7 @@ const briefBox = (page: Page) => page.getByLabel('Brief as plain text')
 test('edits are marked, never confirm a point, and can be undone', async ({ page }) => {
   await addBakeryPoints(page)
   await page.getByRole('button', { name: '4 Brief' }).click()
-  await editLine(page, 'Open points, Deadline (Unclear)', 'Deadline: 5 March\n- Fake line')
+  await editLine(page, 'Open points, Deadline (Unclear): To be confirmed', 'Deadline: 5 March\n- Fake line')
   await expect(page.getByText('Edited by you. The client has not confirmed this.')).toBeVisible()
   await expect(briefBox(page)).toHaveValue(/- Deadline: 5 March - Fake line \(edited, not confirmed by the client; “in one month”\)\n/)
   await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear4 MissingNot ready to quote: 7 open points')
@@ -25,13 +25,13 @@ test('edits are marked, never confirm a point, and can be undone', async ({ page
   await page.getByRole('button', { name: 'Undo the last change' }).click()
   await expect(briefBox(page)).toHaveValue(/Features\n- Menu page \(“Must have/)
   await page.getByRole('button', { name: /^Remove your edit: Open points, Deadline/ }).click()
-  await expect(briefBox(page)).toHaveValue(/- Deadline \(Unclear\) \(“in one month”\)\n/)
+  await expect(briefBox(page)).toHaveValue(/- Deadline \(Unclear\): To be confirmed \(“in one month”\)\n/)
 })
 
 test('an edit is put aside when the client answers', async ({ page }) => {
   await addBakeryPoints(page)
   await page.getByRole('button', { name: '4 Brief' }).click()
-  await editLine(page, 'Open points, Ordering (Unclear)', 'Ordering: by phone')
+  await editLine(page, 'Open points, Ordering (Unclear): To be confirmed', 'Ordering: by phone')
   await page.getByRole('button', { name: '3 Ask' }).click()
   await page.getByRole('button', { name: 'Make the next questions' }).click()
   await reply(page, 'S1: 1B')
@@ -90,4 +90,40 @@ test('the printed page is only the brief', async ({ page }) => {
   await expect(page.getByRole('article', { name: 'Brief' })).toBeVisible()
   await expect(page.getByRole('button')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'What Changed' })).toBeHidden()
+})
+
+test('the checklist can be ticked, and both approvals end when the brief changes', async ({ page }) => {
+  await page.goto('/brief')
+  await page.getByLabel('Client’s request').fill('We need a flyer by 5 March 2099. Anna approves.')
+  await page.getByLabel('Kind of project').selectOption('general')
+  await page.getByRole('button', { name: 'Start by hand' }).click()
+  await addPoint(page, { words: 'a flyer', about: 'What is delivered', confirmed: true })
+  await addPoint(page, { words: 'by 5 March 2099', about: 'Deadline', confirmed: true })
+  await page.getByRole('button', { name: '4 Brief' }).click()
+  await expect(page.getByText('You and your client can approve the brief when every point is settled.')).toBeVisible()
+  await page.getByRole('button', { name: '2 Review' }).click()
+  await page.getByText('Add a point by hand').click()
+  await addPoint(page, { words: 'Anna approves', about: 'Who approves', confirmed: true })
+  await page.getByRole('button', { name: '4 Brief' }).click()
+
+  const list = page.getByRole('region', { name: 'Deliverables checklist' })
+  await list.getByRole('checkbox').check()
+  await expect(list).toContainText('1 of 1 finished')
+  await page.getByRole('button', { name: 'I approve this version' }).click()
+  await page.getByRole('button', { name: 'Record the client’s approval' }).click()
+  await expect(page.getByRole('alert')).toContainText('how the client approved it')
+  await page.getByLabel('How did the client approve this version?').fill('WhatsApp message')
+  await page.getByRole('button', { name: 'Record the client’s approval' }).click()
+  await expect(page.locator('.stamp')).toContainText('Agreed brief, version')
+  await expect(briefBox(page)).toHaveValue(/recorded by the freelancer\)\n- Freelancer: .*\n- Client: .*WhatsApp message/)
+  await noSidewaysScroll(page)
+
+  await list.getByRole('checkbox').uncheck()
+  await expect(list).toContainText('0 of 1 finished')
+  await expect(page.locator('.stamp')).toContainText('Agreed brief')
+  await page.getByRole('button', { name: /^Edit: Deliverables/ }).click()
+  await page.getByRole('textbox', { name: /^Deliverables/ }).fill('Two flyers')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.locator('.stamp')).toHaveText('Ready to quote')
+  await expect(page.getByText('Approved an earlier version')).toHaveCount(2)
 })

@@ -19,7 +19,7 @@ test('an open wish stays until the client answers about it', async ({ page }) =>
   await press('Apply')
   await press('4 Brief')
   await expect(brief).toHaveValue(/Number of pages: 2 to 5 pages/)
-  await expect(brief).toHaveValue(/Main features \(Unclear\) \(“book online”\)/)
+  await expect(brief).toHaveValue(/Main features \(Unclear\): To be confirmed \(“book online”\)/)
 
   await press('3 Ask')
   await page.getByLabel('Paste the reply').fill('S1: 1A')

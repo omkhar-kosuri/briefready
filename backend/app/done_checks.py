@@ -16,6 +16,7 @@ class DoneItem(Model):
     item: str
     text: str = ""
     state: Literal["none", "suggested", "changed", "accepted"] = "none"
+    finished: bool = False
 
 
 def words_of(point: Point) -> str:
@@ -33,6 +34,8 @@ def work_points(project: Project) -> list[Point]:
 def recheck_done(project: Project) -> None:
     """Keep one check for each point. When the point says something else now, ask the user again."""
     points = {point.id: point for point in project.points}
+    work = {point.id for point in work_points(project)}
+    project.finished = [each for each in dict.fromkeys(project.finished) if each in work]
     newest = {check.point_id: check for check in project.done_checks if check.point_id in points}
     project.done_checks = list(newest.values())
     for check in project.done_checks:
@@ -46,7 +49,7 @@ def done_items(project: Project) -> list[DoneItem]:
     checks = {check.point_id: check for check in project.done_checks}
     items = []
     for point in work_points(project):
-        item = DoneItem(point_id=point.id, item=words_of(point))
+        item = DoneItem(point_id=point.id, item=words_of(point), finished=point.id in project.finished)
         if check := checks.get(point.id):
             item.text = check.text
             item.state = "accepted" if check.accepted else "suggested" if check.item == item.item else "changed"

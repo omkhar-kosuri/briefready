@@ -215,6 +215,7 @@ h2 {
   border-radius: 0.375rem;
   font-size: var(--text-small);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .status-confirmed {
@@ -327,7 +328,7 @@ mark {
 
 @media (min-width: 40rem) {
   .point {
-    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
   }
 
   .point > .status-label {
@@ -651,26 +652,11 @@ blockquote {
   font-weight: 700;
 }
 
-.fixed-part,
-.guard {
-  padding: var(--space-2);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-
-.fixed-part:has(.guard) {
-  padding: 0;
-}
-
 .review h2 {
   margin: 0;
 }
 
-.guard {
-  border: 1px solid var(--light-green);
-}
-
-.guard h2,
+.guard-fold h2,
 .warning h3 {
   display: flex;
   gap: var(--space-1);
@@ -712,6 +698,13 @@ blockquote {
   }
 }
 
+.brief-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
 @media (min-width: 64rem) {
   .home {
     grid-template-columns: 62fr 38fr;
@@ -736,11 +729,11 @@ blockquote {
   }
 
   .review {
-    grid-template-columns: 27fr 41fr 32fr;
+    grid-template-columns: 62fr 38fr;
   }
 
-  /* The client's words and the warnings stay in view while the user works through the points. */
-  .fixed-part {
+  /* The client's words stay in view while the user works through the points. */
+  .side-column {
     position: sticky;
     top: var(--space-2);
     max-height: calc(100vh - 6rem);
@@ -751,6 +744,67 @@ blockquote {
     position: sticky;
     top: var(--space-2);
   }
+}
+
+.side-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.guard-fold > summary h2 {
+  display: inline-flex;
+  font-size: 1.125rem;
+  vertical-align: middle;
+}
+
+.choices li {
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--grey);
+}
+
+.choices strong {
+  display: inline-block;
+  width: 1.5rem;
+}
+
+/* Vague words: red, a wavy line and a list next to them, so colour is never the only sign */
+.vague {
+  color: var(--red);
+  font-weight: 600;
+  text-decoration: underline wavy var(--red) 1.5px;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: none;
+}
+
+.vague-sign,
+.vague-sign a {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.vague-sign:empty {
+  display: none;
+}
+
+.marked-text {
+  max-height: 18rem;
+  overflow-y: auto;
+  font-size: 1.125rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vague-found h2 {
+  margin: 0;
+}
+
+.vague-list li {
+  display: grid;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--grey);
+  overflow-wrap: anywhere;
 }
 
 /* Ask */
@@ -854,13 +908,6 @@ blockquote {
 .done-when {
   padding-left: var(--space-1);
   border-left: 3px solid var(--light-green);
-}
-
-.brief-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
 }
 
 .counts-row {
@@ -1046,30 +1093,28 @@ body:has(.welcome, .join) {
 }
 
 /* The clear message */
-.clear-text {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: var(--space-2);
-  border: 1px solid var(--green);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow);
-}
-
-.clear-text h2 {
-  margin: 0;
-}
-
-.clear-text .actions {
-  margin-bottom: 0;
-}
-
 .left-out li {
   display: grid;
   padding-block: 0.375rem;
   border-bottom: 1px solid var(--grey);
   overflow-wrap: anywhere;
+}
+
+.checklist label {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.approvals {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.approvals dt {
+  font-weight: 700;
 }
 
 /* The assistant */
@@ -1214,14 +1259,6 @@ body:has(.welcome, .join) {
   .join {
     grid-template-columns: 2fr 3fr;
   }
-
-  .clear-text {
-    grid-template-columns: 62fr 38fr;
-  }
-}
-
-.clear-text > .stack {
-  align-content: start;
 }
 
 @media (max-width: 47.99rem) {

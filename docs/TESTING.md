@@ -27,6 +27,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Home page and connected logins | 510 passed | 50 passed | 102 passed (51 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
 | 2027-01-01 | One flow with BriefGuard, branch `final-ui` | 600 passed | 50 passed | 122 passed (61 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
 | 2027-01-01 | First page, clear message and assistant, branch `final-ui` | 616 passed | 50 passed | 134 passed (67 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Red underlines, new Review and Brief, approvals, branch `final-ui` | 630 passed | 52 passed | 142 passed (71 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -84,6 +85,7 @@ no keys. `npm ci` reported no known security problems. The Python packages were 
 
 ## Not tested yet
 
+- The red underlines, the new Review and Brief pages and the approvals have not been tried on the live site or with real AI.
 - The comparison with a plain chatbot has not been repeated with the newest version.
 - Running the Docker image on our own computers (Docker is not installed). Render builds and runs it.
 - Setting up the project on a computer that is not ours.

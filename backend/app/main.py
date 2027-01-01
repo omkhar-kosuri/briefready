@@ -27,6 +27,7 @@ from .rate_limit import RateLimiter
 from .replies import MAX_REPLY, ReplyPreview, preview_reply, show_result
 from .reply_codes import ReplyError
 from .suggest_checks import suggest_checks
+from .vague_words import VagueWord, vague_words
 from .verify import check_points
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -61,6 +62,10 @@ class ReplyInput(Model):
     project: Project
     reply: Annotated[str, Field(min_length=1, max_length=MAX_REPLY)]
     point_id: ShortText = ""  # for a normal sentence: the point that the user chose
+
+
+class TextInput(Model):
+    text: Annotated[str, Field(max_length=MAX_REQUEST)]
 
 
 def explain_bad_input(error: RequestValidationError) -> str:
@@ -198,6 +203,11 @@ def create_app(
         """Let AI look for mistakes. It adds warnings and changes no point."""
         project = check_points(project)
         return project if project.mistake_check.current else find_mistakes(project, allow_ai(request))
+
+    @app.post("/api/vague-words")
+    def vague(data: TextInput) -> list[VagueWord]:
+        """Where the vague words stand. Rules only: no AI reads the text, and nothing is kept."""
+        return vague_words(data.text)
 
     @app.post("/api/clear-message")
     def clear(project: Project) -> ClearMessage:

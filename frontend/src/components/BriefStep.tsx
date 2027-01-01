@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { getBrief } from '../lib/api'
 import { keepFocus } from '../lib/focus'
-import { briefText, checklistText, openPoints } from '../lib/text'
+import { briefText, checklistText, isAgreed, openPoints } from '../lib/text'
 import type { Brief, BriefEdit, BriefLine, Project } from '../lib/types'
+import { ApprovalRecord } from './Approval'
+import { Checklist } from './Checklist'
 import { CopyBox } from './CopyBox'
 import { DoneCheckLine } from './DoneCheckLine'
 import { EditableText } from './EditableText'
@@ -69,7 +71,7 @@ export function BriefStep({ project, aiName, onChange, onSuggest }: Props) {
           <div className="brief-layout">
           <article className="document brief" aria-label="Brief">
             <p className={brief.ready_to_quote ? 'stamp ready' : 'stamp'}>
-              {brief.ready_to_quote ? 'Ready to quote' : `Draft. Not ready to quote: ${openPoints(brief.open_count)}`}
+              {isAgreed(brief) ? `Agreed brief, version ${brief.version}` : brief.ready_to_quote ? 'Ready to quote' : `Draft. Not ready to quote: ${openPoints(brief.open_count)}`}
             </p>
             {brief.sections.map((section) => (
               <section key={section.title} className={section.title === 'Open points' ? 'open-points' : undefined}>
@@ -117,6 +119,7 @@ export function BriefStep({ project, aiName, onChange, onSuggest }: Props) {
                 </ul>
               </section>
             ))}
+            <Checklist items={brief.done} onChange={(finished) => onChange({ finished })} />
             {brief.old_edits.length > 0 && (
               <section className="notice notice-problem not-printed">
                 <h2>Edits that no longer fit</h2>
@@ -153,6 +156,7 @@ export function BriefStep({ project, aiName, onChange, onSuggest }: Props) {
                 <p className="small">Notes are copied with the brief, marked as not confirmed by the client.</p>
               </EditableText>
             </section>
+            <ApprovalRecord brief={brief} saved={project.approvals} onChange={(approvals) => onChange({ approvals })} />
           </article>
           <div className="stack beside">
           <div className="stack">

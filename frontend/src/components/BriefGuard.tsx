@@ -1,5 +1,5 @@
 import type { MistakeWarning, Project } from '../lib/types'
-import { Icon, Shield } from './Icon'
+import { Icon } from './Icon'
 
 // The server refuses more, so the oldest ones are dropped first.
 const MAX_IGNORED = 50
@@ -75,11 +75,7 @@ export function BriefGuard({ project, aiName, aiCheck, onRecheck, onAsk, onFix, 
   const reading = aiCheck.state === 'reading'
 
   return (
-    <section className="guard stack" aria-labelledby="guard-title">
-      <h2 id="guard-title">
-        <Shield />
-        BriefGuard
-      </h2>
+    <section className="guard stack" aria-label="BriefGuard">
       <p className="small">It only warns, and it can be wrong. It never changes your brief.</p>
       {cards.length === 0 ? (
         <p>No open warnings. That does not prove that everything is right.</p>

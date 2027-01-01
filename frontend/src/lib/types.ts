@@ -92,6 +92,9 @@ export type RuleWarning = {
   quote: string
 }
 
+/** The user's note that somebody approved one version of the brief. */
+export type Approval = { who: 'freelancer' | 'client'; version: string; when: string; how: string }
+
 /** One line of the "What changed" list. */
 export type PastChange = { title: string; before: string; after: string; cause: string }
 
@@ -109,6 +112,9 @@ export type Project = {
   /** Ids of the rule warnings that the user has dismissed. */
   dismissed: string[]
   history: PastChange[]
+  /** Ids of the points that are ticked in the checklist. */
+  finished: string[]
+  approvals: Approval[]
 }
 
 export type ChecklistItem = { key: string; title: string; category: Category; required: boolean }
@@ -139,6 +145,7 @@ export type DoneItem = {
   item: string
   text: string
   state: 'none' | 'suggested' | 'changed' | 'accepted'
+  finished: boolean
 }
 
 export type Brief = {
@@ -147,7 +154,12 @@ export type Brief = {
   sections: { title: string; lines: BriefLine[] }[]
   old_edits: BriefEdit[]
   done: DoneItem[]
+  version: string
+  approvals: { who: Approval['who']; when: string; how: string; current: boolean }[]
 }
+
+// backend/app/vague_words.py
+export type VagueWord = { start: number; end: number; words: string; ask: string }
 
 // backend/app/clear_message.py and assistant.py
 export type ClearMessage = { text: string; left_out: { words: string; why: string }[] }

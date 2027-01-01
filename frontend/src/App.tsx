@@ -26,7 +26,7 @@ import { keepFocus } from './lib/focus'
 import { ASKED_BY_YOU, withHistory } from './lib/history'
 import { KIND_NAMES, openPoints } from './lib/text'
 import { deleteWork, loadWork, saveWork, STORAGE_KEY } from './lib/storage'
-import { addClient, openDemo, saveProject, type ClientRecord } from './lib/demo'
+import { addClient, openDemo, readDemo, saveProject, type ClientRecord } from './lib/demo'
 import type { Analysis, Checklists, Point, Project, ProjectType } from './lib/types'
 
 const DAMAGED =
@@ -359,6 +359,8 @@ export function App({ shared, onInvited }: Props) {
       rule_warnings: [],
       dismissed: [],
       history: [],
+      finished: [],
+      approvals: [],
     }
     let aiProblem = ''
     let aiNote = ''
@@ -490,6 +492,7 @@ export function App({ shared, onInvited }: Props) {
             onRecheck={() => void checkWithAI(project)}
             onAsk={(target) => void askClient(target)}
             onNote={addNote}
+            onQuestions={() => void goToAsk()}
           />
         )}
         {step === 'Ask' && project && (
@@ -534,5 +537,6 @@ export function App({ shared, onInvited }: Props) {
     </>
   )
   if (isShared) return page
-  return <Shell nav={<SiteLink to="/developer/mine">My clients</SiteLink>}>{page}</Shell>
+  // Only for freelancers who have invited a client from this browser.
+  return <Shell nav={readDemo() ? <SiteLink to="/developer/mine">My clients</SiteLink> : undefined}>{page}</Shell>
 }

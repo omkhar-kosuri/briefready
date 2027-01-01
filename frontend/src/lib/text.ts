@@ -60,8 +60,11 @@ function copiedLine(line: BriefLine): string {
   return line.text + (details.length ? ` (${details.join('; ')})` : '')
 }
 
+/** Both sides have approved these exact words. */
+export const isAgreed = (brief: Brief) => brief.approvals.filter((each) => each.current).length === 2
+
 const statusText = (brief: Brief) =>
-  brief.ready_to_quote ? 'Ready to quote' : `DRAFT. Not ready to quote: ${openPoints(brief.open_count)}`
+  isAgreed(brief) ? `Agreed brief, version ${brief.version}` : brief.ready_to_quote ? 'Ready to quote' : `DRAFT. Not ready to quote: ${openPoints(brief.open_count)}`
 
 /** Only accepted checks are copied. They are marked, because the client has not seen them. */
 function doneText(brief: Brief, pointId: string): string {
@@ -74,15 +77,27 @@ const sectionText = (brief: Brief, { title, lines }: Brief['sections'][number]) 
 
 export function briefText(brief: Brief, notes: string): string {
   const parts = [statusText(brief), ...brief.sections.map((section) => sectionText(brief, section))]
+  const approved = brief.approvals.filter((each) => each.current)
+  if (approved.length) {
+    const lines = approved.map(
+      (each) => `- ${each.who === 'client' ? 'Client' : 'Freelancer'}: ${each.when}${each.how && `, ${each.how}`}`,
+    )
+    parts.push([`Approval of version ${brief.version} (recorded by the freelancer)`, ...lines].join('\n'))
+  }
   if (notes) parts.push(`Notes (not confirmed by the client)\n${notes}`)
   return parts.join('\n\n')
 }
+
+/** A message that asks the client to approve this version. The user's own notes stay out. */
+export const approvalRequest = (brief: Brief) =>
+  `Please read this brief. If everything is right, reply “I approve version ${brief.version}”.\n\n${briefText({ ...brief, approvals: [] }, '')}`
 
 /** Only the work to do, with a box to tick for each item. */
 export function checklistText(brief: Brief): string {
   const lines = brief.sections.flatMap((section) => section.lines)
   const work = lines.filter((line) => brief.done.some((item) => item.point_id === line.id))
-  const boxes = work.map((line) => `[ ] ${copiedLine(line)}${doneText(brief, line.id)}`)
+  const isFinished = (id: string) => brief.done.some((item) => item.point_id === id && item.finished)
+  const boxes = work.map((line) => `[${isFinished(line.id) ? 'x' : ' '}] ${copiedLine(line)}${doneText(brief, line.id)}`)
   return [statusText(brief), ['Checklist', ...boxes].join('\n')].join('\n\n')
 }
 

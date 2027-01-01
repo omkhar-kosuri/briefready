@@ -32,6 +32,8 @@ flowchart LR
 | `backend/app/tidy.py` | Repairs slips in what AI returns: short quotes, "not only", text with photos |
 | `backend/app/guard.py` | BriefGuard's rule checks. They only explain and never change a point |
 | `backend/app/mistakes.py` | BriefGuard's AI check: turns AI's second look into warnings |
+| `backend/app/vague_words.py` | Finds the vague words that the page underlines in red, without AI |
+| `backend/app/approval.py` | Names each version of the brief and says whether an approval still fits it |
 | `backend/app/clear_message.py` | Makes the clear message from the checked points, without AI |
 | `backend/app/assistant.py` | The chat assistant: what AI may see and what may be shown |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
@@ -191,6 +193,12 @@ changed in the meantime, the warnings are added to the newer brief. When AI fail
 - Fix only opens the right place. The user makes the change, and the normal rules check it.
 
 It can miss mistakes and warn about things that are right, and the page says so.
+
+## Approval
+
+The version is a short hash of the brief's lines, their proof and the accepted Done-when Checks. An approval is saved with
+it. When the words change, the version changes, and the approval counts no more. Ticks in the checklist do not
+change it. The user records both approvals, so they are notes and not signatures.
 
 ## Clear message and assistant
 

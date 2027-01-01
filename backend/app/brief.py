@@ -4,6 +4,7 @@ The user can reword any line. An edit changes the wording, never the label behin
 the brief always says which lines were edited.
 """
 
+from .approval import ApprovalState, approval_states, version_of
 from .checklist import find_item
 from .done_checks import DoneItem, done_items, words_of
 from .models import BriefEdit, Evidence, Model, Point, Project
@@ -39,6 +40,8 @@ class Brief(Model):
     # Edits whose line has changed or gone. They are kept, because the user wrote them.
     old_edits: list[BriefEdit]
     done: list[DoneItem]
+    version: str
+    approvals: list[ApprovalState]
 
 
 def build_brief(project: Project) -> Brief:
@@ -63,12 +66,17 @@ def build_brief(project: Project) -> Brief:
         points_section("Responsibilities"),
     ]
     sections = [section for section in sections if section.lines]
+    old_edits = apply_edits(sections, project.brief_edits)
+    done = done_items(project)
+    version = version_of(sections, done)
     return Brief(
         open_count=len(still_open),
         ready_to_quote=not still_open,
-        old_edits=apply_edits(sections, project.brief_edits),
+        old_edits=old_edits,
         sections=sections,
-        done=done_items(project),
+        done=done,
+        version=version,
+        approvals=approval_states(project, version, not still_open),
     )
 
 
@@ -91,8 +99,7 @@ def fact(point: Point) -> Line:
 
 def open_line(point: Point) -> Line:
     text = f"{point.title} ({point.status.capitalize()})"
-    if point.awaiting_confirmation:
-        text += ": awaiting client confirmation"
+    text += ": awaiting client confirmation" if point.awaiting_confirmation else ": To be confirmed"
     return Line(id=f"{point.id}:status", text=text, proof=proof(point.evidence))
 
 

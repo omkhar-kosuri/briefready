@@ -4,6 +4,7 @@ The order: is the proof real, what do the words mean, do two points disagree, wh
 """
 
 from . import replies
+from .approval import recheck_approvals
 from .checklist import add_missing, give_ids
 from .clauses import Spans, find_breaks, plain
 from .conflicts import DISAGREES, find_conflicts, merge_repeats
@@ -44,6 +45,7 @@ def check_points(project: Project) -> Project:
     project.points.sort(key=lambda point: ORDER[point.status])
     replace_stale_sets(project)
     recheck_done(project)
+    recheck_approvals(project)
     recheck_mistakes(project)
     add_rule_warnings(project)
     return project

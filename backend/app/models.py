@@ -124,6 +124,15 @@ class RuleWarning(Model):
     quote: LongText
 
 
+class Approval(Model):
+    """The user's note that somebody approved one version of the brief. It is not a signature."""
+
+    who: Literal["freelancer", "client"]
+    version: Annotated[str, Field(min_length=1, max_length=16)]
+    when: Annotated[str, Field(min_length=1, max_length=40)]
+    how: Annotated[str, Field(max_length=200)] = ""
+
+
 class PastChange(Model):
     """One line of the "What changed" list. It is only shown: no rule reads it."""
 
@@ -147,6 +156,8 @@ class Project(Model):
     rule_warnings: Annotated[list[RuleWarning], Field(max_length=20)] = []
     dismissed: Annotated[list[ShortText], Field(max_length=100)] = []  # ids of rule warnings
     history: Annotated[list[PastChange], Field(max_length=100)] = []
+    finished: Annotated[list[ShortText], Field(max_length=100)] = []  # ids of points ticked in the checklist
+    approvals: Annotated[list[Approval], Field(max_length=10)] = []
 
     @field_validator("original_request")
     @classmethod

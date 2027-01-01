@@ -22,12 +22,12 @@ def test_each_open_point_stands_once_at_the_top(bakery):
     brief = build_brief(bakery)
     every_line = [line.text for section in brief.sections for line in section.lines]
     assert len(brief.sections[1].lines) == brief.open_count
-    assert [text for text in every_line if "Deadline" in text] == ["Deadline (Unclear)"]
+    assert [text for text in every_line if "Deadline" in text] == ["Deadline (Unclear): To be confirmed"]
 
 
 def test_only_confirmed_points_are_facts(bakery):
     brief = build_brief(bakery)
-    assert ("Deadline (Unclear)", "“in one month”") in lines(brief, "Open points")
+    assert ("Deadline (Unclear): To be confirmed", "“in one month”") in lines(brief, "Open points")
     assert lines(brief, "Not included") == [("Online payment", "“No online payment”")]
     assert lines(brief, "Features") == [("Menu page", "“Must have a menu page”")]
     assert brief.open_count == 7 and not brief.ready_to_quote

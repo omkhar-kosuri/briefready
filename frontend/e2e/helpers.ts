@@ -17,6 +17,10 @@ export async function show(page: Page, part: 'Request' | 'Points' | 'BriefGuard'
   await page.getByRole('heading', { name: 'Review each point' }).waitFor()
   const tab = page.getByRole('group', { name: 'Show' }).getByRole('button', { name: part })
   if (await tab.isVisible()) await tab.click()
+  else if (part === 'BriefGuard') {
+    const fold = page.locator('.guard-fold')
+    if ((await fold.getAttribute('open')) === null) await fold.locator('summary').click()
+  }
 }
 
 export async function addBakeryPoints(page: Page) {

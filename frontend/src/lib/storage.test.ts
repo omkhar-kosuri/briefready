@@ -15,6 +15,8 @@ const project: Project = {
   rule_warnings: [],
   dismissed: [],
   history: [],
+  finished: [],
+  approvals: [],
 }
 
 test('work comes back as it was saved, until it is deleted', () => {

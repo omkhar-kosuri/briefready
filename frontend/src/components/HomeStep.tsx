@@ -3,10 +3,12 @@ import { SAMPLES } from '../lib/samples'
 import type { Health } from '../lib/api'
 import { characterCount } from '../lib/text'
 import type { Project, ProjectType } from '../lib/types'
+import { useVagueWords, type Found } from '../lib/vague'
 import { Icon } from './Icon'
 import { ServerStatus } from './ServerStatus'
 import { StatusLabel } from './StatusLabel'
 import { StepHeading } from './StepHeading'
+import { MarkedText, VagueList, vagueCount } from './Vague'
 
 const MIN = 10
 const MAX = 6000
@@ -26,6 +28,7 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
   const [text, setText] = useState(project?.original_request ?? '')
   const [type, setType] = useState<ProjectType>(project?.project_type ?? 'website')
   const [problem, setProblem] = useState('')
+  const found = useVagueWords(text)
   const aiName = typeof health === 'object' && health.ai_configured ? health.ai_name : ''
   const aiWarning = (aiName && typeof health === 'object' && health.ai_warning) || ''
   const hasWork =
@@ -57,7 +60,7 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
       ) : (
         <div className="intro">
           <h1 tabIndex={-1} className="intro-heading">Turn a vague request into a clear brief</h1>
-          <p>Paste any message, however messy. You get a clear one back, without vague words and filler, and every point keeps your client’s own words as proof.</p>
+          <p>Paste the client’s message. Vague words are underlined in red, and every point keeps the client’s own words as proof.</p>
         </div>
       )}
       <div className="home">
@@ -82,12 +85,17 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
             setProblem('')
           }}
         />
+        <p role="status" className="vague-sign">
+          {found.words.length > 0 && (
+            <a href="#vague-title">{vagueCount(found.words.length)} found</a>
+          )}
+        </p>
         <p id="request-help" className="small">
           {characterCount(text).toLocaleString('en')} of 6,000 characters. Please leave out passwords and
           other secrets.{' '}
           {clientName
             ? `This is a demo, so use made-up details only. ${clientName} sees this text on their login.`
-            : 'Your text is checked on our server but not stored there. Your work is saved in this browser.'}{' '}
+            : 'While you type, our server checks your text for vague words. It does not store it. Your work is saved in this browser.'}{' '}
           {aiName
             ? `If you use AI, ${aiName} reads your text and may store it, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses.`
             : 'No AI reads it.'}
@@ -138,7 +146,8 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
         </div>
         <p role="status">{aiReading && 'AI is reading the request. This can take up to a minute.'}</p>
       </form>
-      <section className="example" aria-labelledby="example-title">
+      {found.text && <VagueFound {...found} aiName={aiName} />}
+      {!found.text && <section className="example" aria-labelledby="example-title">
         <h2 id="example-title">Example</h2>
         <blockquote>“Must have a menu page. Maybe online orders.”</blockquote>
         <dl>
@@ -170,9 +179,33 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
             </dd>
           </div>
         </dl>
-      </section>
+      </section>}
       </div>
       <ServerStatus health={health} />
     </>
+  )
+}
+
+/** The pasted message next to the form, with every vague word underlined. */
+function VagueFound({ text, words, failed, aiName }: Found & { aiName: string }) {
+  return (
+    <section className="panel stack vague-found" aria-labelledby="vague-title">
+      <h2 id="vague-title">{words.length > 0 ? `${vagueCount(words.length)} found` : 'Vague words'}</h2>
+      <p className="marked-text">
+        <MarkedText text={text} words={words} />
+      </p>
+      {failed && <p>The vague words could not be checked, because the server did not answer. You can go on.</p>}
+      {!failed && words.length === 0 && <p>Our rules found none. That does not prove that everything is clear.</p>}
+      {words.length > 0 && (
+        <>
+          <h3>What to ask</h3>
+          <VagueList words={words} />
+        </>
+      )}
+      <p className="small">
+        Found by our rules, which know common English words only.
+        {aiName && ' “Analyse with BriefGuard” lets AI read the whole message.'}
+      </p>
+    </section>
   )
 }

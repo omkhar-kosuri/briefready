@@ -19,7 +19,10 @@ An AI model reads the request in these situations:
 
 - It answers in the assistant's chat when the user sends a message. It then gets the chat, the request and the points.
 
-The rule checks in BriefGuard, the clear message and the quick answers in the chat use no AI. AI is on at the live site since 2027-01-01. We use Cloudflare
+While the user types, the page sends the text to our own server, where rules look for vague words. The text is not stored
+there, and no AI reads it at that moment.
+
+The red underlines while typing, the rule checks in BriefGuard, the clear message and the quick answers in the chat use no AI. AI is on at the live site since 2027-01-01. We use Cloudflare
 Workers AI with `@cf/openai/gpt-oss-120b`.
 
 The app supports four services. Only the one chosen in the settings is used.

@@ -30,9 +30,9 @@ export function ClearText({ project }: { project: Project }) {
     </li>
   )
   return (
-    <section className="clear-text" aria-labelledby="clear-title">
+    <details>
+      <summary>Clear message for your client</summary>
       <div className="stack">
-        <h2 id="clear-title">Clear message</h2>
         {failed ? (
           <p role="alert">The clear message could not be made, because the server did not answer.</p>
         ) : (
@@ -51,6 +51,6 @@ export function ClearText({ project }: { project: Project }) {
           )}
         </div>
       )}
-    </section>
+    </details>
   )
 }

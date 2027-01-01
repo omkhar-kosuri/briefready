@@ -26,14 +26,14 @@ really said, what is unclear, and what is missing."
 
 ### 2. Find the points (20 seconds)
 
-**Do:** Press **Continue as Freelancer**, **Bakery website**, then **Analyse with BriefGuard**.
+**Do:** Press **Continue as Freelancer**, then **Bakery website**. Point at the words underlined in red. Then press **Analyse with BriefGuard**.
 
 **Say, while it loads:** "AI suggests points, but we do not trust it. Our own Python rules check every
 point. They can only make a label more careful, never more certain."
 
 ### 3. The proof (25 seconds)
 
-**Do:** Point at the **Clear message** and at **Left out of the message**. Then click the quote under **Menu page**. The words light up in the request. Then point at
+**Do:** Click the quote under **Menu page**. The words light up in the request. Then point at
 **Online orders**. AI sometimes names this point "Main features".
 
 **Say:** "Every Confirmed point shows the client's own words. Here the client wrote 'maybe', so this
@@ -43,7 +43,7 @@ is Unclear. Nobody said who approves the work, so that is Missing."
 
 ### 4. BriefGuard (30 seconds)
 
-**Do:** Switch to the backup window with the saree shop.
+**Do:** Switch to the backup window with the saree shop. Open **BriefGuard** at the right.
 
 **Say:** "This client wrote 'No online payments', and then 'pay through Razorpay'. Both cannot be true. BriefGuard
 shows both quotes and why it matters."

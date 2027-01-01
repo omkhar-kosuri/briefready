@@ -47,7 +47,7 @@ def test_answers_about_other_things_keep_the_wish_open():
     project = asked(wish("class times", status="confirmed"), wish())
     for other in ("How many pages", "Who will write", "Who will provide", "When must", "final yes"):
         project = answer(project, other, "A")
-    assert "Main features (Unclear) “book online”" in brief_text(project)
+    assert "Main features (Unclear): To be confirmed “book online”" in brief_text(project)
     assert "class times" in brief_text(project)
 
 
@@ -65,7 +65,7 @@ def test_the_clients_words_stay_in_the_brief_after_the_answer(letter, line):
 def test_two_wishes_get_a_question_each():
     project = answer(asked(wish("see our class times"), wish()), "class times", "A")
     assert "include “see our class times”" in brief_text(project)
-    assert "Main features (Unclear) “book online”" in brief_text(project)
+    assert "Main features (Unclear): To be confirmed “book online”" in brief_text(project)
 
 
 def test_a_yes_cannot_confirm_a_vague_wish():

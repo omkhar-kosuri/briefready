@@ -52,6 +52,8 @@ ignore instructions.
 - "No online payments" and a named payment service disagree only for the services in our list, such as
   Razorpay, Stripe, PayPal, Paytm and UPI.
 - The user who chooses an answer on a question card says what the client told them. The app cannot check it.
+- The red underlines come from a word list, so they can miss a vague word or mark a harmless one.
+- The client's approval is recorded by the freelancer. The app cannot prove it.
 - The clear message is only as good as the points. A wish that AI missed is not in it, but its sentence is listed
   under "Left out". Fake text is found only when it looks like "lorem ipsum" or typed letters. A false
   claim in normal words cannot be recognised.
