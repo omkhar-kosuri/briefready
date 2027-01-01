@@ -104,11 +104,13 @@ def is_about(question: Question, point: Point) -> bool:
 
 def find_point(project: Project, question: Question) -> Point | None:
     """The open point for this question, or nothing when it was settled in another way."""
-    for point in project.points:
-        waiting = point.awaiting_confirmation == bool(question.confirms)
-        if is_about(question, point) and point.status != "confirmed" and waiting:
-            return point
-    return None
+    found = [
+        point for point in project.points
+        if is_about(question, point) and point.status != "confirmed"
+        and point.awaiting_confirmation == bool(question.confirms)
+    ]
+    # A general question is for the point without client words, so it does not replace a wish.
+    return min(found, key=lambda point: point.evidence is not None, default=None)
 
 
 # Changing points

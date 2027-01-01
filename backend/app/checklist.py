@@ -17,6 +17,10 @@ ALWAYS_OFFERED = [
     Option(letter="N", text="Not sure"),
 ]
 
+# A request can hold several of these, and each is a wish of its own. An answer to the general
+# checklist question would take the place of a wish, so we ask about the client's words instead.
+WISHES = {"features", "deliverable"}
+
 
 class ChecklistItem(Model):
     key: str
@@ -55,7 +59,8 @@ def add_missing(project: Project) -> None:
     project.points = [
         point for point in project.points if point.status != "missing" or point.key not in mentioned
     ]
-    present = {point.key for point in project.points}
+    # "No flyer" does not say what to make instead.
+    present = {point.key for point in project.points if not (point.excluded and point.key in WISHES)}
     required = [item for item in load_checklist(project.project_type) if item.required and item.key not in present]
     # The client's words count more: a choice is dropped once the client mentions the item.
     project.not_needed = [item.key for item in required if item.key in project.not_needed]

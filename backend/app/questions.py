@@ -1,6 +1,7 @@
 """Chooses what to ask the client next."""
 
-from .checklist import ALWAYS_OFFERED, find_item
+from .checklist import ALWAYS_OFFERED, WISHES, find_item
+from .meaning import vague_problems
 from .models import Option, Point, Project, Question, QuestionSet
 from .replies import find_answer, is_about
 
@@ -33,14 +34,14 @@ def open_questions(project: Project) -> list[Question]:
         item = find_item(project.project_type, point.key)
         if point.awaiting_confirmation:
             question, priority = confirmation_question(point, project), 0
-        elif item:
+        elif item and not (point.key in WISHES and point.evidence):
             question = Question(
                 number=1, point_key=item.key, text=item.question, why_it_matters=item.why_it_matters,
                 options=item.options + ALWAYS_OFFERED,
             )
             priority = item.priority
         else:
-            question, priority = question_about_words(point), AFTER_CHECKLIST
+            question, priority = question_about_words(point), item.priority if item else AFTER_CHECKLIST
         # Counting earlier answers stops "Not sure" from bringing back the same question at once.
         order = (times_answered(question, point, project), priority)
         # Two points can share a checklist question, which is then asked once.
@@ -72,20 +73,25 @@ def confirmation_question(point: Point, project: Project) -> Question:
 
 def question_about_words(point: Point) -> Question:
     """For a point that no checklist question fits, ask about the client's own words."""
-    words = f"You wrote “{shorten(point.evidence.quote)}”" if point.evidence else f"About “{point.title}”"
-    if point.category in ("feature", "deliverable"):
-        text = f"{words}. Should we include this?"
-        first = Option(letter="A", text="Yes, include it")
-    else:
+    # After an answer in free words, the value holds those words and the quote holds the whole reply.
+    quote = shorten(point.value or point.evidence.quote) if point.evidence else ""
+    words = f"You wrote “{quote}”" if quote else f"About “{point.title}”"
+    # The title of a checklist item does not name the wish, so the answer must.
+    is_wish = point.key in WISHES and bool(quote)
+    yes, no = "Yes, include it", "No, leave it out"
+    if is_wish:
+        yes, no = f"Yes, include “{quote}”", f"No, leave out “{quote}”"
+    text = f"{words}. Should we include this?"
+    if point.category not in ("feature", "deliverable") or (is_wish and vague_problems(point, quote)):
         text = f"{words}. What exactly do you mean? To explain, reply X and your answer."
-        first = Option(letter="A", text="Please suggest something")
+        yes = f"Please suggest something for “{quote}”" if is_wish else "Please suggest something"
     return Question(
         number=1,
         point_key=point.key,
         point_id=point.id,
         text=text[:300],
         why_it_matters="These words could mean different things.",
-        options=[first, Option(letter="B", text="No, leave it out", excludes=True), *ALWAYS_OFFERED],
+        options=[Option(letter="A", text=yes), Option(letter="B", text=no, excludes=True), *ALWAYS_OFFERED],
     )
 
 
