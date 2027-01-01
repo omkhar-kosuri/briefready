@@ -27,6 +27,8 @@ flowchart LR
 | `backend/app/replies.py` | Works out what the answers change, and checks stored replies |
 | `backend/app/brief.py` | Builds the brief from confirmed points and adds the user's edits |
 | `backend/app/analyse.py` | Turns AI's answer into checked points |
+| `backend/app/done_checks.py` | Decides which items need a Done-when Check and which checks still fit |
+| `backend/app/suggest_checks.py` | Lets AI suggest checks, and refuses the ones that add facts |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
 | `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Cloudflare, Groq, Gemini and Claude |
 | `backend/app/rate_limit.py` | Limits how often AI is used |
@@ -127,6 +129,19 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
   page says that too. Undo is not saved.
 
 `localStorage` is not encrypted. Anyone who uses the same browser profile can read the brief.
+
+## Done-when Checks
+
+Each confirmed deliverable or feature can have one sentence that says how to test it.
+
+- The checks are the user's words, not the client's. They never change a label, and the copied text
+  says that the client has not confirmed them.
+- AI suggestions are not accepted. Only accepted checks are copied or listed under "What changed".
+- AI gets the confirmed items, the client's words behind them and what is not wanted, not the whole request.
+- Python refuses a suggestion with a number that is not in the item, with a vague word such as "modern"
+  or "some", with an order to an AI, or with more than 300 characters. It cannot see every invented
+  detail, for example a colour, so a person must read each one.
+- When the words of a point change, its check is no longer accepted until the user reads it again.
 
 ## What changed
 

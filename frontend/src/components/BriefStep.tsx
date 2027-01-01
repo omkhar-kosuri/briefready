@@ -4,13 +4,20 @@ import { keepFocus } from '../lib/focus'
 import { briefText, checklistText } from '../lib/text'
 import type { Brief, BriefEdit, BriefLine, Project } from '../lib/types'
 import { CopyBox } from './CopyBox'
+import { DoneWhen } from './DoneWhen'
 import { EditableText } from './EditableText'
 import { StepHeading } from './StepHeading'
 import { WhatChanged } from './WhatChanged'
 
-type Props = { project: Project; onChange: (change: Partial<Project>) => Promise<boolean> }
+type Props = {
+  project: Project
+  /** Empty when AI is not set up. */
+  aiName: string
+  onChange: (change: Partial<Project>) => Promise<boolean>
+  onSuggest: () => void
+}
 
-export function BriefStep({ project, onChange }: Props) {
+export function BriefStep({ project, aiName, onChange, onSuggest }: Props) {
   const [brief, setBrief] = useState<Brief | null>(null)
   const [problem, setProblem] = useState('')
 
@@ -131,6 +138,13 @@ export function BriefStep({ project, onChange }: Props) {
               </EditableText>
             </section>
           </div>
+          <DoneWhen
+            items={brief.done}
+            checks={project.done_checks}
+            aiName={aiName}
+            onSave={(done_checks) => onChange({ done_checks })}
+            onSuggest={onSuggest}
+          />
           <WhatChanged history={project.history} />
         </div>
       )}

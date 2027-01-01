@@ -28,7 +28,7 @@ function replyBehind(point: Point | undefined): string {
 export function findChanges(before: Project, after: Project, byReply: boolean): PastChange[] {
   const found: PastChange[] = []
   const add = (title: string, old: string, now: string, cause: string) => {
-    if (old !== now) found.push({ title, before: shorten(old), after: shorten(now), cause })
+    if (old !== now) found.push({ title: shorten(title), before: shorten(old), after: shorten(now), cause })
   }
   const withoutPoint = (project: Project, key: string, text: string) =>
     project.not_needed.includes(key) ? 'Not needed' : text
@@ -70,6 +70,20 @@ export function findChanges(before: Project, after: Project, byReply: boolean): 
     if (!after.brief_edits.some(sameLine(edit))) {
       add('Words in the brief', edit.text, edit.before, 'Edit removed by you')
     }
+  }
+
+  // A suggestion does not count yet, so it is not a change of the brief.
+  const accepted = (project: Project, id: string) =>
+    project.done_checks.find((check) => check.point_id === id && check.accepted)
+  for (const id of new Set([...before.done_checks, ...after.done_checks].map((check) => check.point_id))) {
+    const old = accepted(before, id)
+    const now = accepted(after, id)
+    let cause = 'Accepted by you'
+    if (!now) {
+      const isKept = after.done_checks.some((check) => check.point_id === id)
+      cause = isKept ? 'The item changed, so the check must be read again' : 'Removed by you'
+    }
+    add(`Done when: ${(now ?? old)?.item}`, old?.text ?? 'No check', now?.text ?? 'No check', cause)
   }
   return found
 }

@@ -21,6 +21,7 @@ from .questions import ask_next
 from .rate_limit import RateLimiter
 from .replies import MAX_REPLY, ReplyPreview, preview_reply, show_result
 from .reply_codes import ReplyError
+from .suggest_checks import suggest_checks
 from .verify import check_points
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -150,10 +151,8 @@ def create_app(
         """Check every point and add the Missing ones."""
         return check_points(project)
 
-    # A plain "def" runs in its own thread, so a slow AI answer does not block other visitors.
-    @app.post("/api/analyse")
-    def analyse_request(project: Project, request: Request) -> Analysis:
-        """Let AI find the points, then check them."""
+    def allow_ai(request: Request) -> Extractor:
+        """Return the AI, or explain why it cannot be used now."""
         if extractor is None:
             raise AIError("AI is not set up.")
         wait = per_visitor.wait_time(visitor(request))
@@ -167,7 +166,18 @@ def create_app(
             raise HTTPException(
                 status_code=429, detail="AI has reached its limit for today."
             )
-        return analyse(project, extractor)
+        return extractor
+
+    # A plain "def" runs in its own thread, so a slow AI answer does not block other visitors.
+    @app.post("/api/analyse")
+    def analyse_request(project: Project, request: Request) -> Analysis:
+        """Let AI find the points, then check them."""
+        return analyse(project, allow_ai(request))
+
+    @app.post("/api/done-checks")
+    def done_checks(project: Project, request: Request) -> Project:
+        """Let AI suggest how to test each confirmed item. Nothing is accepted here."""
+        return suggest_checks(check_points(project), allow_ai(request))
 
     @app.post("/api/questions")
     def questions(project: Project) -> Project:

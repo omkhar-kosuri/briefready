@@ -55,18 +55,26 @@ function copiedLine(line: BriefLine): string {
 const statusText = (brief: Brief) =>
   brief.ready_to_quote ? 'Ready to quote' : `DRAFT. Not ready to quote: ${openPoints(brief.open_count)}`
 
-function sectionText({ title, lines }: Brief['sections'][number]): string {
-  const box = title === 'Checklist' ? '[ ] ' : '- '
-  return [title, ...lines.map((line) => box + copiedLine(line))].join('\n')
+/** Only accepted checks are copied. They are marked, because the client has not seen them. */
+function doneText(brief: Brief, pointId: string): string {
+  const check = brief.done.find((item) => item.point_id === pointId && item.state === 'accepted')
+  return check ? `\n    Done when (our words, not confirmed by the client): ${check.text}` : ''
+}
+
+function sectionText(brief: Brief, { title, lines }: Brief['sections'][number]): string {
+  const isChecklist = title === 'Checklist'
+  const text = (line: BriefLine) =>
+    isChecklist ? `[ ] ${copiedLine(line)}${doneText(brief, line.id)}` : `- ${copiedLine(line)}`
+  return [title, ...lines.map(text)].join('\n')
 }
 
 export function briefText(brief: Brief, notes: string): string {
-  const parts = [statusText(brief), ...brief.sections.map(sectionText)]
+  const parts = [statusText(brief), ...brief.sections.map((section) => sectionText(brief, section))]
   if (notes) parts.push(`Notes (not confirmed by the client)\n${notes}`)
   return parts.join('\n\n')
 }
 
 export const checklistText = (brief: Brief) =>
-  [statusText(brief), ...brief.sections.filter(({ title }) => title === 'Checklist').map(sectionText)].join('\n\n')
+  [statusText(brief), ...brief.sections.filter(({ title }) => title === 'Checklist').map((section) => sectionText(brief, section))].join('\n\n')
 
 export const openPoints = (count: number) => `${count} open ${count === 1 ? 'point' : 'points'}`

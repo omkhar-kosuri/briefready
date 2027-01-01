@@ -390,6 +390,10 @@ button.quote {
   overflow-wrap: anywhere;
 }
 
+.fit {
+  justify-self: start;
+}
+
 .changes {
   margin: 0;
   padding: 0;

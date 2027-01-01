@@ -20,6 +20,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Real AI fixes | 427 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Main item fix | 436 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | What Changed view | 437 passed | 48 passed | 76 passed (38 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Done-when Checks | 455 passed | 50 passed | 82 passed (41 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -123,6 +124,10 @@ made 12 calls: the bakery request 3 times and 9 new requests.
 website", the menu page and no online payment were Confirmed each time. Twice there were 3 Unclear
 points, and once 4, because "simple" and "modern" were separate. The demo in [DEMO.md](DEMO.md) was
 also run there from start to end by an automated browser.
+
+**Done-when Checks with real AI, 2027-01-01, on our computer:** 3 calls with made-up projects gave 8
+checks, one for each confirmed item. We read them all: none added a fact and none had to be refused.
+One was weak: "A business card is present."
 
 With AI on, the browser tests on the live site gave 66 passed and 4 skipped. The skipped tests need
 fixed AI answers.

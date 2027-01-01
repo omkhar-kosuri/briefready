@@ -12,6 +12,7 @@ import {
   getChecklists,
   getHealth,
   previewReply,
+  suggestChecks,
   RefusedError,
   type Health,
 } from './lib/api'
@@ -147,6 +148,24 @@ export function App() {
     return (await update(work, true)) === true
   }
 
+  /** AI only suggests checks. Each one counts after the user accepts it. */
+  async function suggest() {
+    if (!project) return
+    let found = 0
+    const work = async () => {
+      const changed = await suggestChecks(project)
+      found = changed.done_checks.length - project.done_checks.length
+      return changed
+    }
+    if (await update(work, true)) {
+      setNote(
+        found > 0
+          ? 'AI suggested checks in “Done when”. They do not count until you accept them.'
+          : 'AI gave no check we could use. You can write them yourself.',
+      )
+    }
+  }
+
   async function addNote(note: string) {
     const user_notes = project?.user_notes ? `${project.user_notes}\n${note}` : note
     if (await change({ user_notes })) setNote('Saved in your notes. You can find them in 4 Brief.')
@@ -209,6 +228,7 @@ export function App() {
       brief_edits: [],
       user_notes: '',
       not_needed: [],
+      done_checks: [],
       history: [],
     }
     let aiProblem = ''
@@ -327,7 +347,14 @@ export function App() {
               }}
             />
           )}
-          {step === 'Brief' && project && <BriefStep project={project} onChange={change} />}
+          {step === 'Brief' && project && (
+            <BriefStep
+              project={project}
+              aiName={typeof health === 'object' && health.ai_configured ? health.ai_name : ''}
+              onChange={change}
+              onSuggest={suggest}
+            />
+          )}
           {(project || unopened !== 'none') && (
             <footer className="actions">
               <p className="small">Your brief is saved in this browser only. On a shared computer, delete it when you finish.</p>

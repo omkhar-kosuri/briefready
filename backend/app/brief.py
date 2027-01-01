@@ -5,6 +5,7 @@ the brief always says which lines were edited.
 """
 
 from .checklist import find_item
+from .done_checks import DoneItem, done_items, words_of, work_points
 from .models import BriefEdit, Evidence, Model, Point, Project
 
 OPEN = "To be confirmed"
@@ -38,6 +39,7 @@ class Brief(Model):
     sections: list[Section]
     # Edits whose line has changed or gone. They are kept, because the user wrote them.
     old_edits: list[BriefEdit]
+    done: list[DoneItem]
 
 
 def build_brief(project: Project) -> Brief:
@@ -45,7 +47,7 @@ def build_brief(project: Project) -> Brief:
     still_open = [point for point in project.points if point.status != "confirmed"]
     wanted = [point for point in confirmed if not point.excluded]
     excluded = [fact(point) for point in confirmed if point.excluded]
-    work = [fact(point) for point in wanted if point.category in ("deliverable", "feature")]
+    work = [fact(point) for point in work_points(project)]
 
     def section(title: str, lines: list[Line], empty: str = OPEN) -> Section:
         return Section(title=title, lines=lines or [Line(id=title, text=empty)])
@@ -75,6 +77,7 @@ def build_brief(project: Project) -> Brief:
         ready_to_quote=not still_open,
         old_edits=apply_edits(sections, project.brief_edits),
         sections=sections,
+        done=done_items(project),
     )
 
 
@@ -91,10 +94,9 @@ def apply_edits(sections: list[Section], edits: list[BriefEdit]) -> list[BriefEd
 
 
 def fact(point: Point) -> Line:
-    text = f"{point.title}: {point.value}" if point.value else point.title
     # An edit must not survive when "wanted" becomes "not wanted", so the two have their own ids.
     line_id = f"{point.id}:no" if point.excluded else point.id
-    return Line(id=line_id, text=text, proof=proof(point.evidence), confirmed=True)
+    return Line(id=line_id, text=words_of(point), proof=proof(point.evidence), confirmed=True)
 
 
 def open_line(point: Point) -> Line:

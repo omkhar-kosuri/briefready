@@ -29,6 +29,7 @@ const project = (points: Point[], part: Partial<Project> = {}): Project => ({
   brief_edits: [],
   user_notes: '',
   not_needed: [],
+  done_checks: [],
   history: [],
   ...part,
 })
@@ -82,6 +83,21 @@ test('edits of the brief show the old and new words', () => {
   expect(values(project([]), edit('Menu'))).toEqual([['Menu page', 'Menu', 'Edited by you']])
   expect(values(edit('Menu'), edit('Food'))).toEqual([['Menu', 'Food', 'Edited by you']])
   expect(values(edit('Food'), project([]))).toEqual([['Food', 'Menu page', 'Edit removed by you']])
+})
+
+test('only accepted checks are listed', () => {
+  const check = (text: string, accepted = true) =>
+    project([], { done_checks: [{ point_id: 'P1', item: 'Menu page', text, accepted }] })
+  const values = (before: Project, after: Project) =>
+    findChanges(before, after, false).map((each) => [each.title, each.before, each.after, each.cause])
+  const title = 'Done when: Menu page'
+  expect(values(project([]), check('It opens.', false))).toEqual([])
+  expect(values(check('It opens.', false), check('It opens.'))).toEqual([[title, 'No check', 'It opens.', 'Accepted by you']])
+  expect(values(check('It opens.'), check('It loads.'))).toEqual([[title, 'It opens.', 'It loads.', 'Accepted by you']])
+  expect(values(check('It opens.'), project([]))).toEqual([[title, 'It opens.', 'No check', 'Removed by you']])
+  expect(values(check('It opens.'), check('It opens.', false))).toEqual([
+    [title, 'It opens.', 'No check', 'The item changed, so the check must be read again'],
+  ])
 })
 
 test('the list keeps the newest changes, and long words are shortened', () => {

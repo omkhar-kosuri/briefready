@@ -1,11 +1,22 @@
 """The real app with fixed AI answers, used by the browser tests only."""
 
+import json
+
 from app.main import create_app
 
 from .fake_claude import TOO_SURE, answer, extractor_with, message, problem
 
 
+# The second suggestion invents a number, so our rules must refuse it.
+CHECKS = {"checks": [
+    {"item": 1, "statement": "A visitor can open the website in a browser."},
+    {"item": 2, "statement": "The menu page lists 12 cakes."},
+]}
+
+
 def reply(request):
+    if b"done when" in request.content:
+        return message(json.dumps(CHECKS))
     return problem(500) if b"AI must fail" in request.content else message(answer(TOO_SURE))
 
 

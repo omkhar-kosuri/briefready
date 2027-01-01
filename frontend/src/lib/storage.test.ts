@@ -10,6 +10,7 @@ const project: Project = {
   brief_edits: [],
   user_notes: '',
   not_needed: [],
+  done_checks: [],
   history: [],
 }
 

@@ -8,12 +8,13 @@ type Props = {
   button?: string
   /** Notes may be empty and have several lines. A line of the brief may not. */
   isNote?: boolean
+  maxLength?: number
   onSave: (text: string) => Promise<boolean>
   children: ReactNode
 }
 
 /** Shows something with an Edit button, and a small form while it is being edited. */
-export function EditableText({ name, text, button = 'Edit', isNote = false, onSave, children }: Props) {
+export function EditableText({ name, text, button = 'Edit', isNote = false, maxLength = isNote ? 2000 : 6000, onSave, children }: Props) {
   const id = useId()
   const [draft, setDraft] = useState<string | null>(null)
   const editButton = useFocusBack(draft !== null)
@@ -44,7 +45,7 @@ export function EditableText({ name, text, button = 'Edit', isNote = false, onSa
         autoFocus
         rows={isNote ? 5 : 2}
         value={draft}
-        maxLength={isNote ? 2000 : 6000}
+        maxLength={maxLength}
         onChange={(event) => setDraft(event.target.value)}
       />
       <div className="actions">

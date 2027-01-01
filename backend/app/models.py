@@ -83,6 +83,15 @@ class BriefEdit(Model):
     text: Annotated[str, Field(min_length=1, max_length=MAX_REQUEST)]
 
 
+class DoneCheck(Model):
+    """How to test one confirmed item. Written or accepted by the user, never by the client."""
+
+    point_id: ShortText
+    item: Annotated[str, Field(max_length=MAX_REQUEST + 200)]  # the words of the point when the check was made
+    text: Annotated[str, Field(min_length=1, max_length=300)]
+    accepted: bool = False
+
+
 class PastChange(Model):
     """One line of the "What changed" list. It is only shown: no rule reads it."""
 
@@ -101,6 +110,7 @@ class Project(Model):
     user_notes: Annotated[str, Field(max_length=MAX_NOTES)] = ""
     # Keys of required checklist items that the user, not the client, has ruled out.
     not_needed: Annotated[list[ShortText], Field(max_length=50)] = []
+    done_checks: Annotated[list[DoneCheck], Field(max_length=100)] = []
     history: Annotated[list[PastChange], Field(max_length=100)] = []
 
     @field_validator("original_request")

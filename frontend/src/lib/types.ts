@@ -62,6 +62,9 @@ export type QuestionSet = {
 /** The user's own wording for one line of the brief. */
 export type BriefEdit = { line_id: string; before: string; text: string }
 
+/** How to test one confirmed item. These are the user's words, never the client's. */
+export type DoneCheck = { point_id: string; item: string; text: string; accepted: boolean }
+
 /** One line of the "What changed" list. */
 export type PastChange = { title: string; before: string; after: string; cause: string }
 
@@ -73,6 +76,7 @@ export type Project = {
   brief_edits: BriefEdit[]
   user_notes: string
   not_needed: string[]
+  done_checks: DoneCheck[]
   history: PastChange[]
 }
 
@@ -99,9 +103,17 @@ export type Analysis = { project: Project; suggested_type: ProjectType }
 
 export type BriefLine = { id: string; text: string; proof: string; confirmed: boolean; before_edit: string }
 
+export type DoneItem = {
+  point_id: string
+  item: string
+  text: string
+  state: 'none' | 'suggested' | 'changed' | 'accepted'
+}
+
 export type Brief = {
   open_count: number
   ready_to_quote: boolean
   sections: { title: string; lines: BriefLine[] }[]
   old_edits: BriefEdit[]
+  done: DoneItem[]
 }

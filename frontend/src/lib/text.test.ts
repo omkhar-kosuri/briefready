@@ -52,7 +52,8 @@ test('a copied brief shows what is open, what was edited and what is only a note
   const brief = {
     open_count: 1,
     ready_to_quote: false,
-    old_edits: [{ line_id: 'P9', before: 'Blog', text: 'An old edit' }],
+    done: [{ point_id: 'P1', item: 'x', text: 'It opens.', state: 'suggested' as const }],
+  old_edits: [{ line_id: 'P9', before: 'Blog', text: 'An old edit' }],
     sections: [
       { title: 'Dates', lines: [{ ...line, text: 'Deadline: 5 March', before_edit: 'Deadline: To be confirmed' }] },
       {
@@ -73,4 +74,19 @@ test('a copied brief shows what is open, what was edited and what is only a note
   )
   expect(briefText(brief, '')).not.toContain('Notes')
   expect(checklistText(brief)).toBe(`DRAFT. Not ready to quote: 1 open point\n\n${checklist}`)
+})
+
+test('an accepted check is copied and marked, a suggestion is not', () => {
+  const copied = (state: 'suggested' | 'changed' | 'accepted') =>
+    checklistText({
+      open_count: 0,
+      ready_to_quote: true,
+      old_edits: [],
+      sections: [{ title: 'Checklist', lines: [{ ...line, id: 'P1', text: 'Menu page' }] }],
+      done: [{ point_id: 'P1', item: 'Menu page', text: 'It opens.', state }],
+    })
+  expect(copied('accepted')).toBe(
+    'Ready to quote\n\nChecklist\n[ ] Menu page\n    Done when (our words, not confirmed by the client): It opens.',
+  )
+  for (const state of ['suggested', 'changed'] as const) expect(copied(state)).not.toContain('It opens.')
 })

@@ -7,6 +7,7 @@ from . import replies
 from .checklist import add_missing, give_ids
 from .clauses import Spans, find_breaks, plain
 from .conflicts import find_conflicts, merge_repeats
+from .done_checks import recheck_done
 from .meaning import check_meaning, order_to_ai, vague_note, warning_elsewhere
 from .models import Evidence, Point, Project
 
@@ -31,6 +32,7 @@ def check_points(project: Project) -> Project:
     give_ids(project.points)
     project.points.sort(key=lambda point: ORDER[point.status])
     replace_stale_sets(project)
+    recheck_done(project)
     return project
 
 

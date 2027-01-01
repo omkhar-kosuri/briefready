@@ -35,6 +35,15 @@ class Extraction(AIModel):
     points: list[ExtractedPoint]
 
 
+class SuggestedCheck(AIModel):
+    item: int  # the number of the item in our list
+    statement: str
+
+
+class SuggestedChecks(AIModel):
+    checks: list[SuggestedCheck]
+
+
 class AIError(Exception):
     """AI could not be used. The message is written for the user.
 
