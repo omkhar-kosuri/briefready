@@ -8,7 +8,7 @@ flowchart LR
   Browser -- page files --> API
   API --> Dist[Built React files]
   API --> Rules[Rules and checklists]
-  API -- masked text --> AI[Gemini, Groq or Claude]
+  API -- masked text --> AI[Cloudflare, Groq, Gemini or Claude]
 ```
 
 | File | Job |
@@ -28,7 +28,7 @@ flowchart LR
 | `backend/app/brief.py` | Builds the brief from confirmed points and adds the user's edits |
 | `backend/app/analyse.py` | Turns AI's answer into checked points |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
-| `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Gemini, Groq and Claude |
+| `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Cloudflare, Groq, Gemini and Claude |
 | `backend/app/rate_limit.py` | Limits how often AI is used |
 | `frontend/src/App.tsx` | Holds the project and shows the current step |
 | `frontend/src/components/` | Small pieces of the page |
@@ -166,6 +166,7 @@ work, only the counts of the AI limits. The checklists are files in the reposito
 | Decision | Reason |
 |---|---|
 | `llm/base.py` describes a provider and does the retry | An adapter only makes one call, so a new provider is one new file |
+| The Cloudflare adapter repeats the schema in the instructions | Cloudflare does not promise to follow it. We check every answer anyway |
 | Gemini shows a warning next to the AI button | On its free plan Google may use and read the text, so users must know before they press it |
 | Gemini is told not to store the conversation | It would otherwise keep it for a day on the free plan |
 | Groq answers are limited to 4,096 tokens | The free plan counts question and answer together, 8,000 tokens a minute |

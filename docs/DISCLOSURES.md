@@ -14,8 +14,10 @@ An AI model finds points in the request when the user presses
 **Find points with AI**. It is off on the live site, and no real call has been made yet. Model used:
 _to be filled in when the team chooses one_.
 
-The app supports three services. Only the one chosen in the settings is used.
+The app supports four services. Only the one chosen in the settings is used.
 
+- **Cloudflare Workers AI**, with the open model `gpt-oss-120b` by OpenAI. Cloudflare says it does not
+  keep the text or train AI with it, apart from security and legal exceptions.
 - **Groq**, with the open model `openai/gpt-oss-120b` by OpenAI. By default Groq does not keep the
   text, except to fix faults or investigate abuse.
 - **Google Gemini**. On the free plan, Google uses the text to improve its products and people may
@@ -48,7 +50,7 @@ Versions and licences were compared with the installed packages on 2027-01-01.
 | @vitejs/plugin-react | 6.4.0 | MIT | React support in Vite |
 | TypeScript | 7.1.2 | Apache-2.0 | Type checking |
 | pytest | 9.2.0 | MIT | Python tests |
-| httpx2 | 2.18.4 | BSD-3-Clause AND MIT | Needed by FastAPI's test client |
+| httpx2 | 2.18.4 | BSD-3-Clause AND MIT | Calling Cloudflare, and needed by FastAPI's test client |
 | python-dotenv | 1.2.5 | BSD-3-Clause | Reading `.env` in development |
 | Vitest | 4.1.12 | MIT | Interface tests |
 | jsdom | 29.1.1 | MIT | A pretend browser for Vitest |

@@ -16,6 +16,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 8 | 347 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Groq added | 372 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Gemini added | 394 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | Cloudflare added | 419 passed | 32 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -33,7 +34,7 @@ that does not answer, and two tabs.
 In the browser test, the pretend AI calls every bakery point Confirmed. The rules correct it.
 
 The AI tests use the real adapter and library with fixed answers, so they show that our code
-handles good, broken, late and refused answers from Claude, Groq and Gemini. They do not show how
+handles good, broken, late and refused answers from Claude, Groq, Gemini and Cloudflare. They do not show how
 well any of them reads requests.
 
 ## Public site
@@ -69,7 +70,8 @@ no keys. `npm ci` reported no known security problems. The Python packages were 
 
 - Running the Docker image on our own computers (Docker is not installed). Render builds and runs it.
 - Setting up the project on a computer that is not ours.
-- Any call to a real AI service: no key was available.
+- Real AI answers. On 2027-01-01 one real call was made to Gemini. Google refused it, because our
+  project cannot use the free plan. The app said that AI is not set up correctly.
 - Whether AI resists instructions hidden in a request.
 - The rules on requests written by other people.
 - Screen readers, real phones, and browsers other than Chromium.

@@ -10,6 +10,7 @@ class Settings:
     llm_model: str = ""
     # repr=False keeps the key out of logs and error messages that print Settings.
     llm_api_key: str = field(default="", repr=False)
+    llm_account_id: str = ""  # only Cloudflare needs it
 
     @property
     def ai_configured(self) -> bool:
@@ -21,4 +22,5 @@ def load_settings() -> Settings:
         llm_provider=os.environ.get("LLM_PROVIDER", "").strip(),
         llm_model=os.environ.get("LLM_MODEL", "").strip(),
         llm_api_key=os.environ.get("LLM_API_KEY", "").strip(),
+        llm_account_id=os.environ.get("LLM_ACCOUNT_ID", "").strip(),
     )

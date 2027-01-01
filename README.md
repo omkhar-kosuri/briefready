@@ -49,6 +49,9 @@ Your brief is saved in your browser only. **Delete my data** at the bottom of th
 BriefReady works without AI. To add it:
 
 1. Create an API key. You can choose:
+   - **Cloudflare Workers AI**, with the open model `@cf/openai/gpt-oss-120b`. It has a free plan:
+     10,000 units ("neurons") a day on 2027-01-01, which we estimate is about 70 briefs. Also fill in
+     `LLM_ACCOUNT_ID`.
    - **Groq**, with an open model. It has a free plan: 10 requests a minute and 100 a day for
      `openai/gpt-oss-120b` on 2027-01-01, shared by all visitors. Stay on the free plan and it costs nothing.
    - **Google Gemini**, with `gemini-helium`. It has a free plan, but Google uses the text to improve
@@ -56,11 +59,11 @@ BriefReady works without AI. To add it:
      Google does not allow the free plan for apps offered to users in the European Economic Area,
      Switzerland or the United Kingdom.
    - **Claude** by Anthropic. API use is paid, so set a spending limit in the Claude Console first.
-2. Copy `.env.example` to `.env` and fill in the three values. Git ignores `.env`.
+2. Copy `.env.example` to `.env` and fill in the values. Git ignores `.env`.
 3. Start the server with `--env-file .env` added to the command below.
 4. The first page now shows **Find points with AI**.
 
-On Render, add the same three names under **Environment**. Never put the key in the code, in
+On Render, add the same names under **Environment**. Never put the key in the code, in
 GitHub or in a chat.
 
 If AI fails, the app says so and opens manual mode with the text still there.
@@ -126,12 +129,13 @@ chatbot would do, and `--ai --run` to run it. That makes 40 or more calls with t
 
 | Name | Meaning |
 |---|---|
-| `LLM_PROVIDER` | Which AI service to use. `gemini`, `groq` or `anthropic` |
-| `LLM_MODEL` | The model name, for example `gemini-helium` for Gemini, `openai/gpt-oss-120b` for Groq or `claude-opus-5-6` for Claude |
+| `LLM_PROVIDER` | Which AI service to use. `cloudflare`, `groq`, `gemini` or `anthropic` |
+| `LLM_MODEL` | The model name, for example `@cf/openai/gpt-oss-120b` for Cloudflare, `gemini-helium` for Gemini, `openai/gpt-oss-120b` for Groq or `claude-opus-5-6` for Claude |
 | `LLM_API_KEY` | The secret key. It stays on the server |
+| `LLM_ACCOUNT_ID` | Your Cloudflare account ID. Only needed for Cloudflare |
 | `PORT` | Port used inside Docker (8000 if not set) |
 
-All are optional. AI is on only when the first three are filled in.
+All are optional. AI is on only when the first three are filled in, and the account ID for Cloudflare.
 
 ## Docker
 

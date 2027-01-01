@@ -120,7 +120,7 @@ def find_match(expected: dict, points: list[dict]) -> dict | None:
 
 
 # Free plans allow only some calls or text per minute. Without a pause, most calls would fail.
-PAUSES = {"groq": 40, "gemini": 15}
+PAUSES = {"groq": 40, "gemini": 15, "cloudflare": 2}
 
 
 def from_project(project: Project) -> list[dict]:
