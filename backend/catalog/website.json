@@ -106,54 +106,53 @@
     ]
   },
   {
-    "key": "content",
-    "title": "Text and photos",
+    "key": "text",
+    "title": "Text",
     "category": "responsibility",
     "required": true,
     "priority": 5,
-    "question": "Who will provide the text and photos?",
-    "why_it_matters": "Waiting for text and photos often delays a website.",
+    "question": "Who will write the text?",
+    "why_it_matters": "Waiting for the text often delays a website.",
     "options": [
       {
         "letter": "A",
-        "text": "We will send all text and photos"
+        "text": "We will send all text"
       },
       {
         "letter": "B",
-        "text": "We send photos, you write the text",
+        "text": "You write the text",
         "adds_work": true,
         "consequence": "Additional writing time",
         "scope": "Writing and correcting the website text"
-      },
-      {
-        "letter": "C",
-        "text": "You provide both",
-        "adds_work": true,
-        "consequence": "Additional writing and photo time",
-        "scope": "Writing the text and finding or taking photos"
       }
     ]
   },
   {
-    "key": "style",
-    "title": "Visual style",
-    "category": "style",
-    "required": false,
+    "key": "photos",
+    "title": "Photos",
+    "category": "responsibility",
+    "required": true,
     "priority": 6,
-    "question": "Which style is closest to what you want?",
-    "why_it_matters": "Words like “modern” mean different things to different people.",
+    "question": "Who will provide the photos?",
+    "why_it_matters": "Good photos take time to find or to take.",
     "options": [
       {
         "letter": "A",
-        "text": "Plain, with lots of white space"
+        "text": "We will send all photos"
       },
       {
         "letter": "B",
-        "text": "Warm, with large photos"
+        "text": "Please find free stock photos",
+        "adds_work": true,
+        "consequence": "Additional search time",
+        "scope": "Finding photos and checking that they may be used"
       },
       {
         "letter": "C",
-        "text": "Bright and colourful"
+        "text": "Please take new photos",
+        "adds_work": true,
+        "consequence": "Additional photo time",
+        "scope": "Planning, taking and editing photos"
       }
     ]
   },
@@ -185,11 +184,34 @@
     ]
   },
   {
+    "key": "style",
+    "title": "Visual style",
+    "category": "style",
+    "required": false,
+    "priority": 8,
+    "question": "Which style is closest to what you want?",
+    "why_it_matters": "Words like “modern” mean different things to different people.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Plain, with lots of white space"
+      },
+      {
+        "letter": "B",
+        "text": "Warm, with large photos"
+      },
+      {
+        "letter": "C",
+        "text": "Bright and colourful"
+      }
+    ]
+  },
+  {
     "key": "approver",
     "title": "Who approves",
     "category": "responsibility",
     "required": true,
-    "priority": 8,
+    "priority": 9,
     "question": "Who gives the final yes?",
     "why_it_matters": "Work can stall when nobody knows who decides.",
     "options": [
@@ -212,7 +234,7 @@
     "title": "Number of revisions",
     "category": "constraint",
     "required": false,
-    "priority": 9,
+    "priority": 10,
     "question": "How many rounds of changes should be included?",
     "why_it_matters": "Without a limit, changes can go on forever.",
     "options": [
@@ -235,7 +257,7 @@
     "title": "Budget",
     "category": "constraint",
     "required": false,
-    "priority": 10,
+    "priority": 11,
     "question": "Do you have a budget? To give an amount, reply X and the amount.",
     "why_it_matters": "The budget decides how much can be included.",
     "options": [
@@ -254,7 +276,7 @@
     "title": "Hosting and domain",
     "category": "responsibility",
     "required": false,
-    "priority": 11,
+    "priority": 12,
     "question": "Who arranges the web address and hosting?",
     "why_it_matters": "The website cannot go live without them.",
     "options": [

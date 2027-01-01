@@ -9,9 +9,9 @@ def check(*points, request=BAKERY):
 
 
 def test_bakery_counts(bakery):
-    assert (count(bakery, "confirmed"), count(bakery, "unclear"), count(bakery, "missing")) == (2, 3, 3)
+    assert (count(bakery, "confirmed"), count(bakery, "unclear"), count(bakery, "missing")) == (2, 3, 4)
     missing = {point.key for point in bakery.points if point.status == "missing"}
-    assert missing == {"page_count", "content", "approver"}
+    assert missing == {"page_count", "text", "photos", "approver"}
     assert find(bakery, "payment").excluded
 
 

@@ -30,7 +30,7 @@ def test_bakery(tmp_path):
     response = client.post("/api/analyse", json=REQUEST)
     assert response.status_code == 200
     project = Project.model_validate(response.json()["project"])
-    assert [count(project, status) for status in ("confirmed", "unclear", "missing")] == [3, 3, 3]
+    assert [count(project, status) for status in ("confirmed", "unclear", "missing")] == [3, 3, 4]
     assert find(project, "payment").excluded
     assert find(project, "ordering").title == "Ordering"  # our name, not the AI's
     for point in project.points:
@@ -41,7 +41,7 @@ def test_bakery(tmp_path):
 
 def test_rules_correct_an_ai_that_is_too_sure():
     project = analyse_text(BAKERY, TOO_SURE)
-    assert [count(project, status) for status in ("confirmed", "unclear", "missing")] == [3, 3, 3]
+    assert [count(project, status) for status in ("confirmed", "unclear", "missing")] == [3, 3, 4]
     assert find(project, "payment").excluded
     assert {point.key for point in project.points if point.status == "unclear"} == {"style", "deadline", "ordering"}
 
@@ -167,7 +167,7 @@ def test_a_detail_with_a_checklist_name_does_not_hide_the_main_item():
         ("Blog with weekly posts and comments", "a blog", "A blog", ""),
         ("Ten page blog", "a blog", "A blog", ""),
         ("Blog page", "a blog", "Blog page", ""),
-        ("Online ordering", "online orders", "Online ordering", ""),
+        ("Table booking", "book tables", "Table booking", ""),
         ("Colour preference", "I like green", "Colour preference", "I like green"),
     ],
 )
@@ -180,7 +180,8 @@ def test_the_name_of_a_point_adds_nothing_to_the_clients_words(ai_title, quote, 
 def test_a_removed_item_does_not_reach_the_brief_as_wanted():
     request = "We initially wanted payment integration, but we have decided to remove it. We might reconsider it next year."
     wanted = ("payment", "feature", "Payment", "confirmed", False, "payment integration")
-    assert find(analyse_text(request, [wanted]), "payment").status == "unclear"
+    point = find(analyse_text(request, [wanted]), "payment")
+    assert (point.status, point.excluded) == ("confirmed", True)
     removed = ("payment", "feature", "Payment", "confirmed", True, request.split(".")[0])
     point = find(analyse_text(request, [removed]), "payment")
     assert (point.status, point.excluded, point.value) == ("confirmed", True, "")

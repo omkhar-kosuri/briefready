@@ -33,7 +33,7 @@ def keys(project):
 
 
 def test_five_questions_by_priority(asked):
-    assert keys(asked) == ["ordering", "page_count", "content", "style", "deadline"]
+    assert keys(asked) == ["ordering", "page_count", "text", "photos", "deadline"]
     assert [question.number for question in asked.question_sets[0].questions] == [1, 2, 3, 4, 5]
     for question in asked.question_sets[0].questions:
         assert [option.letter for option in question.options][-2:] == ["X", "N"]
@@ -56,7 +56,7 @@ def test_points_outside_the_checklist_are_asked_too():
         quoted("custom", "feature", "Blog", "a blog page", "unclear"),
         quoted("custom", "feature", "Shop", "a shop", "unclear"),
         quoted("custom", "style", "Feeling", "feel warm", "unclear")])))
-    project = apply(project, "S1: 1A 2A 3A 4A")
+    project = apply(project, "S1: 1A 2A 3A 4A 5A")
     second = ask_next(project)
     questions = second.question_sets[-1].questions
     assert [question.text for question in questions] == [
@@ -79,7 +79,7 @@ def test_whatsapp_button_confirms_ordering(asked):
     point = find(project, "ordering")
     assert (point.status, point.value, point.excluded) == ("confirmed", "WhatsApp button", False)
     assert point.evidence.reply_code == "S1: 1B"
-    assert (count(project, "confirmed"), count(project, "unclear"), count(project, "missing")) == (3, 2, 3)
+    assert (count(project, "confirmed"), count(project, "unclear"), count(project, "missing")) == (3, 2, 4)
 
 
 def test_several_answers_at_once(asked):
@@ -87,8 +87,8 @@ def test_several_answers_at_once(asked):
     assert [(change.before, change.after) for change in preview.changes] == [
         ("unclear", "confirmed"), ("missing", "missing"), ("missing", "confirmed")]
     project = check_points(preview.project)
-    assert find(project, "content").value == "We will send all text and photos"
-    assert find(project, "content").evidence.reply_code == "S1: 3A"
+    assert find(project, "text").value == "We will send all text"
+    assert find(project, "text").evidence.reply_code == "S1: 3A"
     assert check_points(project) == project
 
 
@@ -250,7 +250,7 @@ def test_a_set_can_be_answered_in_parts(asked):
         preview_reply(first, "S1: 1A")
     done = apply(first, "S1: 2A 3A 4A 5A")
     assert done.question_sets[0].state == "answered"
-    assert (count(done, "confirmed"), count(done, "unclear"), count(done, "missing")) == (7, 0, 1)
+    assert (count(done, "confirmed"), count(done, "unclear"), count(done, "missing")) == (7, 1, 1)
     with pytest.raises(ReplyError, match="S1 was already answered"):
         preview_reply(done, "S1: 2B")
 

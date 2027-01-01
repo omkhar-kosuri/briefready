@@ -36,7 +36,7 @@ HEDGE = words(
     # A proposal is not an agreement, and a condition may never come true.
     r"propos(?:e|ing)", r"(?:we|i)(?:'d| would)?(?: like to)? suggest", r"(?:was|were|am|are|'m|'re) hoping",
     r"subject to", r"pending (?:\w+ )?approval", r"(?<!we )(?<!i )(?<!is )(?<!are )(?<!be )provided (?:that|we|you|i|it|they|the|there)", r"providing (?:that|we|you)",
-    r"as long as", r"depend(?:s|ing) on", r"assuming", r"unless", r"reconsider",
+    r"chang(?:e|ed|ing) (?:our|my) minds?", r"as long as", r"depend(?:s|ing) on", r"assuming", r"unless", r"reconsider",
     r"once (?:\w+ ){1,4}(?:ready|approved|done|finished|agreed|confirmed)",
     r"(?:around|about|roughly|approximately|approx\.?|almost|nearly) \d[\d,]*",
 )
@@ -56,6 +56,7 @@ VAGUE_AMOUNT = words(
     r"(?:a )?few", r"some", r"several", r"many", r"multiple", r"various", r"(?:a lot|lots|plenty) of",
     r"(?:a )?couple of", r"(?:up to|at least|at most) \d+", r"\d+ ?(?:-|–|to|or) ?\d+", r"\d+-ish",
 )
+PROGRESS = words(r"remain(?:s|ing)?", r"left", r"to go", r"completed?", r"finished", r"done", r"already", r"so far")
 # Words that carry no requirement of their own, as in "make it look nice and clean".
 FILLER = words(
     r"a", r"an", r"and", r"the", r"very", r"really", r"make", r"it", r"look(?:s|ing)?", r"feel", r"should",
@@ -89,7 +90,7 @@ ONLY_FOR_NOW = words(
 
 REMOVE = (
     r"(?:remov(?:e|ed|ing)|drop(?:ped|ping)?|cancel(?:l?ed|l?ing)?|scrap(?:ped|ping)?|delet(?:e|ed|ing)|"
-    r"(?:get|got|getting) rid of|(?:take|took|taken|taking) out|decid(?:ed|ing) against)"
+    r"(?:get|got|getting) rid of|(?:take|took|taken|taking) out|take (?:the |our |all )?\w+(?: \w+)? out|decid(?:ed|ing) against)"
 )
 REMOVAL = re.compile(rf"\b(?:{REMOVE}|instead of|rather than)(?![\w-])", re.IGNORECASE)
 # Here the word names a feature, as in "users can delete photos" or "a cancel button".
@@ -100,10 +101,12 @@ NOT_REALLY_REMOVAL = re.compile(
         | (?:allow|let|able|option|button|way|ability)\s+(?:\w+\s+){0,2}?(?:to\s+)?(?:remove|drop|cancel|delete)
         | drag[\s-]+and[\s-]+drop | drop[\s-]?downs? | drop\s+(?:shadow|off)
         | (?:cancel|delete|remove)\s+(?:button|option|link)
+        | remov(?:e|ing)\s+(?:the\s+|any\s+|all\s+)?(?:image\s+|photo\s+|video\s+)?(?:backgrounds?|noise|watermarks?|silences?|pauses|errors|mistakes|bugs)
     )\b""",
     re.IGNORECASE | re.VERBOSE,
 )
 # "Remove that", but not "remove that page", which names something else.
+ONLY_NOW = words(r"for now", r"until", r"at first", r"this time")
 POINTS_TO_IT = r"\s+(?:it|them|(?:this|that|these|those)(?=\s*(?:[.,;!?]|$|(?:and|but|for|from|please|now|again|too)\b)))\b"
 BACK = re.compile(POINTS_TO_IT, re.IGNORECASE)
 PASSIVE = re.compile(r"\b(?:is|are|was|were|be|been|being|got)\s+(?:\w+ly\s+|now\s+)?$", re.IGNORECASE)
@@ -147,16 +150,18 @@ def check_meaning(point: Point, text: str, breaks: Spans, start: int, end: int) 
             problems.append(f"The client wrote “{found.group()}”, so this is not decided.")
             break
     problems += vague_problems(point, quote)
+    if point.key == "page_count" and (found := PROGRESS.search(clause)):
+        problems.append(f"“{found.group()}” is about progress, so this may not be the total.")
     if point.category == "date" and (problem := date_problem(quote)):
         problems.append(problem)
     if problems:
         return problems
     no_is_near = NEGATION.search(clause) or NEGATION.search(heading)
     if not no_is_near and (word := removal_word(clause, text[clause_end:], start - clause_start, end - clause_start)):
-        # AI and this rule must both say so, because "remove the old logo" can also be work to do.
-        return [] if point.excluded else [
-            f"The client wrote “{word}”. Check if they no longer want this, or if removing it is the work."
-        ]
+        if ONLY_NOW.search(clause, max(0, clause.find(word))):
+            return [f"It is not certain how long “{word}” is meant."]
+        not_wanted(point, word)
+        return []
     return negation_problems(
         point, clause, heading, start - clause_start, end - clause_start, text[:clause_start]
     )
@@ -225,12 +230,16 @@ def negation_problems(
     )
     if not is_clear:
         return [f"It is not certain what “{word}” is about here."]
+    not_wanted(point, word)
+    return []
+
+
+def not_wanted(point: Point, word: str) -> None:
     if not point.excluded:
         point.excluded, point.value = True, ""
         note = f"The client wrote “{word}”, so this is marked as not wanted."
         if note not in point.reasons:
             point.reasons.append(note)
-    return []
 
 
 def is_about_quote(clause: str, start: int, end: int) -> bool:

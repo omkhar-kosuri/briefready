@@ -6,11 +6,25 @@ from .dates import MONTH, month_number
 from .models import Point
 
 # These can have several answers, so two different ones do not disagree.
-MANY_ANSWERS = {"features", "deliverable", "style", "content", "content_owner", "footage", "hosting", "custom"}
+MANY_ANSWERS = {"features", "deliverable", "style", "content", "text", "photos", "content_owner", "footage", "hosting", "custom"}
+
+# Two ways to order or to pay can both be wanted. Only a yes and a no disagree.
+SEVERAL_WAYS = {"ordering", "payment"}
+PAYS_ONLINE = re.compile(
+    r"\b(?:online payments?|pay(?:ments?|ing)? online|card payments?|payment gateway|razorpay|stripe|paypal|paytm|upi|online checkout)\b",
+    re.IGNORECASE,
+)
+# Words that say nothing about which thing is meant.
+COMMON_WORDS = set(
+    "a an the and or of for to in on with by from at as is are be no not don't dont do does without never we i you they "
+    "want wants need needs should must have has can will please add include any our my your page pages feature features "
+    "item website site maybe also only just".split()
+)
 
 NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve").split()
 NUMBER = re.compile(rf"\d[\d,]*(?:\.\d+)?k?\b|\b(?:{'|'.join(NUMBER_WORDS)})\b", re.IGNORECASE)
 RANK = {"confirmed": 0, "unclear": 1}
+DISAGREES = "This disagrees with"
 
 
 def from_request(points: list[Point]) -> list[Point]:
@@ -42,17 +56,33 @@ def find_conflicts(points: list[Point]) -> list[tuple[Point, str]]:
     compared = from_request(points)
     for point in compared:
         for other in compared:
-            if point is not other and point.key == other.key and subject(point) == subject(other):
-                if disagree(point, other):
-                    found.append((point, f"This disagrees with “{shorten(other.evidence.quote)}”."))
-                    break
+            if point is other:
+                continue
+            same_item = point.key == other.key and subject(point) == subject(other)
+            if (same_item and disagree(point, other)) or payment_conflict(point, other):
+                found.append((point, f"{DISAGREES} “{shorten(other.evidence.quote)}”."))
+                break
     return found
+
+
+def payment_conflict(one: Point, two: Point) -> bool:
+    """ "No online payment" and "pay through Razorpay" disagree, whatever the points are called."""
+    return one.excluded != two.excluded and all(PAYS_ONLINE.search(each.evidence.quote) for each in (one, two))
+
+
+def same_thing(one: Point, two: Point) -> bool:
+    """Whether two quotes share a word that names something, so "a map" and "no blog" do not."""
+    first, second = (
+        {word.rstrip("s") for word in re.findall(r"[\w']+", each.evidence.quote.casefold()) if word not in COMMON_WORDS}
+        for each in (one, two)
+    )
+    return bool(first & second)
 
 
 def disagree(one: Point, two: Point) -> bool:
     if one.excluded != two.excluded:
-        return True
-    if one.key in MANY_ANSWERS or one.excluded:
+        return one.key not in MANY_ANSWERS or same_thing(one, two)
+    if one.key in MANY_ANSWERS | SEVERAL_WAYS or one.excluded:
         return False
     first, second = one.evidence.quote, two.evidence.quote
     numbers, others = numbers_in(first), numbers_in(second)

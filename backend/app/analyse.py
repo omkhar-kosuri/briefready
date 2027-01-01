@@ -7,6 +7,7 @@ from .llm.base import ExtractedPoint, Extractor
 from .masking import mask, restore
 from .meaning import VAGUE_LOOK
 from .models import MAX_REQUEST, Evidence, Model, Point, Project, ProjectType
+from .tidy import split_not_only, split_text_and_photos, topic_key, whole_quote
 from .verify import check_points
 
 MAX_AI_POINTS = 60
@@ -34,6 +35,8 @@ def analyse(project: Project, extractor: Extractor) -> Analysis:
         to_point(found, originals, project) for found in extraction.points[:MAX_AI_POINTS]
     ]
     add_main_item(restore(extraction.main_item, originals).strip(), project)
+    split_not_only(project)
+    split_text_and_photos(project)
     add_hidden_style(project)
     return Analysis(project=check_points(project), suggested_type=extraction.project_type)
 
@@ -42,7 +45,8 @@ def to_point(found: ExtractedPoint, originals: dict[str, str], project: Project)
     """Use as little AI wording as possible: names from our checklist, values from the client."""
     quote = restore(found.quote, originals)[:MAX_REQUEST]
     is_real = bool(quote.strip()) and quote in project.original_request
-    item = find_item(project.project_type, found.key)
+    quote = whole_quote(quote, project.original_request)
+    item = find_item(project.project_type, topic_key(found.key, quote, project))
     title, value = (item.title, quote) if item else name_for(restore(found.title, originals).strip(), quote)
     return Point(
         key=item.key if item else "custom",

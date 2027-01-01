@@ -23,6 +23,7 @@ WISHES = {"features", "deliverable"}
 
 # A Missing point only means that nobody has added it. The request may still mention it.
 NOT_ADDED = "Not added yet. Check whether the request mentions it."
+OLD_CONTENT = "content"
 OLD_NOT_ADDED = "The request does not mention this."  # in briefs saved before the words were corrected
 
 
@@ -62,12 +63,18 @@ def add_missing(project: Project) -> None:
         if point.status == "missing":
             point.reasons = [NOT_ADDED if reason == OLD_NOT_ADDED else reason for reason in point.reasons]
     mentioned = {point.key for point in project.points if point.status != "missing"}
+    # Briefs saved by an older version have one item for text and photos together.
+    project.points = [point for point in project.points if point.status != "missing" or point.key != OLD_CONTENT]
+    if OLD_CONTENT in mentioned:
+        mentioned |= {"text", "photos"}
     # A point the user has just added takes the place of the Missing one.
     project.points = [
         point for point in project.points if point.status != "missing" or point.key not in mentioned
     ]
     # "No flyer" does not say what to make instead.
     present = {point.key for point in project.points if not (point.excluded and point.key in WISHES)}
+    if OLD_CONTENT in present:
+        present |= {"text", "photos"}
     required = [item for item in load_checklist(project.project_type) if item.required and item.key not in present]
     # The client's words count more: a choice is dropped once the client mentions the item.
     project.not_needed = [item.key for item in required if item.key in project.not_needed]

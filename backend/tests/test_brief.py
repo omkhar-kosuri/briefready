@@ -25,13 +25,13 @@ def test_open_points_say_to_be_confirmed(bakery):
     assert ("Ordering: To be confirmed", "") in lines(brief, "Features")
     assert lines(brief, "Not included") == [("Online payment", "“No online payment”")]
     assert lines(brief, "Checklist") == [("Menu page", "“Must have a menu page”")]
-    assert brief.open_count == 6 and not brief.ready_to_quote
+    assert brief.open_count == 7 and not brief.ready_to_quote
 
 
 def test_reply_updates_the_brief(bakery):
     brief = build_brief(preview_reply(ask_next(bakery), "S1: 1B").project)
     assert ("Ordering: WhatsApp button", "Client reply S1: 1B") in lines(brief, "Checklist")
-    assert brief.open_count == 5
+    assert brief.open_count == 6
 
 
 def test_unconfirmed_values_stay_out_of_the_facts(bakery):
@@ -72,7 +72,7 @@ def test_an_edit_never_confirms_a_point(bakery):
     project = edit(bakery, "Dates", "Deadline", "Deadline: 5 March 2099")
     brief = build_brief(project)
     assert not line(brief, "Dates", "Deadline").confirmed
-    assert brief.open_count == 6 and not brief.ready_to_quote
+    assert brief.open_count == 7 and not brief.ready_to_quote
     assert find(project, "deadline") == find(bakery, "deadline")
 
 
@@ -103,7 +103,7 @@ def test_not_needed_is_shown_as_our_own_choice(bakery):
     project = check_points(bakery)
     brief = build_brief(project)
     assert ("Who approves: not needed", "Decided by us, not by the client") in lines(brief, "Not included")
-    assert brief.open_count == 5
+    assert brief.open_count == 6
     assert "approver" not in [question.point_key for question in ask_next(project).question_sets[0].questions]
     project.not_needed = []
     assert find(check_points(project), "approver").status == "missing"

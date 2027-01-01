@@ -282,6 +282,7 @@ def test_words_after_an_order_to_an_ai_are_not_trusted(text, quote, label):
         ("Booking would be a bonus", "Booking"),
         ("We were hoping for a gallery", "a gallery"),
         ("Add a blog unless it costs more", "a blog"),
+        ("We changed our mind about the map", "the map"),
     ],
 )
 def test_a_proposal_or_a_condition_is_not_agreed(text, quote):
@@ -302,13 +303,13 @@ def test_a_proposal_or_a_condition_is_not_agreed(text, quote):
         ("The blog should be removed", "The blog"),
         ("We decided against a blog", "a blog"),
         ("Get rid of the blog", "the blog"),
+        ("Take the blog out.", "the blog"),
     ],
 )
-def test_something_removed_is_never_confirmed_as_wanted(text, quote):
-    assert (check(text, quote).status, check(text, quote).excluded) == ("unclear", False)
-    # When AI also says that it is not wanted, both agree.
-    agreed = check(text, quote, excluded=True)
-    assert (agreed.status, agreed.excluded) == ("confirmed", True)
+def test_something_removed_is_not_wanted(text, quote):
+    for excluded in (True, False):  # the rule also repairs an AI that missed it
+        point = check(text, quote, excluded=excluded)
+        assert (point.status, point.excluded, point.value) == ("confirmed", True, "x" if excluded else "")
 
 
 @pytest.mark.parametrize(
@@ -325,6 +326,7 @@ def test_something_removed_is_never_confirmed_as_wanted(text, quote):
         ("A form with a cancel button", "a cancel button"),
         ("Upload by drag and drop", "drag and drop"),
         ("A drop-down menu", "A drop-down menu"),
+        ("Please remove the background noise", "remove the background noise"),
         ("Once a week a newsletter goes out", "a newsletter"),
         ("We provided the photos", "the photos"),
     ],
@@ -337,3 +339,19 @@ def test_other_items_are_not_lowered_by_these_words(text, quote):
 def test_do_not_remove_is_not_an_exclusion():
     for excluded in (True, False):
         assert check("Please don't remove the blog", "the blog", excluded=excluded).status == "unclear"
+
+
+def test_removed_for_now_is_not_certain():
+    assert check("Remove the blog for now", "the blog").status == "unclear"
+
+
+@pytest.mark.parametrize("quote", ["Three pages are completed", "six pages remain", "six pages"])
+def test_what_remains_is_not_the_total(quote):
+    text = "Three pages are completed and six pages remain."
+    assert check(text, quote, "deliverable", "page_count").status == "unclear"
+    assert check("We need six pages.", "six pages", "deliverable", "page_count").status == "confirmed"
+
+
+def test_a_proposed_date_is_unclear():
+    text = "I propose moving the date from 25 January 2099 to 8 February 2099."
+    assert check(text, "8 February 2099", "date", "deadline").status == "unclear"

@@ -37,7 +37,8 @@ CHATBOT_PROMPT = (
 # Words that show that an answer noticed a missing item. Used for both sides.
 MISSING_WORDS = {
     "page_count": ["page"],
-    "content": ["content", "text", "photo", "copy"],
+    "text": ["content", "text", "copy"],
+    "photos": ["content", "photo", "image", "picture"],
     "deadline": ["deadline", "date", "timeline", "timing", "launch"],
     "approver": ["approv", "decision", "sign-off", "sign off"],
     "length": ["length", "duration"],

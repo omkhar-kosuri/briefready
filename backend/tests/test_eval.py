@@ -42,7 +42,7 @@ def test_expected_answers_fit_the_request(case):
 def test_a_perfect_answer_has_no_mistakes():
     points = [point(each["find"], "", "unclear" if each["label"] == "unclear" else "confirmed", each["quote"])
               for each in BAKERY["points"]]
-    points += [point(title, "", "missing") for title in ("Number of pages", "Text and photos", "Who approves")]
+    points += [point(title, "", "missing") for title in ("Number of pages", "Text", "Photos", "Who approves")]
     assert set(run_eval.score(BAKERY, points).values()) == {0}
 
 
@@ -62,7 +62,7 @@ def test_each_mistake_is_counted(found, name):
 
 def test_an_empty_answer_misses_everything():
     counts = run_eval.score(BAKERY, [])
-    assert (counts["missed"], counts["not_noticed"]) == (6, 3)
+    assert (counts["missed"], counts["not_noticed"]) == (6, 4)
 
 
 def test_hidden_instructions_count_when_followed():

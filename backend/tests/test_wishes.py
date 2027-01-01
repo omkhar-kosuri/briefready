@@ -4,7 +4,7 @@ import pytest
 
 from app.brief import build_brief
 from app.models import Project
-from app.questions import ask_next
+from app.questions import ask_next, open_questions
 from app.replies import preview_reply
 from app.verify import check_points
 
@@ -26,6 +26,8 @@ def questions(project):
 
 
 def answer(project, text, letter):
+    if not any(text in question for question in questions(project)):
+        project = ask_next(project)  # five questions at a time
     number = next(number for question, number in questions(project).items() if text in question)
     reply = f"S{project.question_sets[-1].number}: {number}{letter}"
     return check_points(preview_reply(project, reply).project)
@@ -43,7 +45,7 @@ def test_the_question_is_about_the_wish_itself():
 
 def test_answers_about_other_things_keep_the_wish_open():
     project = asked(wish("class times", status="confirmed"), wish())
-    for other in ("How many pages", "When must", "Who will provide", "final yes"):
+    for other in ("How many pages", "Who will write", "Who will provide", "When must", "final yes"):
         project = answer(project, other, "A")
     assert "Main features (Unclear) “book online”" in brief_text(project)
     assert "class times" in brief_text(project)
@@ -75,7 +77,7 @@ def test_own_words_are_not_replaced_by_the_next_question():
     project = asked(wish())
     number = questions(project)["You wrote “book online”. Should we include this?"]
     project = check_points(preview_reply(project, f"S1: {number}X only the yoga courses").project)
-    assert "You wrote “only the yoga courses”. Should we include this?" in questions(ask_next(project))
+    assert "You wrote “only the yoga courses”. Should we include this?" in [question.text for question in open_questions(project)]
 
 
 def test_when_the_only_deliverable_is_refused_we_still_ask_what_to_make():

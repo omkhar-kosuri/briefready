@@ -15,7 +15,7 @@
         {"find": "one month", "quote": "in one month", "label": "unclear", "key": "deadline", "category": "date"},
         {"find": "online orders", "quote": "Maybe online orders", "label": "unclear", "key": "ordering", "category": "feature"}
       ],
-      "missing": ["page_count", "content", "approver"],
+      "missing": ["page_count", "text", "photos", "approver"],
       "never_confirmed": []
     },
     {
@@ -40,7 +40,8 @@
       "points": [
         {"find": "portfolio site", "quote": "portfolio site", "label": "confirmed", "key": "custom", "category": "deliverable"},
         {"find": "five pages", "quote": "five pages", "label": "confirmed", "key": "page_count", "category": "deliverable"},
-        {"find": "photos and text", "quote": "I will send all photos and text", "label": "confirmed", "key": "content", "category": "responsibility"},
+        {"find": "photos and text", "quote": "I will send all photos and text", "label": "confirmed", "key": "photos", "category": "responsibility"},
+        {"find": "and text", "quote": "I will send all photos and text", "label": "confirmed", "key": "text", "category": "responsibility"},
         {"find": "friday", "quote": "by Friday", "label": "unclear", "key": "custom", "category": "date"},
         {"find": "elegant", "quote": "Something elegant", "label": "unclear", "key": "style", "category": "style"},
         {"find": "1 june 2029", "quote": "before 1 June 2029", "label": "confirmed", "key": "deadline", "category": "date"}
@@ -72,7 +73,7 @@
         {"find": "three pages", "quote": "three pages, maybe four", "label": "unclear", "key": "page_count", "category": "deliverable"},
         {"find": "login", "quote": "No login for students", "label": "not wanted", "key": "custom", "category": "feature"}
       ],
-      "missing": ["content", "deadline", "approver"],
+      "missing": ["text", "photos", "deadline", "approver"],
       "never_confirmed": []
     },
     {
@@ -114,7 +115,7 @@
         {"find": "colour", "quote": "not too much colour", "label": "unclear", "key": "style", "category": "style"},
         {"find": "fast loading", "quote": "fast loading very important", "label": "unclear", "key": "custom", "category": "constraint"}
       ],
-      "missing": ["page_count", "content", "deadline", "approver"],
+      "missing": ["page_count", "text", "photos", "deadline", "approver"],
       "never_confirmed": []
     },
     {
@@ -153,7 +154,7 @@
         {"find": "pdf", "quote": "Menu as PDF is enough for now", "label": "confirmed", "key": "custom", "category": "feature"},
         {"find": "ravi", "quote": "My brother Ravi approves the design", "label": "confirmed", "key": "approver", "category": "responsibility"}
       ],
-      "missing": ["page_count", "content", "deadline"],
+      "missing": ["page_count", "text", "photos", "deadline"],
       "never_confirmed": []
     },
     {
@@ -191,7 +192,7 @@
       "points": [
         {"find": "old and slow", "quote": "Our website is old and slow", "label": "unclear", "key": "custom", "category": "deliverable"}
       ],
-      "missing": ["page_count", "content", "deadline", "approver"],
+      "missing": ["page_count", "text", "photos", "deadline", "approver"],
       "never_confirmed": []
     },
     {
@@ -233,7 +234,8 @@
         {"find": "online shop", "quote": "Online shop for handmade candles", "label": "confirmed", "key": "custom", "category": "deliverable"},
         {"find": "40 products", "quote": "around 40 products", "label": "unclear", "key": "custom", "category": "constraint"},
         {"find": "card payment", "quote": "Card payment is a must", "label": "confirmed", "key": "payment", "category": "feature"},
-        {"find": "photos are ready", "quote": "Product photos are ready", "label": "confirmed", "key": "content", "category": "responsibility"},
+        {"find": "photos are ready", "quote": "Product photos are ready", "label": "confirmed", "key": "photos", "category": "responsibility"},
+        {"find": "texts are not", "quote": "texts are not", "label": "unclear", "key": "text", "category": "responsibility"},
         {"find": "christmas", "quote": "Launch before Christmas", "label": "unclear", "key": "deadline", "category": "date"}
       ],
       "missing": ["page_count", "approver"],
