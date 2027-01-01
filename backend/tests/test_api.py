@@ -67,3 +67,9 @@ def test_notes_that_are_too_long_are_explained(client):
     project = {"original_request": "Need a bakery website.", "project_type": "website", "user_notes": "n" * 2001}
     answer = client.post("/api/points", json=project)
     assert answer.status_code == 422 and "2,000 characters" in answer.json()["detail"]
+
+
+def test_broken_characters_do_not_crash_the_server(client):
+    body = '{"original_request": "Need a website \\ud800 now", "project_type": "website"}'
+    answer = client.post("/api/points", content=body, headers={"Content-Type": "application/json"})
+    assert answer.status_code in (200, 422) and "detail" in answer.json() or "points" in answer.json()

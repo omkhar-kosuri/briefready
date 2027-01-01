@@ -1,11 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
-type Props = { label: string; text: string; button: string }
+type Props = {
+  label: string
+  text: string
+  button: string
+  /** Hide the text until the user opens it, so that a long text does not fill a phone screen. */
+  folded?: boolean
+}
 
 /** Text that can be copied with a button, or by hand if the browser does not allow it. */
-export function CopyBox({ label, text, button }: Props) {
+export function CopyBox({ label, text, button, folded = false }: Props) {
   const id = useId()
   const box = useRef<HTMLTextAreaElement>(null)
+  const details = useRef<HTMLDetailsElement>(null)
   const [message, setMessage] = useState('')
 
   useEffect(() => setMessage(''), [text])
@@ -15,22 +22,42 @@ export function CopyBox({ label, text, button }: Props) {
       await navigator.clipboard.writeText(text)
       setMessage('Copied.')
     } catch {
+      if (details.current) details.current.open = true
       box.current?.focus()
       box.current?.select()
       setMessage('Copying did not work. The text is selected: press Ctrl+C or Cmd+C.')
     }
   }
 
-  return (
+  const textBox = (
     <div className="stack">
       <label htmlFor={id}>{label}</label>
       <textarea id={id} ref={box} readOnly value={text} rows={Math.min(text.split('\n').length + 1, 16)} />
-      <div className="actions">
-        <button type="button" className="primary" onClick={copy}>
-          {button}
-        </button>
-        <span role="status">{message}</span>
+    </div>
+  )
+  const copyButton = (
+    <div className="actions">
+      <button type="button" className="primary" onClick={copy}>
+        {button}
+      </button>
+      <span role="status">{message}</span>
+    </div>
+  )
+  if (!folded) {
+    return (
+      <div className="stack">
+        {textBox}
+        {copyButton}
       </div>
+    )
+  }
+  return (
+    <div>
+      {copyButton}
+      <details ref={details}>
+        <summary>Show: {label}</summary>
+        {textBox}
+      </details>
     </div>
   )
 }

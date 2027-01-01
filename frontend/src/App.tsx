@@ -15,6 +15,7 @@ import {
   RefusedError,
   type Health,
 } from './lib/api'
+import { keepFocus } from './lib/focus'
 import { deleteWork, loadWork, saveWork, STORAGE_KEY } from './lib/storage'
 import type { Analysis, Checklists, Project, ProjectType } from './lib/types'
 
@@ -52,6 +53,7 @@ export function App() {
   const busy = useRef(false)
   // While the server works, the controls are locked. Otherwise a quick second click would be lost.
   const [working, setWorking] = useState(false)
+  const [isSlow, setIsSlow] = useState(false)
   const focusedBefore = useRef<Element | null>(null)
 
   useEffect(() => {
@@ -60,11 +62,19 @@ export function App() {
       .catch(() => setHealth('offline'))
   }, [])
 
-  // Locking a button takes the keyboard focus away from it, so give it back.
+  // Locking a button takes the keyboard focus away from it, so give it back. If the button is
+  // gone, for example after Remove, Apply or Undo, go on from the heading.
   useEffect(() => {
+    if (working) return
     const element = focusedBefore.current
-    if (!working && element instanceof HTMLElement && document.activeElement === document.body) element.focus()
-  }, [working])
+    focusedBefore.current = null
+    if (element instanceof HTMLElement && document.activeElement === document.body) element.focus()
+    if (project || pasteKey > 0) keepFocus()
+  }, [working, project, pasteKey])
+
+  useEffect(() => {
+    document.title = `${step} | BriefReady`
+  }, [step])
 
   // Open the work from last time. This runs once, when the page loads.
   useEffect(() => {
@@ -104,6 +114,7 @@ export function App() {
     busy.current = true
     focusedBefore.current = document.activeElement
     setWorking(true)
+    const slowTimer = window.setTimeout(() => setIsSlow(true), 3000)
     setProblem('')
     setNote('')
     try {
@@ -112,8 +123,10 @@ export function App() {
       setProblem(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
       return null
     } finally {
+      window.clearTimeout(slowTimer)
       busy.current = false
       setWorking(false)
+      setIsSlow(false)
     }
   }
 
@@ -247,11 +260,13 @@ export function App() {
             {problem}
           </p>
         )}
-        {note && (
-          <p role="status" className="notice">
-            {note}
-          </p>
-        )}
+        {/* Always on the page, because screen readers only announce changes inside an existing region. */}
+        <div role="status" className="live">
+          {note && <p className="notice">{note}</p>}
+          {isSlow && !aiReading && (
+            <p className="notice">Still working. The free server can need a minute to wake up.</p>
+          )}
+        </div>
         {project && !isSaved && (
           <p role="alert" className="notice notice-problem">
             This browser did not let us save your work. Copy your brief before you close the page.

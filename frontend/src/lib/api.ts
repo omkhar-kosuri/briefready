@@ -2,6 +2,9 @@ import type { Analysis, Brief, Checklists, Project, ReplyPreview } from './types
 
 export type Health = { status: string; ai_configured: boolean; ai_name: string }
 
+// The free server may need a minute to wake up, and AI up to a minute to answer.
+const MAX_WAIT = 90_000
+
 /** The server read the data and refused it. Other errors may go away when you try again. */
 export class RefusedError extends Error {}
 
@@ -11,14 +14,18 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     response = await fetch(
       path,
       body === undefined
-        ? undefined
+        ? { signal: AbortSignal.timeout(MAX_WAIT) }
         : {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
+            signal: AbortSignal.timeout(MAX_WAIT),
           },
     )
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new Error('The server did not answer in time. Your work is still here. Please try again.')
+    }
     throw new Error('The server cannot be reached. Your work is still here. Please try again.')
   }
   const data = await response.json().catch(() => null)

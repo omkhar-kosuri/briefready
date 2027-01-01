@@ -19,7 +19,7 @@ brief, where every confirmed point shows the client's own words.
 | 4 | Verification rules | Done |
 | 5 | Questions, Reply Codes, Consequence Preview, undo | Done |
 | 6 | Editable brief, copying, local saving | Done |
-| 7 | Mobile, accessibility, errors, evaluation | Not started |
+| 7 | Mobile, accessibility, errors, evaluation | Done, except the AI comparison, which needs a key |
 | 8 | Final deployment and documents | Not started |
 
 ## Try the bakery example
@@ -90,6 +90,19 @@ To run the browser tests against the public site instead of your computer:
 ```powershell
 $env:PUBLIC_URL = "https://briefready-civ4.onrender.com"; npm --prefix frontend run e2e; Remove-Item Env:PUBLIC_URL
 ```
+
+## Evaluate it
+
+`evaluation/requests.json` holds 20 vague requests with the answers we expect. The expected answers
+are a draft until the team has reviewed them.
+
+```powershell
+.venv\Scripts\python evaluation/run_eval.py
+```
+
+This checks our rules without AI and is free. Add `--ai` to see what the comparison with a plain
+chatbot would do, and `--ai --run` to run it. That makes 40 or more paid calls with the key in
+`.env` and saves the real answers in `evaluation/results`.
 
 ## Environment variables
 

@@ -34,6 +34,8 @@ flowchart LR
 | `frontend/src/components/` | Small pieces of the page |
 | `frontend/src/lib/api.ts` | Calls to the server |
 | `frontend/src/lib/storage.ts` | Saves, opens and deletes the work in the browser |
+| `frontend/src/lib/focus.ts` | Keeps the keyboard focus in a useful place |
+| `evaluation/` | 20 requests, and the script that compares us with a plain chatbot |
 | `frontend/src/styles/tokens.css` | Every colour and size, named once |
 
 ## How data moves
@@ -123,6 +125,16 @@ If a rule is wrong, the user cannot overrule it yet. They can ask the client.
   page says that too. Undo is not saved.
 
 `localStorage` is not encrypted. Anyone who uses the same browser profile can read the brief.
+
+## Access and errors
+
+- Everything works with the keyboard. When a pressed button disappears, the focus moves to the
+  heading and not to the top of the page.
+- Messages appear in a region that is always on the page, so screen readers announce them.
+- The page works at 320 px wide, which is also a normal screen at 400% zoom.
+- After 3 seconds the page says that it is still working. After 90 seconds it stops waiting.
+- A failed call changes nothing, so the user can press the same button again.
+- If the page itself breaks, it offers a reload, which opens the saved work.
 
 ## How AI is used
 

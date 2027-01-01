@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
+import { useFocusBack } from '../lib/focus'
 
 type Props = {
   /** What is being edited, for the label and for screen readers. */
@@ -15,15 +16,7 @@ type Props = {
 export function EditableText({ name, text, button = 'Edit', isNote = false, onSave, children }: Props) {
   const id = useId()
   const [draft, setDraft] = useState<string | null>(null)
-  const editButton = useRef<HTMLButtonElement>(null)
-  const wasEditing = useRef(false)
-  const editing = draft !== null
-
-  // The form disappears after Save or Cancel, so put the keyboard focus back on Edit.
-  useEffect(() => {
-    if (wasEditing.current && !editing) editButton.current?.focus()
-    wasEditing.current = editing
-  }, [editing])
+  const editButton = useFocusBack(draft !== null)
 
   if (draft === null) {
     return (

@@ -436,3 +436,12 @@ footer.actions {
   padding-top: var(--space-2);
   border-top: 1px solid var(--grey);
 }
+
+/* An empty message area takes no room, but stays on the page for screen readers. */
+.live:empty {
+  position: absolute;
+}
+
+.intro-heading:focus {
+  outline: none;
+}

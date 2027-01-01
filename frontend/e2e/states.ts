@@ -1,0 +1,55 @@
+import type { Page } from '@playwright/test'
+import { addBakeryPoints, reply } from './helpers'
+
+const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
+
+/** Walks through every state of the page and calls `check` in each one. */
+export async function visitEveryState(page: Page, check: (state: string) => Promise<void>) {
+  await page.goto('/')
+  await page.getByText(/No AI provider is set up|AI is set up/).waitFor()
+  await check('paste')
+  await click(page, 'Start by hand')
+  await page.getByRole('alert').waitFor()
+  await check('paste with a problem')
+
+  await addBakeryPoints(page)
+  await page.getByRole('button', { name: '“Maybe online orders”' }).click()
+  await page.getByText('Also worth asking').click()
+  await page.getByLabel('Client’s exact words').fill('We want a blog')
+  await click(page, 'Add point')
+  await check('review with a highlight and a problem')
+  await click(page, 'Save it as my own note')
+  await click(page, 'Who approves is not needed')
+  await page.getByText('Bring back').waitFor()
+  await check('review with something not needed')
+
+  await click(page, '3 Ask')
+  await check('ask without questions')
+  await click(page, 'Make the next questions')
+  await page.getByText('Options that add work').click()
+  await page.getByText('Why we ask').click()
+  await click(page, 'Edit the words for 1C')
+  await check('ask with questions')
+  await click(page, 'Cancel')
+  await page.getByLabel('Paste the reply').fill('Blue please')
+  await click(page, 'Preview the changes')
+  await page.getByLabel('Which point is this about?').waitFor()
+  await check('ask with a normal sentence')
+  await page.getByLabel('Paste the reply').fill('S1: 1C 2B 3N 5X soon')
+  await click(page, 'Preview the changes')
+  await page.getByLabel('Changes').waitFor()
+  await check('ask with a preview')
+  await reply(page, 'S1: 1C 2B 3N 5X soon')
+  await page.getByText('Awaiting client confirmation').first().waitFor()
+  await check('ask while waiting')
+  await click(page, '2 Review')
+  await check('review with replies')
+
+  await click(page, '4 Brief')
+  await click(page, 'Edit: Features, Menu page')
+  await page.getByLabel('Features, Menu page', { exact: true }).fill('Menu page with prices')
+  await check('brief while editing')
+  await click(page, 'Save')
+  await page.getByText('Edited by you').first().waitFor()
+  await check('brief with an edit')
+}

@@ -12,6 +12,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | 4 | 252 passed | 20 passed | 18 passed (9 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 5 | 304 passed | 20 passed | 28 passed (14 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | 6 | 314 passed | 31 passed | 54 passed (27 tests at 360 px and 1440 px) | Same |
+| 2027-01-01 | 7 | 346 passed | 31 passed | 70 passed (35 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
@@ -43,11 +44,45 @@ session without sign-in. HTTPS, the security headers and the "no copy kept" head
 - Any call to the real Claude API: no key was available.
 - Whether Claude resists instructions hidden in a request.
 - The rules on requests written by other people.
-- Screen readers, and browsers other than Chromium.
+- Screen readers, real phones, and browsers other than Chromium.
+
+## Accessibility
+
+`accessibility.spec.ts` opens 12 states of the page and runs axe in each, at 320 px and 1440 px. It
+also looks for sideways scrolling and for controls smaller than 43 px. It found no problems. To check
+the test itself, we broke the page on purpose in three ways, and it reported 85 problems.
+
+axe cannot find everything. Reading the code and testing with the keyboard showed more, now fixed:
+the focus was lost after Remove, Apply and Undo, messages could stay silent in a screen reader, and
+a server that never answered locked the page for good.
 
 ## Evaluation on 20 requests
 
-Not run. Planned for phase 7.
+**The comparison with a plain chatbot was not run, because there is no API key.** The script was
+tested with fixed answers only, and those are not results.
+
+**Our rules without AI, 2027-01-01: 83 of 98 as expected.** The rules got the right quotes, all
+called Confirmed, and had to correct the labels. This does not measure AI.
+
+| Kind of difference | Count | Example |
+|---|---|---|
+| Unclear wording left as Confirmed | 8 | "Energetic, like the Nike ads", "Our website is old and slow" |
+| Clear wording called Unclear | 5 | "We need a poster for a school play", because "perhaps" follows a comma |
+| Different list of missing items | 2 | Footage for a podcast that already exists |
+
+We did not change the rules after seeing this, because rules fitted to these 20 requests would make
+the score meaningless. The first row is the serious one: the rules know a list of words, so for other
+vague wording we depend on AI and on the person who checks.
+
+Limits of this evaluation:
+
+- Claude Code wrote the requests, the expected answers and the rules. The team must review the
+  answers, then set `reviewed_by_team` to `true` in `requests.json`.
+- BriefReady removes quotes that do not exist and takes missing items from the same checklists as the
+  expected answers, so it has an advantage on those two rows.
+- The chatbot is asked to answer in a fixed shape, because free text cannot be counted automatically.
+- Points are matched by key words. It does not check whether "not wanted" was understood. Read the
+  saved answers as well as the numbers.
 
 ## User feedback
 

@@ -1,9 +1,10 @@
 """Talks to Claude with Anthropic's official library."""
 
 import logging
+from typing import TypeVar
 
 import anthropic
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from ..models import ProjectType
 from .base import AIError, Extraction
@@ -12,6 +13,8 @@ from .prompt import build_prompt
 TIMEOUT_SECONDS = 30
 ATTEMPTS = 2  # the first try and one retry
 MAX_TOKENS = 16_000
+
+Shape = TypeVar("Shape", bound=BaseModel)
 
 log = logging.getLogger("uvicorn.error")
 
@@ -33,15 +36,19 @@ class ClaudeExtractor:
 
     def extract(self, masked_text: str, project_type: ProjectType) -> Extraction:
         system, message = build_prompt(masked_text, project_type)
+        return self.ask_twice(system, message, Extraction)
+
+    def ask_twice(self, system: str, message: str, shape: type[Shape]) -> Shape:
+        """Ask for an answer in this shape, with one retry. The evaluation uses this too."""
         user_message = ""
         for _ in range(ATTEMPTS):
             try:
-                return self.ask(system, message)
+                return self.ask(system, message, shape)
             except TryAgain as problem:
                 user_message = str(problem)
         raise AIError(user_message)
 
-    def ask(self, system: str, message: str) -> Extraction:
+    def ask(self, system: str, message: str, shape: type[Shape]) -> Shape:
         """One call. Only the kind of problem is logged, never the text."""
         try:
             response = self.client.messages.parse(
@@ -50,7 +57,7 @@ class ClaudeExtractor:
                 system=system,
                 messages=[{"role": "user", "content": message}],
                 output_config={"effort": "low"},
-                output_format=Extraction,
+                output_format=shape,
             )
         except ValidationError:
             log.warning("AI problem: the answer did not fit the schema")

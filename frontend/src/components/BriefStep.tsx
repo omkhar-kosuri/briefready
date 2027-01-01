@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getBrief } from '../lib/api'
+import { keepFocus } from '../lib/focus'
 import { briefText, checklistText } from '../lib/text'
 import type { Brief, BriefEdit, BriefLine, Project } from '../lib/types'
 import { CopyBox } from './CopyBox'
@@ -23,6 +24,11 @@ export function BriefStep({ project, onChange }: Props) {
     }
   }, [project])
 
+  // Deleting an edit also removes the button that was pressed.
+  useEffect(() => {
+    if (brief) keepFocus()
+  }, [brief])
+
   const without = (line: { line_id: string; before: string }) =>
     project.brief_edits.filter((edit) => edit.line_id !== line.line_id || edit.before !== line.before)
 
@@ -42,7 +48,11 @@ export function BriefStep({ project, onChange }: Props) {
       )}
       {!brief && !problem && <p role="status">Building the brief…</p>}
       {brief && (
-        <div className="split even">
+        <div className="stack">
+          <div className="panel split even">
+            <CopyBox folded label="Brief as plain text" text={briefText(brief, project.user_notes)} button="Copy brief" />
+            <CopyBox folded label="Checklist as plain text" text={checklistText(brief)} button="Copy checklist" />
+          </div>
           <div className="panel brief">
             <p className="small">
               You can change the words of every line. This never changes a label: only the client’s words
@@ -119,14 +129,6 @@ export function BriefStep({ project, onChange }: Props) {
                 <p className="small">Notes are copied with the brief, marked as not confirmed by the client.</p>
               </EditableText>
             </section>
-          </div>
-          <div className="stack">
-            <div className="panel">
-              <CopyBox label="Brief as plain text" text={briefText(brief, project.user_notes)} button="Copy brief" />
-            </div>
-            <div className="panel">
-              <CopyBox label="Checklist as plain text" text={checklistText(brief)} button="Copy checklist" />
-            </div>
           </div>
         </div>
       )}

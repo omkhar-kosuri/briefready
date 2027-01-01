@@ -6,7 +6,7 @@
 |---|---|
 | Claude, GPT, DeepSeek | Planning |
 | Claude | The Round 1 slides and concept picture |
-| Claude Code (Claude Opus 5.6) | Generated the code, tests and first drafts of these documents |
+| Claude Code (Claude Opus 5.6) | Generated the code, tests, evaluation requests and first drafts of these documents |
 
 ## AI used inside the app
 
@@ -40,6 +40,7 @@ Render, free plan. It runs the server and receives the text people paste while u
 | jsdom | 29.1.1 | MIT | A pretend browser for Vitest |
 | Testing Library (react, jest-dom) | 16.3.3, 6.10.0 | MIT | Interface tests |
 | Playwright | 1.66.1 | Apache-2.0 | Real browser tests |
+| @axe-core/playwright | 4.13.0 | MPL-2.0 | Automatic accessibility checks |
 
 ## Templates and design
 

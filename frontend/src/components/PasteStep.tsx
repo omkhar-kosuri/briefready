@@ -48,7 +48,7 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, onStart
   return (
     <>
       <div className="intro">
-        <h1>Clear project briefs, with proof, before work starts</h1>
+        <h1 tabIndex={-1} className="intro-heading">Clear project briefs, with proof, before work starts</h1>
         <p>
           Paste a client’s request, check each point against their own words, and send short questions
           about the rest.

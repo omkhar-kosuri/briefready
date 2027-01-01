@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useFocusBack } from '../lib/focus'
 import type { Option, QuestionSet } from '../lib/types'
 import { Consequence } from './Consequence'
 
@@ -43,6 +44,7 @@ export function ExtraWork({ set, onChange }: Props) {
 
 function ExtraWorkItem({ code, option, onSave }: { code: string; option: Option; onSave: (option: Option) => void }) {
   const [draft, setDraft] = useState<Option | null>(null)
+  const editButton = useFocusBack(draft !== null)
   if (!draft) {
     return (
       <li className="extra-work">
@@ -53,7 +55,7 @@ function ExtraWorkItem({ code, option, onSave }: { code: string; option: Option;
           status="Only if the client chooses it and then says yes"
         />
         <div className="actions">
-          <button type="button" aria-label={`Edit the words for ${code}`} onClick={() => setDraft(option)}>
+          <button type="button" ref={editButton} aria-label={`Edit the words for ${code}`} onClick={() => setDraft(option)}>
             Edit
           </button>
         </div>
@@ -67,6 +69,7 @@ function ExtraWorkItem({ code, option, onSave }: { code: string; option: Option;
       <label htmlFor={`consequence-${code}`}>Consequence</label>
       <input
         id={`consequence-${code}`}
+        autoFocus
         value={draft.consequence}
         maxLength={150}
         onChange={(event) => setDraft({ ...draft, consequence: event.target.value })}
