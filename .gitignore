@@ -1,0 +1,14 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Installed and generated files
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+.claude/

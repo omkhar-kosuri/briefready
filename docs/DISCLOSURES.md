@@ -1,0 +1,37 @@
+# Disclosures
+
+## AI tools used to make this project
+
+| Tool | Used for |
+|---|---|
+| Claude, GPT, DeepSeek | Planning |
+| Claude | The Round 1 slides and concept picture |
+| Claude Code (Claude Opus 5.6) | Generated the code, tests and first drafts of these documents |
+
+## AI used inside the app
+
+None yet. The provider and model will be listed here in phase 3.
+
+## Libraries
+
+| Library | Version | Licence | Used for |
+|---|---|---|---|
+| FastAPI | 0.170.9 | MIT | API |
+| Pydantic | 2.14.4 | MIT | Checking data |
+| Uvicorn | 0.58.0 | BSD-3-Clause | Running the server |
+| React, React DOM | 19.3.1 | MIT | Interface |
+| Vite | 8.4.6 | MIT | Building the interface |
+| @vitejs/plugin-react | 6.4.0 | MIT | React support in Vite |
+| TypeScript | 7.1.2 | Apache-2.0 | Type checking |
+| pytest | 9.2.0 | MIT | Python tests |
+| httpx2 | 2.18.4 | BSD-3-Clause AND MIT | Needed by FastAPI's test client |
+| python-dotenv | 1.2.5 | BSD-3-Clause | Reading `.env` in development |
+| Vitest | 4.1.12 | MIT | Interface tests |
+| jsdom | 29.1.1 | MIT | A pretend browser for Vitest |
+| Testing Library (react, jest-dom) | 16.3.3, 6.10.0 | MIT | Interface tests |
+| Playwright | 1.66.1 | Apache-2.0 | Real browser tests |
+
+## Templates and design
+
+No code template was used. The workspace layout will follow our own design PDF, which
+credits "WayGo" by Phenomenon Labs for Phenomenon Studio (Dribbble) as a visual reference.
