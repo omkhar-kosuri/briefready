@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SAMPLES } from '../lib/samples'
-import type { Health } from '../lib/api'
+import { aiUsage, type Health } from '../lib/api'
 import { characterCount } from '../lib/text'
 import type { Project, ProjectType } from '../lib/types'
 import { useVagueWords, type Found } from '../lib/vague'
@@ -106,7 +106,7 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
             {!clientName &&
               'While you type, our server checks your text for vague words. It does not store it. Your work is saved in this browser. '}
             {aiName
-              ? `${aiName} may store the text it reads, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses. “Analyse without AI” uses our rules only.`
+              ? `${aiName} may store the text it reads, for 30 days with some models. We first hide the emails and phone numbers we recognise, but not names or addresses. Our server keeps AI’s answer, which can quote your text, in memory for up to a day, so the same request needs no second AI call.${aiName.includes(' or ') ? ' The second service reads your text only when the first one has reached its limit.' : ''} “Analyse without AI” uses our rules only.`
               : health !== 'checking' && 'No AI reads it.'}
           </p>
         </details>
@@ -160,6 +160,7 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
             Start by hand
           </button>
         </div>
+        {aiName && <p className="small">{aiUsage(health)}</p>}
         <p role="status">{aiReading && 'AI is reading the request. This can take up to a minute.'}</p>
       </form>
       {found.text && <VagueFound {...found} aiName={aiName} />}

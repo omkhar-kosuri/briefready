@@ -11,7 +11,9 @@ import { ReviewStep } from './components/ReviewStep'
 import { Shell, SiteLink } from './components/Shell'
 import { Steps, type Step } from './components/Steps'
 import {
-  analyse, analyseByRules,
+  aiUsage,
+  analyse,
+  analyseByRules,
   askNext,
   checkPoints,
   findMistakes,
@@ -32,12 +34,12 @@ import type { Analysis, Checklists, Point, Project, ProjectType } from './lib/ty
 const DAMAGED =
   'Your saved brief could not be read, so it was not opened. It stays in this browser until you start a new brief or delete your data.'
 
-function noteAbout({ project, suggested_type }: Analysis): string {
+function noteAbout({ project, suggested_type }: Analysis, readBy: string): string {
   const found = project.points.filter((point) => point.status !== 'missing').length
   const text =
     found === 0
       ? 'AI found no points in this request. You can add them by hand.'
-      : 'AI suggested these points, so some labels may be wrong. Check each one against the client’s words, and remove what is not right.'
+      : `AI suggested these points${readBy && ` (read by ${readBy})`}, so some labels may be wrong. Check each one against the client’s words, and remove what is not right.`
   return suggested_type === project.project_type
     ? text
     : `${text} AI thinks the kind of project is “${KIND_NAMES[suggested_type]}”. You can change it in 1 Home.`
@@ -118,6 +120,9 @@ export function App({ shared, onInvited }: Props) {
       .then(setHealth)
       .catch(() => setHealth('offline'))
   }, [])
+
+  /** Show the new number of AI calls. When this fails, the old number stays. */
+  const countCalls = () => void getHealth().then(setHealth).catch(() => {})
 
   // Locking a button takes the keyboard focus away from it, so give it back. If the button is
   // gone, for example after Remove, Apply or Undo, go on from the heading.
@@ -236,18 +241,21 @@ export function App({ shared, onInvited }: Props) {
   async function suggest() {
     if (!project) return
     let found = 0
+    let readBy = ''
     const work = async () => {
-      const changed = await suggestChecks(project)
+      const { result: changed, readBy: reader } = await suggestChecks(project)
+      readBy = reader
       found = changed.done_checks.length - project.done_checks.length
       return changed
     }
     if (await update(work, true)) {
       setNote(
         found > 0
-          ? 'AI suggested checks in “Done when”. They do not count until you accept them.'
+          ? `AI suggested checks in “Done when”${readBy && ` (read by ${readBy})`}. They do not count until you accept them.`
           : 'AI gave no check we could use. You can write them yourself.',
       )
     }
+    countCalls()
   }
 
   /** AI only adds warnings. The points stay as they are, and the user can go on working. */
@@ -255,17 +263,19 @@ export function App({ shared, onInvited }: Props) {
     const number = ++lookNumber.current
     setAiCheck({ state: 'reading', problem: '' })
     try {
-      const found = await findMistakes(start)
+      const { result: found, readBy } = await findMistakes(start)
       if (number !== lookNumber.current) return // a new brief was started in the meantime
       const mistake_check = { ...found.mistake_check, current: false }
       if (latest.current === start) await keep(found)
       else if (latest.current) await keep({ ...latest.current, mistake_check })
       // Undo takes back a change of the brief, not this check.
       setPrevious((old) => old && { ...old, mistake_check })
-      setAiCheck(NO_AI_CHECK)
+      setAiCheck({ ...NO_AI_CHECK, readBy })
     } catch (error) {
       if (number !== lookNumber.current) return
       setAiCheck({ state: 'failed', problem: error instanceof Error ? error.message : 'Something went wrong.' })
+    } finally {
+      countCalls()
     }
   }
 
@@ -380,7 +390,6 @@ export function App({ shared, onInvited }: Props) {
     const withAI = mode === 'ai'
     let aiProblem = ''
     let aiNote = ''
-    let analysed: Project | null = null
     if (busy.current) return
     forgetAiCheck()
     setAiReading(withAI)
@@ -393,9 +402,8 @@ export function App({ shared, onInvited }: Props) {
         return found
       }
       try {
-        const result = await analyse(empty)
-        aiNote = noteAbout(result)
-        analysed = result.project
+        const { result, readBy } = await analyse(empty)
+        aiNote = noteAbout(result, readBy)
         return result.project
       } catch (error) {
         // AI is a helper, so the user can always go on without it.
@@ -404,13 +412,12 @@ export function App({ shared, onInvited }: Props) {
       }
     })
     setAiReading(false)
+    if (withAI) countCalls()
     if (!started) return
     setUnopened('none')
     usedBlank()
     setStep('Review')
     setNote(aiNote)
-    // Once after the analysis. After that, only when the user presses Recheck.
-    if (analysed && !isShared) void checkWithAI(analysed)
     if (aiProblem) {
       setProblem(`${aiProblem} Our rules looked for points instead. They can miss some, so add those by hand, or try AI again in 1 Home.`)
     }
@@ -522,6 +529,7 @@ export function App({ shared, onInvited }: Props) {
             aiName={aiName}
             onChange={change}
             aiCheck={aiCheck}
+            aiUsage={aiUsage(health)}
             onRecheck={() => void checkWithAI(project)}
             onAsk={(target) => void askClient(target)}
             onNote={addNote}
@@ -566,7 +574,7 @@ export function App({ shared, onInvited }: Props) {
           </footer>
         )}
       </fieldset>
-      <Assistant project={project} health={health} onGo={(next) => choose(hasPoints ? next : 'Home')} />
+      <Assistant project={project} health={health} onAIUsed={countCalls} onGo={(next) => choose(hasPoints ? next : 'Home')} />
     </>
   )
   if (isShared) return page

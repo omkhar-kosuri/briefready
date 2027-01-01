@@ -6,7 +6,12 @@ import '@fontsource-variable/figtree'
 import './styles/tokens.css'
 import './styles/app.css'
 
-createRoot(document.getElementById('root')!).render(
+// The page scrolls inside this element, so the keyboard must start there. Tab still goes to the first link.
+const root = document.getElementById('root')!
+root.tabIndex = -1
+root.focus({ preventScroll: true })
+
+createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
       <Site />

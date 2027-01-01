@@ -115,7 +115,7 @@ test('selected words become the quote', async ({ page }) => {
   await page.goto('/brief')
   await page.getByRole('button', { name: 'Video reel' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
-  await expect(page.locator('.counts')).toContainText('4 Missing')
+  await expect(page.locator('.counts')).toContainText('1 Unclear3 Missing')
   await show(page, 'Request')
   await page.getByRole('button', { name: 'Add selected words' }).click()
   await expect(page.getByText('Select some words in the request first.')).toBeVisible()

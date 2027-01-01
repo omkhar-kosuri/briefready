@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 
 /** When the focused button has disappeared, go on from the heading instead of the top of the page. */
 export function keepFocus() {
-  if (document.activeElement && document.activeElement !== document.body) return
+  const active = document.activeElement
+  if (active && active !== document.body && active.id !== 'root') return
   document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
 }
 
@@ -15,4 +16,11 @@ export function useFocusBack(editing: boolean) {
     wasEditing.current = editing
   }, [editing])
   return button
+}
+
+/** The page scrolls above the bottom bar when there is one, and as a whole when there is none. */
+export function scrollToTop() {
+  document.documentElement.scrollTop = 0
+  const page = document.getElementById('root')
+  if (page) page.scrollTop = 0
 }

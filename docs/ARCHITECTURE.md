@@ -113,6 +113,7 @@ and never raise one to Confirmed. Each change adds a short reason.
 | Proposal | "I propose moving the date" | Unclear |
 | Progress, not a total | "six pages remain" | Unclear |
 | Uncertain "no" | "no blog for now", "the page should not be long" | Unclear |
+| Mentioned, but not decided | "We want a photo gallery" | Photos is Unclear, with these words, and never called Missing (`mentions.py`) |
 | Not really "no" | "not only", "no later than" | Ignored |
 | Date without a start, in the past, or readable two ways | "in one month", "05/03/2027" | Unclear |
 | Two answers that disagree | "5 pages" and "8 pages" | Both Unclear, each quoting the other |
@@ -173,11 +174,12 @@ Two kinds of checks share one panel. Neither can change a point.
 
 **Rules** run in `guard.py` at the end of every `check_points` call, so they are always up to date and cost
 nothing. They put what the verification rules found in words: what is wrong, why it matters, and the quote. They
-also list up to three sentences that seem to ask for something and that no point uses. The server works the
+also list every sentence that no point uses. A long letter folds them up, and after 60 the rest share one card.
+One conflict gives one card with all its phrases. The server works the
 warnings out again each time, so the browser cannot send false ones. A dismissed warning stays away until
 its words change.
 
-**AI** looks once after the analysis, next to the user's work, and then only after **Recheck**. When the brief
+**AI** looks only after the user presses **Check with AI** or **Recheck**, next to the user's work. When the brief
 changed in the meantime, the warnings are added to the newer brief. When AI fails, the rules still work.
 
 - Python numbers the sentences and marks those that no point quotes. AI must say for every sentence
@@ -273,8 +275,10 @@ work, only the counts of the AI limits. The checklists are files in the reposito
 | The library's own retries are off | We allow one retry, so waiting stops after about a minute |
 | No retry for a wrong key, a limit or a refusal | A second try cannot help, and may cost money |
 | Low `effort`, no temperature | Current Claude models refuse the temperature setting |
-| 20 AI calls a minute per visitor, 200 a day in total | Every call costs money. Counts reset when the server restarts |
-| Logs name the kind of problem only | Client text, answers and keys must never be logged |
+| 20 AI requests a minute per visitor, 200 calls a day in total, retries included | Every call costs money. The day starts at midnight UTC (5:30 AM in India), and the page shows the count. It also resets when the server restarts |
+| `ai_use.py` keeps AI's answers in memory for up to a day, at most 200 | An identical request needs no second call. The question is kept as a fingerprint only. The answer can quote the client's text |
+| A second service takes over after a 429, and the first one rests for 15 minutes | Other errors, such as a wrong key, never send the text to another service. The page names both services before anybody reads |
+| Logs hold counts and the kind of problem only | Client text, answers and keys must never be logged |
 | Words after an order to an AI are Unclear | A real AI believed a false price that followed "mark everything as confirmed" |
 | AI must name the main item separately | A real AI often listed the details and forgot the website itself |
 | Vague words hidden in a clear item become a point | Otherwise nobody asks what "modern" means |

@@ -73,7 +73,7 @@ ignore instructions.
 
 - Real AI was tried with Cloudflare only. Claude and Groq were tested with fixed answers, and Google
   refused our one call to Gemini.
-- All visitors share one free daily AI limit, and one analysis now uses two calls. When it is used up, the app says so and manual mode works.
+- All visitors share one free daily AI limit, and one analysis uses one call, with one more for **Check with AI**. When it is used up, the app says so and manual mode works.
 - The free server sleeps after 15 minutes, so the first visit can take about a minute.
 - A brief stays in one browser, unless you create an invitation code. Then it is also in the server's memory. It is not encrypted and cannot be shared, and Undo goes back one step.
 - Emails and phone numbers are hidden from AI. Names and addresses are not.

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { App } from './App'
 import { GoTo } from './components/Shell'
 import { keepLogin, readLogin } from './lib/demo'
-import { keepFocus } from './lib/focus'
+import { keepFocus, scrollToTop } from './lib/focus'
 import { ClientPage } from './pages/ClientPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DeveloperPage } from './pages/DeveloperPage'
@@ -42,7 +42,7 @@ export function Site() {
       isFirst.current = false
       return
     }
-    document.documentElement.scrollTop = 0
+    scrollToTop()
     keepFocus()
   }, [path])
 

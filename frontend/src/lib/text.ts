@@ -1,4 +1,4 @@
-import type { Brief, BriefLine, ProjectType, QuestionSet } from './types'
+import type { Brief, BriefLine, Point, ProjectType, QuestionSet } from './types'
 
 export const KIND_NAMES: Record<ProjectType, string> = { website: 'Website', video: 'Video', general: 'Something else' }
 
@@ -102,3 +102,10 @@ export function checklistText(brief: Brief): string {
 }
 
 export const openPoints = (count: number) => `${count} open ${count === 1 ? 'point' : 'points'}`
+
+// The server gives this reason when a topic comes up in the request, but nothing was decided.
+const MENTIONED = 'The request mentions this, but'
+
+/** Our rules added this point only so that it is not called Missing. */
+export const isOnlyMentioned = ({ status, evidence, reasons, reviewed_by_user }: Point) =>
+  status === 'unclear' && evidence?.source === 'request' && !reviewed_by_user && reasons.some((reason) => reason.startsWith(MENTIONED))

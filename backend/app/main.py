@@ -224,7 +224,7 @@ def create_app(
         if project.mistake_check.current:
             return project
         used = allow_ai(request)
-        looked = find_mistakes(project, used)
+        looked = check_points(find_mistakes(project, used))
         say_who_read(response, used)
         return looked
 

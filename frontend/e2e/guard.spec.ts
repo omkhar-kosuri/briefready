@@ -17,13 +17,20 @@ test('rule checks follow every change, without AI', async ({ page }) => {
   await press(page, /^Dismiss: Visual style/)
   await expect(warnings(page)).toHaveCount(2)
   await show(page, 'Points')
+  await press(page, 'Remove Ordering')
   await press(page, 'Remove Deadline')
+  // The request still says "in one month", so the deadline is not called Missing.
+  await expect(page.getByLabel('Points').getByText('The request mentions this, but')).toBeVisible()
   await show(page, 'BriefGuard')
-  await expect(warnings(page)).toHaveCount(1)
+  await expect(warnings(page)).toHaveCount(2)
+  await expect(warnings(page).filter({ hasText: 'No point uses this sentence.' })).toContainText('“Maybe online orders.”')
   await page.reload()
   await show(page, 'BriefGuard')
-  await expect(warnings(page)).toHaveCount(1)
+  await expect(warnings(page)).toHaveCount(2)
   await expect(page.locator('.counts')).toContainText('2 Confirmed2 Unclear')
+  await show(page, 'Points')
+  await press(page, 'Deadline is not needed')
+  await expect(page.locator('.counts')).toContainText('2 Confirmed1 Unclear')
 })
 
 test('Ask client starts the questions with that point', async ({ page }) => {
@@ -55,8 +62,13 @@ test('no online payment and Razorpay is shown as a conflict', async ({ page }) =
   await addPoint(page, { words: 'No online payments', about: 'Online payment', notWanted: true, confirmed: true })
   await addPoint(page, { words: 'Customers should pay through Razorpay', name: 'Razorpay', confirmed: true })
   await show(page, 'BriefGuard')
-  await expect(warnings(page).filter({ hasText: 'This disagrees with' })).toHaveCount(2)
-  await expect(page.locator('.counts')).toContainText('0 Confirmed2 Unclear')
+  await expect(warnings(page).filter({ hasText: 'Conflicting phrases' })).toHaveCount(1)
+  const card = warnings(page).filter({ hasText: 'Conflicting phrases' })
+  await expect(card.locator('blockquote')).toHaveText(['“No online payments”', '“Customers should pay through Razorpay”'])
+  await show(page, 'Request')
+  await expect(page.getByText('2 conflicting phrases underlined in red')).toBeVisible()
+  await expect(page.locator('.request-text + details')).not.toContainText('vague')
+  await expect(page.locator('.counts')).toContainText('0 Confirmed3 Unclear')
 })
 
 test.describe('with fixed AI answers', () => {
@@ -76,13 +88,17 @@ test.describe('with fixed AI answers', () => {
     await show(page, 'BriefGuard')
   }
 
-  test('AI looks once after the analysis, then only after Recheck', async ({ page }) => {
+  test('AI looks only when the user presses the button', async ({ page }) => {
     let looks = 0
     page.on('request', (request) => void (looks += Number(request.url().endsWith('/api/mistakes'))))
     await press(page, 'Bakery website')
     await press(page, 'Analyse with BriefGuard')
     await show(page, 'BriefGuard')
-    await expect(guard(page)).toContainText('Rules and AI have checked this version.')
+    await expect(guard(page)).toContainText('AI has not checked this brief.')
+    expect(looks).toBe(0)
+    await press(page, 'Check with AI')
+    await expect(guard(page)).toContainText('Rules and AI have checked this version. Read by Claude by Anthropic.')
+    await expect(guard(page)).toContainText(/AI calls used today: \d+ of 200/)
     await expect(page.getByRole('button', { name: 'Recheck' })).toBeDisabled()
     await show(page, 'Points')
     await press(page, 'Remove Menu page')

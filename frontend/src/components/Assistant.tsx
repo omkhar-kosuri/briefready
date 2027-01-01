@@ -4,7 +4,7 @@ import type { ChatMessage, Project } from '../lib/types'
 import { Icon, Shield } from './Icon'
 import type { Step } from './Steps'
 
-type Entry = ChatMessage & { from?: 'AI' | 'Rules'; goTo?: Step | '' }
+type Entry = ChatMessage & { from?: 'AI' | 'Rules'; goTo?: Step | ''; readBy?: string }
 
 const HOW =
   'Paste your client’s message in 1 Home and press “Analyse with BriefGuard”. In 2 Review you see what is clear, unclear and missing, with the client’s words as proof. In 3 Ask you get short questions to send. 4 Brief is the finished document.'
@@ -14,10 +14,11 @@ type Props = {
   project: Project | null
   health: Health | 'checking' | 'offline'
   onGo: (step: Step) => void
+  onAIUsed: () => void
 }
 
 /** A chat in the corner. It explains and suggests, and never changes the brief. */
-export function Assistant({ project, health, onGo }: Props) {
+export function Assistant({ project, health, onGo, onAIUsed }: Props) {
   const [isOpen, setIsOpen] = useState(false)
   const [entries, setEntries] = useState<Entry[]>([])
   const [text, setText] = useState('')
@@ -65,10 +66,11 @@ export function Assistant({ project, health, onGo }: Props) {
     setText('')
     const messages = [...entries, { role: 'user' as const, text: question }].slice(-MAX_SENT).map(({ role, text }) => ({ role, text }))
     const worked = await answerWith(question, async () => {
-      const found = await askAssistant(project, messages)
-      return { role: 'assistant', text: found.text, from: found.refused ? 'Rules' : 'AI', goTo: found.go_to }
+      const { result: found, readBy } = await askAssistant(project, messages)
+      return { role: 'assistant', text: found.text, from: found.refused ? 'Rules' : 'AI', goTo: found.go_to, readBy }
     })
     if (!worked) setText(question)
+    onAIUsed()
   }
 
   /** These answers need no AI, so they also work when AI is off or busy. */
@@ -135,7 +137,7 @@ export function Assistant({ project, health, onGo }: Props) {
                 <Icon name="arrow" />
               </button>
             )}
-            {entry.from && <p className="small">{entry.from === 'AI' ? 'AI answer' : 'From our rules, not AI'}</p>}
+            {entry.from && <p className="small">{entry.from === 'AI' ? `AI answer${entry.readBy ? ` from ${entry.readBy}` : ''}` : 'From our rules, not AI'}</p>}
           </div>
         ))}
         {isWriting && <p className="bubble typing">Writing…</p>}
@@ -172,7 +174,7 @@ export function Assistant({ project, health, onGo }: Props) {
       </form>
       {ai && (
         <p className="small privacy">
-          {ai.ai_name} reads this chat{project ? ' and your brief' : ''}. We hide the emails and phone numbers we recognise. {ai.ai_warning}
+          {ai.ai_name} reads this chat{project ? ' and your brief' : ''}. We hide the emails and phone numbers we recognise. Our server keeps the answer in memory for up to a day. {ai.ai_warning}
         </p>
       )}
     </section>

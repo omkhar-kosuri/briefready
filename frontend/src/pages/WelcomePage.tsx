@@ -51,7 +51,7 @@ export function WelcomePage({ message }: { message: string }) {
           </section>
         </div>
       </div>
-      <Assistant project={null} health={health} onGo={() => goTo('/brief')} />
+      <Assistant project={null} health={health} onAIUsed={() => void getHealth().then(setHealth).catch(() => {})} onGo={() => goTo('/brief')} />
     </Shell>
   )
 }

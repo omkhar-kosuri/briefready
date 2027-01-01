@@ -31,7 +31,7 @@ Without the client's words or reply, a point is never Confirmed.
 |---|---|
 | The four steps, the rules, questions, Reply Codes, editing, copying and saving | Live and tested |
 | Finding points with AI | Works on the live site, with Cloudflare's free plan. It can miss points, so check its answer. All visitors share the free daily limit |
-| Finding points without AI | Our rules find vague words and short, plain wishes. Used when AI is busy, or with **Analyse without AI**. They miss much of what AI finds |
+| Finding points without AI | Our rules find vague words and short, plain wishes. Used when AI is busy, or with **Analyse without AI**. They miss much of what AI finds, but BriefGuard lists every sentence that no point uses |
 | Comparison with a plain chatbot on 20 requests | Run once. Unclear points called Confirmed: BriefReady 7 of 31, chatbot 24 of 31. But BriefReady missed 7 of 78 points, the chatbot 1. See [Testing](docs/TESTING.md#evaluation-on-20-requests) |
 
 ## Try the bakery example
@@ -142,6 +142,8 @@ chatbot would do, and `--ai --run` to run it. That makes 40 or more calls with t
 | `LLM_MODEL` | The model name, for example `@cf/openai/gpt-oss-120b` for Cloudflare, `gemini-helium` for Gemini, `openai/gpt-oss-120b` for Groq or `claude-opus-5-6` for Claude |
 | `LLM_API_KEY` | The secret key. It stays on the server |
 | `LLM_ACCOUNT_ID` | Your Cloudflare account ID. Only needed for Cloudflare |
+| `LLM2_PROVIDER`, `LLM2_API_KEY` | Optional: a second AI service, for example `groq`. It reads the text only when the first one answers that its limit is reached (429). The app then names both services |
+| `LLM2_MODEL`, `LLM2_ACCOUNT_ID` | Optional. The model can stay blank for `groq`, `gemini` and `cloudflare`. The account ID is only for Cloudflare |
 | `PORT` | Port used inside Docker (8000 if not set) |
 
 All are optional. AI is on only when the first three are filled in, and the account ID for Cloudflare.
@@ -183,8 +185,8 @@ More limits, the fixes we made and what comes next: [Fixes, limits and roadmap](
 - **What Changed:** in **4 Brief**, the old value, the new value, and the reply or edit that caused it.
 - **Done when:** in **4 Brief**, one sentence under each confirmed item that says how to test it. You
   write it, or AI suggests it. A suggestion counts only after you accept it.
-- **BriefGuard:** in **2 Review**, a fold-out panel next to the points. Rules check after every change. AI looks once
-  after the analysis, and again only when you press **Recheck**. Each warning says what is wrong, why it
+- **BriefGuard:** in **2 Review**, a fold-out panel next to the points. Rules check after every change. AI looks
+  only when you press **Check with AI** or **Recheck**. Each warning says what is wrong, why it
   matters and what the client wrote. **Ask client**, **Fix** and **Dismiss** leave the choice to you.
 
 ## Vague words, clear message and assistant

@@ -67,11 +67,13 @@ def kind_of(reason: str, point: Point) -> str:
 def unused_sentences(project: Project) -> list[RuleWarning]:
     """Every sentence that no point uses, also greetings, because only a person can say that it holds no wish."""
     request = project.original_request
+    check = project.mistake_check
+    told_by_ai = [each.quote for each in check.warnings + check.ignored if each.kind == "missed"]
     unused = []
     place = 0
     for sentence in SENTENCE_END.split(request.strip()):
         place = max(request.find(sentence, place), 0)
-        if re.search(r"\w", sentence) and not is_covered(sentence, project) and not uses(sentence, project):
+        if re.search(r"\w", sentence) and not is_covered(sentence, project) and not uses(sentence, project) and not any(quote in sentence for quote in told_by_ai):
             unused.append((place, sentence))
         place += len(sentence)
     if len(unused) > MAX_UNUSED:

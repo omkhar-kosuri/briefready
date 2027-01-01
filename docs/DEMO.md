@@ -14,7 +14,8 @@ About 3 minutes. **Say** is what you say, **Do** is what you click. Use your own
 4. In the main window, press **Delete my data**, so you start clean.
 5. Make the text bigger with Ctrl and +. Close tabs and notifications that others should not see.
 
-Each analysis uses two calls of the free daily AI limit, so practise a few times, not fifty.
+Each analysis uses one call of the free daily AI limit, and **Check with AI** one more. The page shows how many were used.
+The same request again uses none, until the server restarts.
 
 ## The demo
 

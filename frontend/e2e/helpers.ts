@@ -41,8 +41,8 @@ export async function reply(page: Page, text: string) {
 }
 
 export async function noSidewaysScroll(page: Page) {
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  const extra = await page.evaluate(() =>
+    [document.documentElement, document.getElementById('root')!].reduce((sum, each) => sum + each.scrollWidth - each.clientWidth, 0),
   )
   expect(extra).toBe(0)
 }

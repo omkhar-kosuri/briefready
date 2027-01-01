@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { show } from './helpers'
+import { noSidewaysScroll, show } from './helpers'
 
 // These tests use the real app and adapter with fixed answers in place of Claude.
 test.skip(Boolean(process.env.PUBLIC_URL), 'The public site has no fixed answers.')
@@ -20,10 +20,7 @@ test('rules correct the AI, say why, and every quote can be shown', async ({ pag
   await expect(page.getByText('Online payment (not wanted)')).toBeVisible()
   await page.getByRole('button', { name: '“Maybe online orders”' }).click()
   await expect(page.locator('mark')).toHaveText('Maybe online orders')
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(extra).toBe(0)
+  await noSidewaysScroll(page)
 })
 
 test('when AI fails, the app says so and uses our rules', async ({ page }) => {
@@ -36,4 +33,21 @@ test('when AI fails, the app says so and uses our rules', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add point' })).toBeVisible()
   await show(page, 'Request')
   await expect(page.locator('.request-text')).toHaveText('AI must fail. We need a website.')
+})
+
+test('the page says who read the text and how many calls were used, and keeps identical answers', async ({ page }) => {
+  const used = async () => Number(/today: (\d+) of 200/.exec(await page.getByText(/AI calls used today/).first().innerText())?.[1] ?? NaN)
+  await page.getByLabel('Client’s request').fill(`Need a bakery website. Must have a menu page. ${test.info().testId}`)
+  const before = await used()
+  await page.getByRole('button', { name: 'Analyse with BriefGuard' }).click()
+  await expect(page.getByText(/read by Claude by Anthropic/)).toBeVisible()
+  await page.getByRole('button', { name: '1 Home' }).click()
+  // Other tests may use the same server, so the number is only known to grow.
+  await expect.poll(used).toBeGreaterThan(before)
+  const posts: string[] = []
+  page.on('response', (response) => void (response.url().endsWith('/api/analyse') && posts.push(response.headers()['x-ai-read-by'] ?? '')))
+  page.on('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Analyse with BriefGuard' }).click()
+  await expect(page.getByText(/read by Claude by Anthropic/)).toBeVisible()
+  expect(posts).toEqual(['Claude by Anthropic'])
 })

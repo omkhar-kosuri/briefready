@@ -135,9 +135,18 @@ summary {
   font-weight: 700;
 }
 
-html {
-  /* Room for the bar with the Next button, so that it never covers what has the focus. */
-  scroll-padding-bottom: 5rem;
+/* The page ends above the bottom bar and scrolls there, so the bar can never cover anything. */
+#root:has(.next-bar, .assistant-corner) {
+  height: calc(100dvh - var(--bar));
+  overflow-y: auto;
+}
+
+#root:focus {
+  outline: none;
+}
+
+#root:has(.next-bar, .assistant-corner) .with-menu {
+  min-height: 100%;
 }
 
 .width {
@@ -568,13 +577,16 @@ blockquote {
 }
 
 /* The Next button */
-.next-bar {
-  position: sticky;
+.next-bar,
+body:not(:has(.next-bar)) .assistant-corner {
+  position: fixed;
   z-index: 1;
-  bottom: 0;
+  inset: auto 0 0;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  padding-block: var(--space-1);
+  height: var(--bar);
+  padding-inline: max(var(--space-2), calc((100vw - var(--page-width)) / 2 + var(--space-2)));
   border-top: 1px solid var(--grey);
   background: var(--white);
 }
@@ -942,6 +954,11 @@ blockquote {
 }
 
 @media print {
+  #root:has(.next-bar, .assistant-corner) {
+    height: auto;
+    overflow: visible;
+  }
+
   .frame {
     display: block;
   }
@@ -1444,22 +1461,15 @@ body:has(.welcome, .join) {
 }
 
 /* The assistant */
-.assistant-corner {
-  position: fixed;
-  z-index: 2;
-  right: var(--space-2);
-  bottom: var(--space-1);
-}
-
 /* With a Next button at the right, the assistant stands at the left of the same bar. */
 body:has(.next-bar) .assistant-corner {
-  right: auto;
+  position: fixed;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  height: var(--bar);
   left: max(var(--space-2), calc((100vw - var(--page-width)) / 2 + var(--space-2)));
-}
-
-/* Room at the end of the page, so that the button covers nothing there. */
-main:has(.assistant-corner) {
-  padding-bottom: 4.5rem;
 }
 
 .assistant-button {
@@ -1616,11 +1626,6 @@ main:has(.assistant-corner) {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-
-  body:has(.welcome) .assistant-corner {
-    right: var(--space-1);
-    bottom: var(--space-1);
   }
 
   .quick {

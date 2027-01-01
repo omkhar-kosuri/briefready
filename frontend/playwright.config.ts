@@ -16,7 +16,7 @@ const server = (app: string, port: number) => ({
   command: `"${python}" -m uvicorn ${app} --app-dir ../backend --port ${port}`,
   url: `http://127.0.0.1:${port}/api/health`,
   // Blank settings make the tests behave the same on every computer.
-  env: { LLM_PROVIDER: '', LLM_MODEL: '', LLM_API_KEY: '' },
+  env: { LLM_PROVIDER: '', LLM_MODEL: '', LLM_API_KEY: '', LLM2_PROVIDER: '', LLM2_API_KEY: '' },
 })
 
 export default defineConfig({

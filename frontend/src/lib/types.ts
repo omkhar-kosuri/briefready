@@ -90,6 +90,8 @@ export type RuleWarning = {
   what: string
   why: string
   quote: string
+  /** The other phrases of a conflict. */
+  others: string[]
 }
 
 /** The user's note that somebody approved one version of the brief. */

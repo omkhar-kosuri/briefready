@@ -56,4 +56,6 @@ export function VagueList({ words }: { words: VagueWord[] }) {
   )
 }
 
+/** Two clear phrases that disagree are not vague. */
+export const conflictCount = (count: number) => `${count} conflicting phrases`
 export const vagueCount = (count: number) => `${count} vague ${count === 1 ? 'word' : 'words'}`

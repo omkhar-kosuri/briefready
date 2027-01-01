@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { readSelection } from '../lib/text'
-import { useVagueWords, withUnclear } from '../lib/vague'
+import { isOnlyMentioned, readSelection } from '../lib/text'
+import { conflictWords, useVagueWords, withUnclear } from '../lib/vague'
 import type { ChecklistItem, Point, Project } from '../lib/types'
 import { AddPoint } from './AddPoint'
 import { ClearText } from './ClearText'
@@ -10,7 +10,7 @@ import { Shield } from './Icon'
 import { NextQuestions } from './NextQuestions'
 import { PointRow } from './PointRow'
 import { StepHeading } from './StepHeading'
-import { MarkedText, VagueList, vagueCount } from './Vague'
+import { MarkedText, VagueList, conflictCount, vagueCount } from './Vague'
 
 type Props = {
   project: Project
@@ -18,6 +18,7 @@ type Props = {
   /** Empty when AI is not set up. */
   aiName: string
   aiCheck: AiCheck
+  aiUsage: string
   onChange: (change: Partial<Project>) => void
   onRecheck: () => void
   onAsk: (target: Target) => void
@@ -28,14 +29,14 @@ type Props = {
 const TABS = ['Request', 'Points', 'BriefGuard'] as const
 type Tab = (typeof TABS)[number]
 
-export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRecheck, onAsk, onNote, onQuestions }: Props) {
+export function ReviewStep({ project, checklist, aiName, aiCheck, aiUsage, onChange, onRecheck, onAsk, onNote, onQuestions }: Props) {
   const { points, original_request: request, not_needed } = project
   const requestRef = useRef<HTMLParagraphElement>(null)
   const backRef = useRef<HTMLButtonElement>(null)
   const [selectedId, setSelectedId] = useState('')
   // On a small screen only one of the three parts is shown.
   const [tab, setTab] = useState<Tab>('Points')
-  const [adding, setAdding] = useState(!points.some((point) => point.evidence))
+  const [adding, setAdding] = useState(!points.some((point) => point.evidence && !isOnlyMentioned(point)))
   // A new number opens the form again with other words.
   const [form, setForm] = useState<{ number: number; quote: string; start: number | null; focus: boolean }>({
     number: 0, quote: '', start: null, focus: false,
@@ -49,7 +50,10 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
       ? { start: selected.start, end: selected.end }
       : null
   const found = useVagueWords(request)
+  const conflicts = conflictWords(points)
   const vague = withUnclear(found.words, points)
+  const marked = [...vague, ...conflicts].sort((a, b) => a.start - b.start)
+  const counts = [vague.length > 0 && vagueCount(vague.length), conflicts.length > 0 && conflictCount(conflicts.length)]
 
   // In a long request, bring the highlighted words into view.
   useEffect(() => {
@@ -58,7 +62,7 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
 
   const isRequired = (point: Point) => checklist.some((item) => item.key === point.key && item.required)
   const unused = checklist.filter(
-    (item) => !points.some((point) => point.key === item.key && point.status !== 'missing'),
+    (item) => !points.some((point) => point.key === item.key && point.status !== 'missing' && !isOnlyMentioned(point)),
   )
   const optional = checklist.filter((item) => !item.required && !points.some((point) => point.key === item.key))
   const open = points.filter((point) => point.status !== 'confirmed')
@@ -129,7 +133,7 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
       key={point.id}
       point={point}
       selected={point.id === selectedId}
-      canRemove={point.status !== 'missing' || !isRequired(point)}
+      canRemove={(point.status !== 'missing' && !isOnlyMentioned(point)) || !isRequired(point)}
       onSelect={() => select(point)}
       onRemove={() => onChange({ points: points.filter((each) => each.id !== point.id) })}
       onConfirm={() =>
@@ -222,14 +226,14 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
             <section className="panel stack" aria-labelledby="original-title">
               <h2 id="original-title">Client’s request</h2>
               <p ref={requestRef} className="request-text">
-                <MarkedText text={request} words={vague} quote={quote} />
+                <MarkedText text={request} words={marked} quote={quote} />
               </p>
-              {vague.length > 0 && (
+              {marked.length > 0 && (
                 <details>
                   <summary>
-                    <span className="vague-sign">{vagueCount(vague.length)}</span> underlined in red
+                    <span className="vague-sign">{counts.filter(Boolean).join(' and ')}</span> underlined in red
                   </summary>
-                  <VagueList words={vague} />
+                  <VagueList words={marked} />
                 </details>
               )}
               {quote && (
@@ -258,6 +262,7 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
                 project={project}
                 aiName={aiName}
                 aiCheck={aiCheck}
+                aiUsage={aiUsage}
                 onRecheck={onRecheck}
                 onAsk={onAsk}
                 onFix={startFix}
