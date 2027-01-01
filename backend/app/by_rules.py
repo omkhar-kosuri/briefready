@@ -65,7 +65,7 @@ def find_by_rules(project: Project) -> Project:
         if status == "confirmed" and order_to_ai(text, start):
             return
         item = find_item(project.project_type, key) if key != "custom" else None
-        if item is None or (key in used and key not in ("payment", "ordering")):
+        if item is None or (key in used and key not in ("payment", "ordering", "deadline", "page_count")):
             key = "custom"
         used.add(key)
         name = item.title if item and key != "custom" else title[:1].upper() + title[1:]

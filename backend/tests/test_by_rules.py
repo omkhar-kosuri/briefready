@@ -107,3 +107,11 @@ def test_a_part_of_the_site_stays_a_feature():
 def test_not_only_keeps_the_sure_half():
     assert found("Add not only a map but maybe a blog.") == {
         ("confirmed", False, "custom", "a map"), ("unclear", False, "custom", "maybe a blog")}
+
+
+def test_two_different_dates_or_page_counts_are_a_conflict():
+    project = find_by_rules(Project(
+        original_request="It must be ready by 10 March. Please finish it by 5 March. We need 4 pages. We need 7 pages.", project_type="website"))
+    assert [(each.key, each.status) for each in project.points[:4]] == [
+        ("deadline", "unclear"), ("deadline", "unclear"), ("page_count", "unclear"), ("page_count", "unclear")]
+    assert [each.kind for each in project.rule_warnings] == ["conflict", "conflict"]

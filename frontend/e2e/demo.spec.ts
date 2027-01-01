@@ -63,10 +63,10 @@ test('a client answers on their login, and the developer sees it with the conseq
 test('every client has a dashboard of their own', async ({ page }) => {
   await page.goto('/login')
   await button(page, 'Sign in as the developer').click()
-  await expect(page.getByLabel('Clients').getByRole('heading')).toHaveText(['Bright Maths Club', 'Sunrise Bakery', 'Pulse Gym'])
+  await expect(page.getByLabel('Clients').getByRole('heading')).toHaveText(['Bright Maths Club', 'Sunrise Bakery', 'Pulse Gym', 'Lotus Sarees', 'Nila & Arjun', 'Smile Dental Clinic'])
   await expect(page.getByText('bakery website in one month')).toHaveCount(0)
   await button(page, /^Waiting for client/).click()
-  await expect(page.getByLabel('Clients').getByRole('heading')).toHaveText(['Sunrise Bakery', 'Pulse Gym'])
+  await expect(page.getByLabel('Clients').getByRole('heading')).toHaveText(['Sunrise Bakery', 'Pulse Gym', 'Lotus Sarees', 'Nila & Arjun'])
   await page.getByRole('link', { name: 'Open Pulse Gym' }).click()
   await expect(page.locator('.request-text')).toContainText('cinematic reel')
   await expect(page.locator('main')).not.toContainText('bakery')
@@ -137,7 +137,7 @@ test('a client writes a request with the code NEW, and the freelancer asks about
 })
 
 test('every code to try opens its own example', async ({ page }) => {
-  for (const [code, title] of [['BAKERY', 'Bakery website'], ['GYM', 'Gym reel'], ['MATHS', 'Material for parents'], ['NEW', 'Write your request']]) {
+  for (const [code, title] of [['BAKERY', 'Bakery website'], ['GYM', 'Gym reel'], ['MATHS', 'Material for parents'], ['SAREE', 'Saree shop website'], ['WEDDING', 'Wedding film'], ['CLINIC', 'Clinic website'], ['NEW', 'Write your request']]) {
     await page.goto('/join')
     await button(page, new RegExp(`^${code}`)).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!)

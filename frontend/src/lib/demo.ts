@@ -127,6 +127,9 @@ export const EXAMPLES = [
   { code: 'BAKERY', title: 'Bakery website', text: 'Answer five questions about an unclear request.', client: 'Sunrise Bakery' },
   { code: 'GYM', title: 'Gym video', text: 'Say yes or no to extra work before it is added.', client: 'Pulse Gym' },
   { code: 'MATHS', title: 'Maths club', text: 'Wait for questions, and see what is still open.', client: 'Bright Maths Club' },
+  { code: 'SAREE', title: 'Saree shop', text: 'Clear up two phrases that say different things.', client: 'Lotus Sarees' },
+  { code: 'WEDDING', title: 'Wedding film', text: 'Choose between two dates, and agree on the length.', client: 'Nila & Arjun' },
+  { code: 'CLINIC', title: 'Dental clinic', text: 'See a project where every point is settled.', client: 'Smile Dental Clinic' },
 ]
 
 /** The sign-in code behind one of the short codes. */

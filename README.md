@@ -217,6 +217,9 @@ To try the client's side, type one of these codes after **Continue as Client**:
 | `BAKERY` | Answer five questions about an unclear request |
 | `GYM` | Say yes or no to extra work |
 | `MATHS` | Wait for questions, and see what is still open |
+| `SAREE` | Clear up two phrases that say different things |
+| `WEDDING` | Choose between two dates, and agree on the length |
+| `CLINIC` | See a project where every point is settled |
 
 These codes open made-up projects that belong to your browser only. The address `/developer/mine` shows the
 freelancer's side of the same projects. This is a demo
