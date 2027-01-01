@@ -1,29 +1,18 @@
 """Talks to Claude with Anthropic's official library."""
 
 import logging
-from typing import TypeVar
 
 import anthropic
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
-from ..models import ProjectType
-from .base import AIError, Extraction
-from .prompt import build_prompt
+from .base import TIMEOUT_SECONDS, AIError, Extractor, Shape, TryAgain
 
-TIMEOUT_SECONDS = 30
-ATTEMPTS = 2  # the first try and one retry
 MAX_TOKENS = 16_000
-
-Shape = TypeVar("Shape", bound=BaseModel)
 
 log = logging.getLogger("uvicorn.error")
 
 
-class TryAgain(Exception):
-    """This attempt failed in a way that a second attempt may fix."""
-
-
-class ClaudeExtractor:
+class ClaudeExtractor(Extractor):
     name = "Claude by Anthropic"
 
     def __init__(self, api_key: str, model: str, http_client=None):
@@ -34,22 +23,7 @@ class ClaudeExtractor:
             api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=0, http_client=http_client
         )
 
-    def extract(self, masked_text: str, project_type: ProjectType) -> Extraction:
-        system, message = build_prompt(masked_text, project_type)
-        return self.ask_twice(system, message, Extraction)
-
-    def ask_twice(self, system: str, message: str, shape: type[Shape]) -> Shape:
-        """Ask for an answer in this shape, with one retry. The evaluation uses this too."""
-        user_message = ""
-        for _ in range(ATTEMPTS):
-            try:
-                return self.ask(system, message, shape)
-            except TryAgain as problem:
-                user_message = str(problem)
-        raise AIError(user_message)
-
     def ask(self, system: str, message: str, shape: type[Shape]) -> Shape:
-        """One call. Only the kind of problem is logged, never the text."""
         try:
             response = self.client.messages.parse(
                 model=self.model,

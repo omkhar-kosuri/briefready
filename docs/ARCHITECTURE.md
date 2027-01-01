@@ -8,7 +8,7 @@ flowchart LR
   Browser -- page files --> API
   API --> Dist[Built React files]
   API --> Rules[Rules and checklists]
-  API -- masked text --> Claude[Claude API]
+  API -- masked text --> AI[Groq or Claude]
 ```
 
 | File | Job |
@@ -28,7 +28,7 @@ flowchart LR
 | `backend/app/brief.py` | Builds the brief from confirmed points and adds the user's edits |
 | `backend/app/analyse.py` | Turns AI's answer into checked points |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
-| `backend/app/llm/` | The AI provider: shape, instructions and Claude adapter |
+| `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Groq and Claude |
 | `backend/app/rate_limit.py` | Limits how often AI is used |
 | `frontend/src/App.tsx` | Holds the project and shows the current step |
 | `frontend/src/components/` | Small pieces of the page |
@@ -156,8 +156,8 @@ work, only the counts of the AI limits. The checklists are files in the reposito
 ## How AI is used
 
 1. `masking.py` swaps emails and phone numbers for placeholders such as `[EMAIL_1]`.
-2. `llm/claude.py` sends the masked text to Claude, inside a random tag that marks it as data.
-   Claude gets no tools. It must answer in the shape described in `llm/base.py`.
+2. `llm/groq.py` or `llm/claude.py` sends the masked text to AI, inside a random tag that marks it as data.
+   AI gets no tools. It must answer in the shape described in `llm/base.py`.
 3. `analyse.py` puts the real contacts back into the quotes and uses our own names for
    checklist items.
 4. `check_points` checks that every quote exists. AI cannot report something as Missing,
@@ -165,7 +165,8 @@ work, only the counts of the AI limits. The checklists are files in the reposito
 
 | Decision | Reason |
 |---|---|
-| `llm/base.py` describes a provider | Only `llm/claude.py` knows about Claude, so it can be replaced |
+| `llm/base.py` describes a provider and does the retry | An adapter only makes one call, so adding Groq beside Claude took one new file |
+| Groq answers are limited to 4,096 tokens | The free plan counts question and answer together, 8,000 tokens a minute |
 | The library's own retries are off | We allow one retry, so waiting stops after about a minute |
 | No retry for a wrong key, a limit or a refusal | A second try cannot help, and may cost money |
 | Low `effort`, no temperature | Current Claude models refuse the temperature setting |

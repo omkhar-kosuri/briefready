@@ -1,10 +1,17 @@
 """What every AI provider must offer. The rest of the app uses only this file."""
 
-from typing import Literal, Protocol
+from abc import ABC, abstractmethod
+from typing import Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict
 
 from ..models import Category, ProjectType
+from .prompt import build_prompt
+
+TIMEOUT_SECONDS = 30
+ATTEMPTS = 2  # the first try and one retry
+
+Shape = TypeVar("Shape", bound=BaseModel)
 
 
 class AIModel(BaseModel):
@@ -34,7 +41,29 @@ class AIError(Exception):
     """
 
 
-class Extractor(Protocol):
+class TryAgain(Exception):
+    """This attempt failed in a way that a second attempt may fix."""
+
+
+class Extractor(ABC):
+    """A provider only has to say how one call is made."""
+
     name: str  # shown to users, so they know who reads their text
 
-    def extract(self, masked_text: str, project_type: ProjectType) -> Extraction: ...
+    def extract(self, masked_text: str, project_type: ProjectType) -> Extraction:
+        system, message = build_prompt(masked_text, project_type)
+        return self.ask_twice(system, message, Extraction)
+
+    def ask_twice(self, system: str, message: str, shape: type[Shape]) -> Shape:
+        """Ask for an answer in this shape, with one retry. The evaluation uses this too."""
+        user_message = ""
+        for _ in range(ATTEMPTS):
+            try:
+                return self.ask(system, message, shape)
+            except TryAgain as problem:
+                user_message = str(problem)
+        raise AIError(user_message)
+
+    @abstractmethod
+    def ask(self, system: str, message: str, shape: type[Shape]) -> Shape:
+        """One call. Log only the kind of problem, never the text."""

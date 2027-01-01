@@ -5,15 +5,19 @@ import logging
 from ..config import Settings
 from .base import Extractor
 from .claude import ClaudeExtractor
+from .groq import GroqExtractor
 
 log = logging.getLogger("uvicorn.error")
+
+PROVIDERS = {"anthropic": ClaudeExtractor, "groq": GroqExtractor}
 
 
 def make_extractor(settings: Settings) -> Extractor | None:
     """Return None when AI is not set up. The app then offers manual mode only."""
     if not settings.ai_configured:
         return None
-    if settings.llm_provider.lower() == "anthropic":
-        return ClaudeExtractor(settings.llm_api_key, settings.llm_model)
-    log.warning("LLM_PROVIDER is not known, so AI is off. Use: anthropic")
-    return None
+    provider = PROVIDERS.get(settings.llm_provider.lower())
+    if provider is None:
+        log.warning("LLM_PROVIDER is not known, so AI is off. Use: %s", " or ".join(PROVIDERS))
+        return None
+    return provider(settings.llm_api_key, settings.llm_model)

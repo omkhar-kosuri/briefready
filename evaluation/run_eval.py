@@ -2,7 +2,7 @@
 
     python evaluation/run_eval.py             checks our rules only: no AI, free
     python evaluation/run_eval.py --ai        says what the AI comparison would do and cost
-    python evaluation/run_eval.py --ai --run  runs it: 40 or more paid AI calls
+    python evaluation/run_eval.py --ai --run  runs it: 40 or more AI calls, which may cost money
 
 Both sides use the same model, the same settings and the same scoring. The real answers are
 saved in evaluation/results, including failures.
@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -118,6 +119,10 @@ def find_match(expected: dict, points: list[dict]) -> dict | None:
 # The two sides
 
 
+# Groq's free plan allows only some text per minute. Without a pause, most calls would fail.
+PAUSES = {"groq": 40}
+
+
 def from_project(project: Project) -> list[dict]:
     return [
         found_point(point.title, point.value, point.status, point.evidence.quote if point.evidence else "")
@@ -135,11 +140,13 @@ def ask_chatbot(case: dict, extractor) -> list[dict]:
     return [point.model_dump() for point in answer.points]
 
 
-def compare(cases: list[dict], extractor, report=print) -> list[dict]:
+def compare(cases: list[dict], extractor, report=print, pause: int = 0) -> list[dict]:
     results = []
     for case in cases:
         result = {"id": case["id"], "name": case["name"]}
         for side, ask in (("briefready", ask_briefready), ("chatbot", ask_chatbot)):
+            if results or side == "chatbot":
+                time.sleep(pause)
             try:
                 points = ask(case, extractor)
                 result[side] = {"points": points, "counts": score(case, points)}
@@ -217,11 +224,15 @@ def run_ai(data: dict, really: bool) -> int:
     if extractor is None:
         print("NOT RUN: no AI key is set. Fill in .env as the README explains.")
         return 1
+    pause = PAUSES.get(settings.llm_provider.lower(), 0)
     if not really:
-        print(f"This makes 40 paid calls to {settings.llm_model}, and up to 80 if some must be repeated.")
+        print(f"This makes 40 calls to {settings.llm_model}, and up to 80 if some must be repeated.")
+        print("They cost money, unless your account is on a free plan.")
+        if pause:
+            print(f"It waits {pause} seconds between calls for the free limits: about {40 * pause // 60} minutes.")
         print("Nothing was sent. Add --run to start.")
         return 0
-    results = compare(data["requests"], extractor)
+    results = compare(data["requests"], extractor, pause=pause)
     text = summary(results, settings.llm_model, data["reviewed_by_team"])
     name = f"{datetime.now():%Y-%m-%d-%H%M}-{re.sub(r'[^a-zA-Z0-9.-]', '-', settings.llm_model)}"
     folder = HERE / "results"
@@ -237,7 +248,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Evaluate BriefReady on 20 requests.")
     parser.add_argument("--ai", action="store_true", help="compare with a plain chatbot")
-    parser.add_argument("--run", action="store_true", help="really make the paid AI calls")
+    parser.add_argument("--run", action="store_true", help="really make the AI calls")
     options = parser.parse_args()
     data = json.loads((HERE / "requests.json").read_text(encoding="utf-8"))
     if options.ai:

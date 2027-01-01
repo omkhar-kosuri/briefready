@@ -28,7 +28,7 @@ Without the client's words or reply, a point is never Confirmed.
 | Part | State |
 |---|---|
 | The four steps, the rules, questions, Reply Codes, editing, copying and saving | Live and tested |
-| Finding points with AI | Built and tested with fixed answers. Never tried with real Claude. Off on the live site |
+| Finding points with AI | Built and tested with fixed answers. Never tried with a real key. Off on the live site |
 | Comparison with a plain chatbot on 20 requests | Script ready. Not run, because it needs an API key |
 
 ## Try the bakery example
@@ -48,7 +48,10 @@ Your brief is saved in your browser only. **Delete my data** at the bottom of th
 
 BriefReady works without AI. To add it:
 
-1. Create an API key in the Claude Console and set a spending limit there. API use is paid.
+1. Create an API key. You can choose:
+   - **Groq**, with an open model. It has a free plan: 10 requests a minute and 100 a day for
+     `openai/gpt-oss-120b` on 2027-01-01, shared by all visitors. Stay on the free plan and it costs nothing.
+   - **Claude** by Anthropic. API use is paid, so set a spending limit in the Claude Console first.
 2. Copy `.env.example` to `.env` and fill in the three values. Git ignores `.env`.
 3. Start the server with `--env-file .env` added to the command below.
 4. The first page now shows **Find points with AI**.
@@ -112,15 +115,15 @@ are a draft until the team has reviewed them.
 ```
 
 This checks our rules without AI and is free. Add `--ai` to see what the comparison with a plain
-chatbot would do, and `--ai --run` to run it. That makes 40 or more paid calls with the key in
-`.env` and saves the real answers in `evaluation/results`.
+chatbot would do, and `--ai --run` to run it. That makes 40 or more calls with the key in
+`.env`, which cost money unless your plan is free, and saves the real answers in `evaluation/results`.
 
 ## Environment variables
 
 | Name | Meaning |
 |---|---|
-| `LLM_PROVIDER` | Which AI service to use. Only `anthropic` works now |
-| `LLM_MODEL` | The model name, for example `claude-haiku-5-5` or `claude-opus-5-6` |
+| `LLM_PROVIDER` | Which AI service to use. `groq` or `anthropic` |
+| `LLM_MODEL` | The model name, for example `openai/gpt-oss-120b` for Groq or `claude-opus-5-6` for Claude |
 | `LLM_API_KEY` | The secret key. It stays on the server |
 | `PORT` | Port used inside Docker (8000 if not set) |
 
