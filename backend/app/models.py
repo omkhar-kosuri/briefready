@@ -112,6 +112,18 @@ class MistakeCheck(Model):
     ignored: Annotated[list[MistakeWarning], Field(max_length=50)] = []
 
 
+class RuleWarning(Model):
+    """A warning from our own rules. The server works it out again on every call."""
+
+    id: ShortText
+    kind: Literal["conflict", "date", "vague", "undecided", "order", "unused"]
+    point_id: ShortText  # empty for a sentence that no point uses
+    title: ShortText
+    what: ShortText
+    why: ShortText
+    quote: LongText
+
+
 class PastChange(Model):
     """One line of the "What changed" list. It is only shown: no rule reads it."""
 
@@ -132,6 +144,8 @@ class Project(Model):
     not_needed: Annotated[list[ShortText], Field(max_length=50)] = []
     done_checks: Annotated[list[DoneCheck], Field(max_length=100)] = []
     mistake_check: MistakeCheck = MistakeCheck()
+    rule_warnings: Annotated[list[RuleWarning], Field(max_length=20)] = []
+    dismissed: Annotated[list[ShortText], Field(max_length=100)] = []  # ids of rule warnings
     history: Annotated[list[PastChange], Field(max_length=100)] = []
 
     @field_validator("original_request")

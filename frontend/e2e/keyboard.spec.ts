@@ -48,7 +48,7 @@ test('the whole flow works with the keyboard', async ({ page }) => {
   await press(page, /^Edit: Summary/)
   await page.keyboard.press('Control+A')
   await page.keyboard.type('A bakery website')
-  await press(page, 'Save')
+  await press(page, /^Save$/)
   await expect(page.getByRole('button', { name: /^Edit: Summary/ })).toBeFocused()
 })
 
@@ -62,5 +62,5 @@ test('the focus is never lost when a button disappears', async ({ page }) => {
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Delete my data' }).click()
   await expect(heading(page)).toBeFocused()
-  await expect(heading(page)).toContainText('Clear project briefs')
+  await expect(heading(page)).toContainText('Turn a vague request')
 })

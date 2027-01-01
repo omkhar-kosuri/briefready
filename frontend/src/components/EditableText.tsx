@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useFocusBack } from '../lib/focus'
+import { Icon } from './Icon'
 
 type Props = {
   /** What is being edited, for the label and for screen readers. */
@@ -23,8 +24,8 @@ export function EditableText({ name, text, button = 'Edit', isNote = false, maxL
     return (
       <div className="editable">
         <div>{children}</div>
-        <button type="button" ref={editButton} aria-label={`${button}: ${name}`} onClick={() => setDraft(text)}>
-          {button}
+        <button type="button" className={button === 'Edit' ? 'quiet icon-button' : 'quiet'} ref={editButton} aria-label={`${button}: ${name}`} onClick={() => setDraft(text)}>
+          {button === 'Edit' ? <Icon name="pencil" /> : button}
         </button>
       </div>
     )

@@ -1,6 +1,7 @@
 import { openPoints } from '../lib/text'
 import type { Project, Status } from '../lib/types'
-import { STATUS_WORDS } from './StatusLabel'
+import { Icon } from './Icon'
+import { STATUS_ICONS, STATUS_WORDS } from './StatusLabel'
 
 export function Counts({ project }: { project: Project }) {
   const count = (status: Status) => project.points.filter((point) => point.status === status).length
@@ -9,6 +10,7 @@ export function Counts({ project }: { project: Project }) {
     <p className="counts" role="status">
       {(['confirmed', 'unclear', 'missing'] as const).map((status) => (
         <span key={status} className={`status-label status-${status}`}>
+          <Icon name={STATUS_ICONS[status]} />
           {count(status)} {STATUS_WORDS[status]}
         </span>
       ))}

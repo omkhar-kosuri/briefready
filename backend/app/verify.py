@@ -6,9 +6,10 @@ The order: is the proof real, what do the words mean, do two points disagree, wh
 from . import replies
 from .checklist import add_missing, give_ids
 from .clauses import Spans, find_breaks, plain
-from .conflicts import find_conflicts, merge_repeats
+from .conflicts import DISAGREES, find_conflicts, merge_repeats
 from .done_checks import recheck_done
 from .meaning import check_meaning, order_to_ai, vague_note, warning_elsewhere
+from .guard import add_rule_warnings
 from .mistakes import recheck_mistakes
 from .models import Evidence, Point, Project
 
@@ -20,7 +21,13 @@ def check_points(project: Project) -> Project:
     project = project.model_copy(deep=True)
     text = plain(project.original_request)
     breaks = find_breaks(text)
+    disagreed = []
     for point in project.points:
+        # The other point may be gone by now, so look for disagreements again.
+        reasons = [reason for reason in point.reasons if not reason.startswith(DISAGREES)]
+        if len(reasons) < len(point.reasons) and point.status == "unclear":
+            disagreed.append(point)
+        point.reasons = reasons
         # Without a position, we cannot be sure which of several equal words were meant.
         place_is_known = bool(point.evidence and point.evidence.start is not None)
         check_proof(point, project)
@@ -29,12 +36,16 @@ def check_points(project: Project) -> Project:
     project.points = merge_repeats(project.points)
     for point, reason in find_conflicts(project.points):
         make_unclear(point, reason)
+    for point in disagreed:
+        if not point.reasons and not point.awaiting_confirmation:
+            add_reason(point, "The words that disagreed with this are gone. Ask the client, or add this point again as Confirmed.")
     add_missing(project)
     give_ids(project.points)
     project.points.sort(key=lambda point: ORDER[point.status])
     replace_stale_sets(project)
     recheck_done(project)
     recheck_mistakes(project)
+    add_rule_warnings(project)
     return project
 
 

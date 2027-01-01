@@ -1,20 +1,31 @@
 import { useEffect, useState } from 'react'
 import type { Project, ReplyPreview } from '../lib/types'
 import { Consequence } from './Consequence'
+import { Icon } from './Icon'
 import { StatusLabel } from './StatusLabel'
 
 type Props = {
   project: Project
+  reply: string
+  onType: (reply: string) => void
   onPreview: (reply: string, pointId: string) => Promise<ReplyPreview | null>
   onApply: (project: Project) => Promise<boolean>
 }
 
-export function ReplyForm({ project, onPreview, onApply }: Props) {
-  const [reply, setReply] = useState('')
+/** What the brief said about a point until now. */
+function wordsBefore(project: Project, id: string): string {
+  const point = project.points.find((each) => each.id === id)
+  if (!point?.evidence) return 'No answer yet'
+  return point.evidence.source === 'request' ? `“${point.evidence.quote}”` : point.value
+}
+
+export function ReplyForm({ project, reply, onType, onPreview, onApply }: Props) {
   const [pointId, setPointId] = useState('')
   const [preview, setPreview] = useState<ReplyPreview | null>(null)
   // A preview belongs to one version of the project. After Undo or new questions it is out of date.
-  useEffect(() => setPreview(null), [project])
+  // An old preview must not be applied to a new reply either.
+  useEffect(() => setPreview(null), [project, reply])
+  useEffect(() => setPointId(''), [reply])
 
   const openSet = project.question_sets.find((set) => set.state === 'open')
   const openPoints = project.points.filter((point) => point.status !== 'confirmed')
@@ -39,13 +50,12 @@ export function ReplyForm({ project, onPreview, onApply }: Props) {
         value={reply}
         maxLength={2000}
         placeholder={openSet ? `S${openSet.number}: 1B 2A` : undefined}
-        onChange={(event) => {
-          setReply(event.target.value)
-          // An old preview must not be applied to a new reply.
-          setPreview(null)
-          setPointId('')
-        }}
+        aria-describedby="reply-help"
+        onChange={(event) => onType(event.target.value)}
       />
+      <p id="reply-help" className="small">
+        Reply Codes such as {openSet ? `S${openSet.number}: 1B 2A` : 'S1: 1B 2A'}, or a normal sentence.
+      </p>
       {(isSentence || pointId) && (
         <>
           <label htmlFor="about">Which point is this about?</label>
@@ -78,18 +88,28 @@ export function ReplyForm({ project, onPreview, onApply }: Props) {
             <ul className="points" aria-label="Changes">
               {preview.changes.map((change, index) => (
                 <li key={index} className="change">
-                  <p>
-                    <strong>
-                      {change.title}
-                      {change.excluded && ' (not wanted)'}
-                    </strong>
-                    {change.value && `: ${change.value}`}
-                  </p>
+                  <h3>{change.title}</h3>
                   {change.point_id && (
-                    <p>
-                      <StatusLabel status={change.before} />{' '}
-                      {change.before === change.after ? 'the label stays the same' : <>becomes <StatusLabel status={change.after} /></>}
-                    </p>
+                    <dl className="before-after">
+                      <div>
+                        <dt>Before</dt>
+                        <dd>
+                          <StatusLabel status={change.before} />
+                          <span>{wordsBefore(project, change.point_id)}</span>
+                        </dd>
+                      </div>
+                      <Icon name="arrow" />
+                      <div>
+                        <dt>After</dt>
+                        <dd>
+                          <StatusLabel status={change.after} />
+                          <span>
+                            {change.value || 'Still open'}
+                            {change.excluded && ' (not wanted)'}
+                          </span>
+                        </dd>
+                      </div>
+                    </dl>
                   )}
                   <p className="small">{change.note}</p>
                   {change.scope && (
@@ -121,8 +141,7 @@ export function ReplyForm({ project, onPreview, onApply }: Props) {
             onClick={async () => {
               // When it could not be saved, the reply stays here to try again.
               if (!(await onApply(preview.project))) return
-              setReply('')
-              setPointId('')
+              onType('')
               setPreview(null)
             }}
           >

@@ -12,7 +12,7 @@ test('a reload keeps the work, and the open questions still work', async ({ page
   await expect(page.getByText('Your saved brief is open again.')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Question set S1' })).toBeVisible()
   await reply(page, 'S1: 1B')
-  await expect(page.locator('.counts')).toContainText('3 Confirmed2 Unclear3 Missing')
+  await expect(page.locator('.counts')).toContainText('3 Confirmed2 Unclear4 Missing')
 })
 
 test('delete my data removes everything', async ({ page }) => {
@@ -64,7 +64,7 @@ test('when the server does not answer, saved work can be opened later', async ({
   expect(await readStorage(page)).toContain('bakery')
   await page.unroute('**/api/points')
   await page.getByRole('button', { name: 'Open my saved brief' }).click()
-  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear3 Missing')
+  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear4 Missing')
 })
 
 test('a full browser says that work is not saved', async ({ page }) => {

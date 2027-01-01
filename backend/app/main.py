@@ -4,7 +4,7 @@ from pathlib import Path
 
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -196,8 +196,8 @@ def create_app(
         return project if project.mistake_check.current else find_mistakes(project, allow_ai(request))
 
     @app.post("/api/questions")
-    def questions(project: Project) -> Project:
-        return ask_next(check_points(project))
+    def questions(project: Project, first: Annotated[str, Query(max_length=300)] = "") -> Project:
+        return ask_next(check_points(project), first)
 
     @app.post("/api/replies/preview")
     def reply_preview(data: ReplyInput) -> ReplyPreview:

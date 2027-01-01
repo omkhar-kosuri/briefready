@@ -6,7 +6,7 @@ test('FastAPI serves the app and the app reaches the API', async ({ page }) => {
   page.on('pageerror', (error) => problems.push(error.message))
 
   await page.goto('/brief')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Clear project briefs')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Turn a vague request')
   await expect(page.getByText(/No AI provider is set up|AI is set up/)).toBeVisible()
   expect(problems).toEqual([])
 })

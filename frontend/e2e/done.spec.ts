@@ -2,13 +2,13 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { addBakeryPoints, noSidewaysScroll } from './helpers'
 
-const done = (page: Page) => page.getByRole('region', { name: 'Done when' })
+const done = (page: Page) => page.locator('.done-when')
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 
 test('a check can be written, copied, changed and removed by hand', async ({ page }) => {
   await addBakeryPoints(page)
   await press(page, '4 Brief')
-  await expect(done(page).getByRole('listitem')).toHaveCount(1)
+  await expect(done(page)).toHaveCount(1)
   // On our computer this page has no AI. The public site may have it.
   if (!process.env.PUBLIC_URL) {
     await expect(page.getByRole('button', { name: 'Suggest checks with AI' })).toHaveCount(0)
@@ -21,12 +21,12 @@ test('a check can be written, copied, changed and removed by hand', async ({ pag
   await expect(page.getByLabel('Checklist as plain text')).toHaveValue(
     /\[ \] Menu page .*\n {4}Done when \(our words, not confirmed by the client\): A visitor can open the menu/,
   )
-  await expect(page.getByRole('region', { name: 'What changed' })).toContainText('Done when: Menu page')
-  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear3 Missing')
+  await expect(page.getByRole('region', { name: 'What Changed' })).toContainText('Done when: Menu page')
+  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear4 Missing')
   await page.reload()
   await expect(done(page)).toContainText('A visitor can open the menu')
   await press(page, 'Remove the check: Menu page')
-  await expect(done(page)).toContainText('No check yet.')
+  await expect(done(page)).toContainText('no check yet')
 })
 
 test.describe('with fixed AI answers', () => {
@@ -36,12 +36,12 @@ test.describe('with fixed AI answers', () => {
     await page.setExtraHTTPHeaders({ 'X-Forwarded-For': info.testId })
     await page.goto('http://127.0.0.1:8124/brief')
     await press(page, 'Bakery website')
-    await press(page, 'Find points with AI')
+    await press(page, 'Analyse with BriefGuard')
     await press(page, '4 Brief')
     await press(page, 'Suggest checks with AI')
     await expect(page.getByText('They do not count until you accept them.')).toBeVisible()
-    await expect(done(page)).toContainText('Suggested by AI. It does not count until you accept it.')
-    await expect(done(page)).not.toContainText('12 cakes')
+    await expect(done(page).first()).toContainText('Suggested by AI. It does not count until you accept it.')
+    await expect(page.getByRole('article')).not.toContainText('12 cakes')
     await expect(page.getByLabel('Brief as plain text')).not.toHaveValue(/Done when/)
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map((each) => each.id)).toEqual([])
@@ -57,7 +57,7 @@ test.describe('with fixed AI answers', () => {
     await page.setExtraHTTPHeaders({ 'X-Forwarded-For': info.testId })
     await page.goto('http://127.0.0.1:8124/brief')
     await press(page, 'Bakery website')
-    await press(page, 'Find points with AI')
+    await press(page, 'Analyse with BriefGuard')
     await press(page, '4 Brief')
     await page.route('**/api/done-checks', (route) =>
       route.fulfill({ status: 503, json: { detail: 'AI is busy, or its free limit for today is used up.' } }),

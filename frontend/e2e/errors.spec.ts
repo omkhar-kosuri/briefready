@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addBakeryPoints, noSidewaysScroll } from './helpers'
+import { addBakeryPoints, noSidewaysScroll, show } from './helpers'
 
 test('a long request works, and a longer one is explained', async ({ page }) => {
   await page.goto('/brief')
@@ -10,7 +10,7 @@ test('a long request works, and a longer one is explained', async ({ page }) => 
   // One word without spaces is the hardest text to fit on a phone.
   await box.fill(`Website ${'w'.repeat(5992)}`)
   await page.getByRole('button', { name: 'Start by hand' }).click()
-  await expect(page.locator('.counts')).toContainText('4 Missing')
+  await expect(page.locator('.counts')).toContainText('5 Missing')
   await noSidewaysScroll(page)
   await page.getByLabel('Client’s exact words').fill('w'.repeat(5992))
   await page.getByLabel('Short name').fill('w'.repeat(120))
@@ -27,6 +27,7 @@ test('markup in the text is shown as text', async ({ page }) => {
   const text = '<img src=x onerror="document.title=1"> <b>A shop</b> & more'
   await page.getByLabel('Client’s request').fill(text)
   await page.getByRole('button', { name: 'Start by hand' }).click()
+  await show(page, 'Request')
   await expect(page.locator('.request-text')).toHaveText(text)
   await expect(page.locator('.request-text img, .request-text b')).toHaveCount(0)
 })

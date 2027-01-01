@@ -81,6 +81,17 @@ export type MistakeCheck = {
   ignored: MistakeWarning[]
 }
 
+/** A warning from our own rules. The server works it out again after every change. */
+export type RuleWarning = {
+  id: string
+  kind: 'conflict' | 'date' | 'vague' | 'undecided' | 'order' | 'unused'
+  point_id: string
+  title: string
+  what: string
+  why: string
+  quote: string
+}
+
 /** One line of the "What changed" list. */
 export type PastChange = { title: string; before: string; after: string; cause: string }
 
@@ -94,6 +105,9 @@ export type Project = {
   not_needed: string[]
   done_checks: DoneCheck[]
   mistake_check: MistakeCheck
+  rule_warnings: RuleWarning[]
+  /** Ids of the rule warnings that the user has dismissed. */
+  dismissed: string[]
   history: PastChange[]
 }
 

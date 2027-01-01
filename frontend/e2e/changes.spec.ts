@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addBakeryPoints, addPoint, noSidewaysScroll, reply } from './helpers'
 
-const changes = (page: Page) => page.getByRole('region', { name: 'What changed' })
+const changes = (page: Page) => page.getByRole('region', { name: 'What Changed' })
 const newest = (page: Page) => changes(page).getByRole('listitem').first()
 const open = (page: Page, step: string) => page.getByRole('button', { name: step, exact: true }).click()
 
@@ -51,5 +51,5 @@ test('work saved before this list existed still opens', async ({ page }) => {
   })
   await page.reload()
   await expect(changes(page)).toContainText('Nothing has changed')
-  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear3 Missing')
+  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear4 Missing')
 })

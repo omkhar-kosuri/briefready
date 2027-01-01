@@ -115,7 +115,8 @@ Then fill in "mistakes" with these kinds:
 
 - meaning: a confirmed point says something other than the client's words, for example "not
   wanted" when the client wants it.
-- conflict: a confirmed point disagrees with another point or with other words of the client.
+- conflict: a confirmed point disagrees with another point or with other words of the client. Two
+  different features, such as a map and a blog, are never a conflict. Both can be wanted.
 - guess: a confirmed point says more than the client did, or the client was not sure.
 
 For each mistake:

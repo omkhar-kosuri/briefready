@@ -14,23 +14,28 @@ def lines(brief, title):
 
 def test_sections_are_in_the_agreed_order(bakery):
     assert [section.title for section in build_brief(bakery).sections] == [
-        "Summary", "Deliverables", "Features", "Not included", "Constraints",
-        "Dates", "Responsibilities", "Open points", "Checklist",
+        "Summary", "Open points", "Features", "Not included",
     ]
 
 
-def test_open_points_say_to_be_confirmed(bakery):
+def test_each_open_point_stands_once_at_the_top(bakery):
     brief = build_brief(bakery)
-    assert lines(brief, "Dates") == [("Deadline: To be confirmed", "")]
-    assert ("Ordering: To be confirmed", "") in lines(brief, "Features")
+    every_line = [line.text for section in brief.sections for line in section.lines]
+    assert len(brief.sections[1].lines) == brief.open_count
+    assert [text for text in every_line if "Deadline" in text] == ["Deadline (Unclear)"]
+
+
+def test_only_confirmed_points_are_facts(bakery):
+    brief = build_brief(bakery)
+    assert ("Deadline (Unclear)", "“in one month”") in lines(brief, "Open points")
     assert lines(brief, "Not included") == [("Online payment", "“No online payment”")]
-    assert lines(brief, "Checklist") == [("Menu page", "“Must have a menu page”")]
+    assert lines(brief, "Features") == [("Menu page", "“Must have a menu page”")]
     assert brief.open_count == 7 and not brief.ready_to_quote
 
 
 def test_reply_updates_the_brief(bakery):
     brief = build_brief(preview_reply(ask_next(bakery), "S1: 1B").project)
-    assert ("Ordering: WhatsApp button", "Client reply S1: 1B") in lines(brief, "Checklist")
+    assert ("Ordering: WhatsApp button", "Client reply S1: 1B") in lines(brief, "Features")
     assert brief.open_count == 6
 
 
@@ -69,20 +74,15 @@ def test_every_line_can_be_edited(bakery):
 
 
 def test_an_edit_never_confirms_a_point(bakery):
-    project = edit(bakery, "Dates", "Deadline", "Deadline: 5 March 2099")
+    project = edit(bakery, "Open points", "Deadline", "Deadline: 5 March 2099")
     brief = build_brief(project)
-    assert not line(brief, "Dates", "Deadline").confirmed
+    assert not line(brief, "Open points", "Deadline").confirmed
     assert brief.open_count == 7 and not brief.ready_to_quote
     assert find(project, "deadline") == find(bakery, "deadline")
 
 
-def test_an_edit_shows_everywhere_the_point_is_used(bakery):
-    brief = build_brief(edit(bakery, "Features", "Menu page", "Menu page with prices"))
-    assert line(brief, "Checklist", "Menu page").text == "Menu page with prices"
-
-
 def test_an_edit_is_put_aside_when_the_point_changes(bakery):
-    project = edit(bakery, "Features", "Ordering", "Ordering: by phone, I think")
+    project = edit(bakery, "Open points", "Ordering", "Ordering: by phone, I think")
     answered = check_points(preview_reply(ask_next(project), "S1: 1B").project)
     brief = build_brief(answered)
     assert line(brief, "Features", "Ordering").text == "Ordering: WhatsApp button"

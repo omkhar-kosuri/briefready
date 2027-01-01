@@ -1,11 +1,12 @@
 import { createContext, useContext, type ReactNode } from 'react'
+import { Shield } from './Icon'
 
 export const GoTo = createContext<(path: string) => void>((path) => window.location.assign(path))
 
-type LinkProps = { to: string; className?: string; children: ReactNode }
+type LinkProps = { to: string; className?: string; onOpen?: () => void; children: ReactNode }
 
 /** A normal link that changes the page without loading everything again. */
-export function SiteLink({ to, className, children }: LinkProps) {
+export function SiteLink({ to, className, onOpen, children }: LinkProps) {
   const goTo = useContext(GoTo)
   return (
     <a
@@ -16,6 +17,7 @@ export function SiteLink({ to, className, children }: LinkProps) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
         event.preventDefault()
         goTo(to)
+        onOpen?.()
       }}
     >
       {children}
@@ -23,8 +25,8 @@ export function SiteLink({ to, className, children }: LinkProps) {
   )
 }
 
-/** The frame around every page. `wide` is for a page that draws its own full-width bands. */
-export function Shell({ nav, wide, children }: { nav: ReactNode; wide?: boolean; children: ReactNode }) {
+/** The frame around every page. */
+export function Shell({ nav, onHome, children }: { nav?: ReactNode; onHome?: () => void; children: ReactNode }) {
   return (
     <>
       <a className="skip-link" href="#main">
@@ -32,13 +34,14 @@ export function Shell({ nav, wide, children }: { nav: ReactNode; wide?: boolean;
       </a>
       <header className="top-bar">
         <div className="width">
-          <SiteLink to="/" className="brand">
+          <SiteLink to="/" className="brand" onOpen={onHome}>
+            <Shield />
             BriefReady
           </SiteLink>
-          <nav aria-label="Site">{nav}</nav>
+          {nav && <nav aria-label="Site">{nav}</nav>}
         </div>
       </header>
-      <main id="main" className={wide ? undefined : 'width'} tabIndex={-1}>
+      <main id="main" className="width" tabIndex={-1}>
         {children}
       </main>
     </>

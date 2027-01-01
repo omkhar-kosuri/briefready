@@ -1,7 +1,9 @@
-import { questionMessage } from '../lib/text'
+import { useEffect, useState } from 'react'
+import { questionMessage, replyCodes } from '../lib/text'
 import type { Project, QuestionSet, ReplyPreview } from '../lib/types'
 import { CopyBox } from './CopyBox'
 import { ExtraWork } from './ExtraWork'
+import { QuestionCard, type Choice } from './QuestionCard'
 import { ReplyForm } from './ReplyForm'
 import { StepHeading } from './StepHeading'
 
@@ -16,10 +18,28 @@ type Props = {
 }
 
 export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientName }: Props) {
+  const [reply, setReply] = useState('')
+  const [choices, setChoices] = useState<Record<number, Choice>>({})
   const openSet = project.question_sets.find((set) => set.state === 'open')
   const openCount = project.points.filter((point) => point.status !== 'confirmed').length
   const waiting = project.points.filter((point) => point.awaiting_confirmation)
   const answered = openSet?.questions.filter((question) => question.answer).length ?? 0
+  const setNumber = openSet?.number ?? 0
+
+  // Choices belong to one question set.
+  useEffect(() => setChoices({}), [setNumber])
+
+  function choose(number: number, choice: Choice) {
+    const changed = { ...choices, [number]: choice }
+    setChoices(changed)
+    setReply(replyCodes(setNumber, changed))
+  }
+
+  /** Typing replaces the choices, so the cards never show something else than the text. */
+  function type(text: string) {
+    setChoices({})
+    setReply(text)
+  }
 
   function replaceSet() {
     const question = `Make new questions? Replies to S${openSet?.number} will no longer work.`
@@ -35,8 +55,8 @@ export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientN
           question set asks the client to agree to this extra work.
         </p>
       )}
-      <div className="split even">
-        <section className="panel stack" aria-labelledby="set-title">
+      <div className="split ask">
+        <section className="stack" aria-labelledby="set-title">
           <h2 id="set-title">{openSet ? `Question set S${openSet.number}` : 'Questions'}</h2>
           {openSet && (
             <>
@@ -50,16 +70,20 @@ export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientN
                   {clientName} sees these questions on their login. Answers arrive here by themselves.
                 </p>
               )}
-              <CopyBox folded={clientName !== ''} label="Message for the client" text={questionMessage(openSet)} button="Copy questions" />
+              <CopyBox folded label="Message for the client" text={questionMessage(openSet)} button="Copy questions" />
+              <p className="small">
+                Send the message to your client. If they answered you by phone, choose their answers here. Only choose
+                what the client said.
+              </p>
+              {openSet.questions.map((question) => (
+                <QuestionCard
+                  key={`${openSet.number}-${question.number}`}
+                  question={question}
+                  choice={choices[question.number]}
+                  onChoose={(choice) => choose(question.number, choice)}
+                />
+              ))}
               <ExtraWork set={openSet} onChange={onEditSet} />
-              <details>
-                <summary>Why we ask</summary>
-                <ol>
-                  {openSet.questions.map((question) => (
-                    <li key={question.number}>{question.why_it_matters}</li>
-                  ))}
-                </ol>
-              </details>
             </>
           )}
           {!openSet && openCount > 0 && (
@@ -75,7 +99,9 @@ export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientN
             </div>
           )}
         </section>
-        {openCount > 0 && <ReplyForm project={project} onPreview={onPreview} onApply={onApply} />}
+        {openCount > 0 && (
+          <ReplyForm project={project} reply={reply} onType={type} onPreview={onPreview} onApply={onApply} />
+        )}
       </div>
     </>
   )

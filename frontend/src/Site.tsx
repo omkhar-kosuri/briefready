@@ -6,7 +6,6 @@ import { keepFocus } from './lib/focus'
 import { ClientPage } from './pages/ClientPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DeveloperPage } from './pages/DeveloperPage'
-import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 
 const TITLES: Record<string, string> = { '/login': 'Demo login', '/client': 'Your project', '/developer': 'Your clients' }
@@ -32,7 +31,7 @@ export function Site() {
 
   // Like a new page: start at the top, and tell screen readers where they are.
   useEffect(() => {
-    if (TITLES[path] || path === '/') document.title = [TITLES[path], 'BriefReady'].filter(Boolean).join(' | ')
+    if (TITLES[path]) document.title = `${TITLES[path]} | BriefReady`
     if (isFirst.current) {
       isFirst.current = false
       return
@@ -58,7 +57,6 @@ export function Site() {
   )
 
   function page() {
-    if (path === '/brief') return <App />
     const isDeveloper = path.startsWith('/developer')
     if (path === '/login' || ((isDeveloper || path === '/client') && !code)) {
       return <LoginPage message={message} onSignIn={signIn} />
@@ -69,7 +67,8 @@ export function Site() {
     // A key for each client, so nothing of one client is ever shown with another.
     if (isDeveloper && clientId) return <DashboardPage key={clientId} clientId={clientId} {...login} />
     if (isDeveloper) return <DeveloperPage {...login} />
-    return <HomePage />
+    // The demo logins above still work by address, but the app no longer links to them.
+    return <App />
   }
 
   return <GoTo.Provider value={goTo}>{page()}</GoTo.Provider>

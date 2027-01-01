@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { Icon } from './Icon'
 
 type Props = {
   label: string
@@ -37,7 +38,8 @@ export function CopyBox({ label, text, button, folded = false }: Props) {
   )
   const copyButton = (
     <div className="actions">
-      <button type="button" className="primary" onClick={copy}>
+      <button type="button" className={folded ? undefined : 'primary'} onClick={copy}>
+        <Icon name="copy" />
         {button}
       </button>
       <span role="status">{message}</span>

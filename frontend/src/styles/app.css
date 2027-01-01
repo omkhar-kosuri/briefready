@@ -128,6 +128,11 @@ summary {
   font-weight: 700;
 }
 
+html {
+  /* Room for the bar with the Next button, so that it never covers what has the focus. */
+  scroll-padding-bottom: 5rem;
+}
+
 .width {
   max-width: var(--page-width);
   margin-inline: auto;
@@ -138,8 +143,8 @@ main.width {
   display: grid;
   /* minmax(0, ...) stops long words from making the page wider than the screen. */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  padding-block: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  padding-block: var(--space-2) var(--space-4);
 }
 
 main:focus {
@@ -185,7 +190,7 @@ h2 {
   border-top: 3px solid var(--grey);
   border-radius: 0;
   background: none;
-  text-align: left;
+  text-align: center;
 }
 
 .steps button[aria-current] {
@@ -194,27 +199,10 @@ h2 {
   font-weight: 700;
 }
 
-.labels {
-  display: grid;
-  border-top: 1px solid var(--grey);
-}
-
-.labels > div {
-  display: grid;
-  gap: var(--space-1);
-  align-items: center;
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--grey);
-}
-
-@media (min-width: 40rem) {
-  .labels > div {
-    grid-template-columns: 8rem 1fr;
-  }
-}
-
 .status-label {
-  display: inline-block;
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
   padding: 0.25rem 0.75rem;
   border-radius: 0.375rem;
   font-size: var(--text-small);
@@ -294,30 +282,6 @@ h2 {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
-}
-
-/* The client's words stay in view while the user works through the points. */
-.original {
-  position: sticky;
-  top: 0;
-  max-height: 30vh;
-  overflow-y: auto;
-  background: var(--white);
-}
-
-@media (min-width: 64rem) {
-  .split {
-    grid-template-columns: 38fr 62fr;
-  }
-
-  .split.even {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .original {
-    top: var(--space-2);
-    max-height: calc(100vh - var(--space-4));
-  }
 }
 
 .request-text {
@@ -496,12 +460,6 @@ footer.actions {
   text-decoration: none;
 }
 
-/* Orange is hard to see on dark green. */
-.top-bar :focus-visible,
-.hero :focus-visible {
-  outline-color: var(--light-orange);
-}
-
 h3 {
   margin: 0;
   color: var(--dark-green);
@@ -525,89 +483,405 @@ a.button:hover {
   text-decoration: underline;
 }
 
-a.button.light {
-  background: var(--white);
-  color: var(--dark-green);
-  font-weight: 700;
-}
-
-a.button.outline {
-  border-color: var(--white);
-  color: var(--white);
-}
-
 .plain {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* The home page */
-.hero {
+.top-bar :focus-visible {
+  outline-color: var(--light-orange); /* orange is hard to see on dark green */
+}
+
+.brand {
+  gap: var(--space-1);
+}
+
+/* Icons and the logo */
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shield {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.shield-body {
+  fill: var(--green);
+  stroke: var(--light-green);
+  stroke-width: 1.5;
+}
+
+.shield-tick {
+  fill: none;
+  stroke: var(--light-orange);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button:has(> .icon) {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+}
+
+button.quiet {
+  border-color: transparent;
+  background: none;
+}
+
+.icon-button {
+  width: var(--touch-target);
+  padding: 0;
+}
+
+blockquote {
+  margin: 0;
+  padding-left: var(--space-1);
+  border-left: 3px solid var(--green);
+  overflow-wrap: anywhere;
+}
+
+/* The Next button */
+.next-bar {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-block: var(--space-1);
+  border-top: 1px solid var(--grey);
+  background: var(--white);
+}
+
+/* Home */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.example {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
   background: var(--dark-green);
   color: var(--white);
 }
 
-.hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: center;
-  padding-block: var(--space-4) calc(var(--space-4) * 1.5);
+.example h2 {
+  margin: 0;
+  color: var(--white);
 }
 
-.hero-words {
-  gap: var(--space-2);
-  max-width: 36rem;
+.example blockquote {
+  border-color: var(--light-orange);
   font-size: 1.125rem;
 }
 
-.hero-title {
-  color: var(--white);
-  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.75rem);
-  line-height: 1.05;
-}
-
-.hero-title:focus {
-  outline: none;
-}
-
-.sheet {
+.example dl {
   display: grid;
   gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--white);
-  color: var(--text);
 }
 
-.sheet li {
+.example dl > div {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.example strong {
+  display: block;
+}
+
+/* Review: one part at a time on a small screen, three next to each other on a large one */
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--touch-target);
+  background: var(--grey);
+}
+
+.tabs button {
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text);
+  font-size: var(--text-small);
+}
+
+.tabs button[aria-pressed='true'] {
+  background: var(--white);
+  color: var(--dark-green);
+  font-weight: 700;
+}
+
+.fixed-part,
+.guard {
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.fixed-part:has(.guard) {
+  padding: 0;
+}
+
+.review h2 {
+  margin: 0;
+}
+
+.guard {
+  border: 1px solid var(--light-green);
+}
+
+.guard h2,
+.warning h3 {
+  display: flex;
   gap: var(--space-1);
   align-items: center;
-  padding-block: var(--space-1);
-  border-bottom: 1px solid var(--grey);
 }
 
-.sheet .status-label {
-  justify-self: start;
+.warning {
+  padding: var(--space-2);
+  border-left: 4px solid var(--orange);
+  border-radius: 0.5rem;
+  background: var(--white);
+  overflow-wrap: anywhere;
 }
 
-.home {
-  display: grid;
-  gap: var(--space-4);
-  padding-block: var(--space-4);
+.warning h3 .icon {
+  color: var(--orange);
 }
 
-.measure {
-  max-width: 42rem;
+.warning .actions {
+  margin: 0;
+}
+
+.ai-check {
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--light-green);
+}
+
+.point.has-quote {
+  cursor: pointer;
+}
+
+.point.has-quote:hover {
+  background: var(--paper);
+}
+
+@media (max-width: 63.99rem) {
+  .hidden-when-small {
+    display: none;
+  }
 }
 
 @media (min-width: 64rem) {
-  .hero-inner {
+  .home {
+    grid-template-columns: 62fr 38fr;
+  }
+
+  .brief-layout {
+    grid-template-columns: 62fr 38fr;
+  }
+
+  .split.even,
+  .split.ask {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .split.ask {
+    grid-template-columns: 58fr 42fr;
+  }
+
+  .tabs,
+  .only-small {
+    display: none;
+  }
+
+  .review {
+    grid-template-columns: 27fr 41fr 32fr;
+  }
+
+  /* The client's words and the warnings stay in view while the user works through the points. */
+  .fixed-part {
+    position: sticky;
+    top: var(--space-2);
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+  }
+
+  .ask > form {
+    position: sticky;
+    top: var(--space-2);
+  }
+}
+
+/* Ask */
+.option {
+  border: 1px solid var(--grey);
+  border-radius: 0.5rem;
+  padding-inline: var(--space-1);
+}
+
+.options {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.option.chosen {
+  border-color: var(--green);
+  background: var(--light-green);
+  padding-bottom: 0;
+}
+
+.option.chosen:has(.consequence, input[id]) {
+  padding-bottom: var(--space-1);
+}
+
+.letter {
+  font-weight: 700;
+}
+
+.tag {
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--light-orange);
+  color: var(--orange);
+  font-size: var(--text-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.before-after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.before-after dt {
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.before-after dd {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+}
+
+/* The brief as a document */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-items: start;
+}
+
+.toolbar > button {
+  margin-block: var(--space-1);
+}
+
+.toolbar details[open] {
+  width: min(40rem, 100%);
+}
+
+.document {
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid var(--grey);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 12px rgb(15 61 51 / 8%);
+}
+
+.stamp {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--light-orange);
+  color: var(--orange);
+  font-weight: 700;
+}
+
+.stamp.ready {
+  background: var(--light-green);
+  color: var(--green);
+}
+
+.open-points {
+  padding: var(--space-2);
+  border-left: 4px solid var(--orange);
+  background: var(--light-orange);
+}
+
+.done-when {
+  padding-left: var(--space-1);
+  border-left: 3px solid var(--light-green);
+}
+
+.brief-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.counts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media print {
+  .top-bar,
+  .steps-nav,
+  .counts,
+  .live,
+  .toolbar,
+  .next-bar,
+  .not-printed,
+  .beside,
+  .notice,
+  footer,
+  button {
+    display: none !important;
+  }
+
+  .document {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .document li {
+    break-inside: avoid;
   }
 }
 

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { addBakeryPoints, reply } from './helpers'
+import { addBakeryPoints, reply, show } from './helpers'
 
 const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 
@@ -14,6 +14,10 @@ export async function visitEveryState(page: Page, check: (state: string) => Prom
 
   await addBakeryPoints(page)
   await page.getByRole('button', { name: '“Maybe online orders”' }).click()
+  await check('review with the request')
+  await show(page, 'BriefGuard')
+  await check('review with warnings')
+  await show(page, 'Points')
   await page.getByText('Also worth asking').click()
   await page.getByLabel('Client’s exact words').fill('We want a blog')
   await click(page, 'Add point')
@@ -27,7 +31,7 @@ export async function visitEveryState(page: Page, check: (state: string) => Prom
   await check('ask without questions')
   await click(page, 'Make the next questions')
   await page.getByText('Options that add work').click()
-  await page.getByText('Why we ask').click()
+  await page.getByLabel('Order form (takes longer)').check()
   await click(page, 'Edit the words for 1C')
   await check('ask with questions')
   await click(page, 'Cancel')

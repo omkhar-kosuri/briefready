@@ -54,7 +54,9 @@ export const checkPoints = (project: Project) => call<Project>('/api/points', pr
 export const analyse = (project: Project) => call<Analysis>('/api/analyse', project)
 export const suggestChecks = (project: Project) => call<Project>('/api/done-checks', project)
 export const findMistakes = (project: Project) => call<Project>('/api/mistakes', project)
-export const askNext = (project: Project) => call<Project>('/api/questions', project)
+/** `first` is the id of a point whose question should come first. */
+export const askNext = (project: Project, first = '') =>
+  call<Project>(`/api/questions${first && `?first=${encodeURIComponent(first)}`}`, project)
 export const previewReply = (project: Project, reply: string, point_id: string) =>
   call<ReplyPreview>('/api/replies/preview', { project, reply, point_id })
 export const getBrief = (project: Project) => call<Brief>('/api/brief', project)

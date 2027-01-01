@@ -46,6 +46,12 @@ export function questionMessage(set: QuestionSet): string {
   return [`Question set S${set.number}`, ...questions, example].join('\n\n')
 }
 
+/** The Reply Codes for the answers chosen on the cards, for example "S1: 1B 2X by phone". */
+export function replyCodes(setNumber: number, choices: Record<number, { letter: string; words: string }>): string {
+  const codes = Object.entries(choices).map(([number, { letter, words }]) => `${number}${letter} ${words.trim()}`.trim())
+  return codes.length ? `S${setNumber}: ${codes.join(' ')}` : ''
+}
+
 /** One line for copying. It says when the words are the user's own, so nobody takes them for the client's. */
 function copiedLine(line: BriefLine): string {
   const details = []
@@ -63,12 +69,8 @@ function doneText(brief: Brief, pointId: string): string {
   return check ? `\n    Done when (our words, not confirmed by the client): ${check.text}` : ''
 }
 
-function sectionText(brief: Brief, { title, lines }: Brief['sections'][number]): string {
-  const isChecklist = title === 'Checklist'
-  const text = (line: BriefLine) =>
-    isChecklist ? `[ ] ${copiedLine(line)}${doneText(brief, line.id)}` : `- ${copiedLine(line)}`
-  return [title, ...lines.map(text)].join('\n')
-}
+const sectionText = (brief: Brief, { title, lines }: Brief['sections'][number]) =>
+  [title, ...lines.map((line) => `- ${copiedLine(line)}${doneText(brief, line.id)}`)].join('\n')
 
 export function briefText(brief: Brief, notes: string): string {
   const parts = [statusText(brief), ...brief.sections.map((section) => sectionText(brief, section))]
@@ -76,7 +78,12 @@ export function briefText(brief: Brief, notes: string): string {
   return parts.join('\n\n')
 }
 
-export const checklistText = (brief: Brief) =>
-  [statusText(brief), ...brief.sections.filter(({ title }) => title === 'Checklist').map((section) => sectionText(brief, section))].join('\n\n')
+/** Only the work to do, with a box to tick for each item. */
+export function checklistText(brief: Brief): string {
+  const lines = brief.sections.flatMap((section) => section.lines)
+  const work = lines.filter((line) => brief.done.some((item) => item.point_id === line.id))
+  const boxes = work.map((line) => `[ ] ${copiedLine(line)}${doneText(brief, line.id)}`)
+  return [statusText(brief), ['Checklist', ...boxes].join('\n')].join('\n\n')
+}
 
 export const openPoints = (count: number) => `${count} open ${count === 1 ? 'point' : 'points'}`

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { splitAtQuote } from '../lib/text'
-import type { ChecklistItem, MistakeWarning, Point, Project } from '../lib/types'
+import { flushSync } from 'react-dom'
+import { readSelection, splitAtQuote } from '../lib/text'
+import type { ChecklistItem, Point, Project } from '../lib/types'
 import { AddPoint } from './AddPoint'
-import { MistakeChecker } from './MistakeChecker'
+import { BriefGuard, countWarnings, type AiCheck, type Target } from './BriefGuard'
 import { PointRow } from './PointRow'
 import { StepHeading } from './StepHeading'
 
@@ -11,17 +12,29 @@ type Props = {
   checklist: ChecklistItem[]
   /** Empty when AI is not set up. */
   aiName: string
+  aiCheck: AiCheck
   onChange: (change: Partial<Project>) => void
-  onCheck: () => void
+  onRecheck: () => void
+  onAsk: (target: Target) => void
   onNote: (note: string) => void
 }
 
-export function ReviewStep({ project, checklist, aiName, onChange, onCheck, onNote }: Props) {
-  const requestRef = useRef<HTMLParagraphElement>(null)
-  const [selectedId, setSelectedId] = useState('')
-  // A new number opens the form again with the words of a warning.
-  const [fix, setFix] = useState({ number: 0, quote: '', focus: false })
+const TABS = ['Request', 'Points', 'BriefGuard'] as const
+type Tab = (typeof TABS)[number]
+
+export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRecheck, onAsk, onNote }: Props) {
   const { points, original_request: request, not_needed } = project
+  const requestRef = useRef<HTMLParagraphElement>(null)
+  const backRef = useRef<HTMLButtonElement>(null)
+  const [selectedId, setSelectedId] = useState('')
+  // On a small screen only one of the three parts is shown.
+  const [tab, setTab] = useState<Tab>('Points')
+  const [adding, setAdding] = useState(!points.some((point) => point.evidence))
+  // A new number opens the form again with other words.
+  const [form, setForm] = useState<{ number: number; quote: string; start: number | null; focus: boolean }>({
+    number: 0, quote: '', start: null, focus: false,
+  })
+  const [hint, setHint] = useState('')
 
   const selected = points.find((point) => point.id === selectedId)?.evidence
   const [before, quote, after] =
@@ -32,15 +45,15 @@ export function ReviewStep({ project, checklist, aiName, onChange, onCheck, onNo
   // In a long request, bring the highlighted words into view.
   useEffect(() => {
     requestRef.current?.querySelector('mark')?.scrollIntoView({ block: 'nearest' })
-  }, [selectedId])
+  }, [selectedId, tab])
 
   const isRequired = (point: Point) => checklist.some((item) => item.key === point.key && item.required)
   const unused = checklist.filter(
     (item) => !points.some((point) => point.key === item.key && point.status !== 'missing'),
   )
-  const optional = checklist.filter(
-    (item) => !item.required && !points.some((point) => point.key === item.key),
-  )
+  const optional = checklist.filter((item) => !item.required && !points.some((point) => point.key === item.key))
+  const open = points.filter((point) => point.status !== 'confirmed')
+  const confirmed = points.filter((point) => point.status === 'confirmed')
 
   function addMissing(item: ChecklistItem) {
     const point: Point = {
@@ -60,52 +73,112 @@ export function ReviewStep({ project, checklist, aiName, onChange, onCheck, onNo
     onChange({ points: [...points, point] })
   }
 
-  /** Only takes the user to the right place. The user makes the change. */
-  function startFix(warning: MistakeWarning) {
-    const row = document.getElementById(`point-${warning.point_id}`)
-    setFix({ number: fix.number + 1, quote: request.includes(warning.quote) ? warning.quote : '', focus: !row })
-    if (!row) return
-    setSelectedId(warning.point_id)
-    // On a phone the request stays at the top and could cover the point, so show it in the middle.
-    row.focus({ preventScroll: true })
-    row.scrollIntoView({ block: 'center' })
+  function select(point: Point) {
+    const isNew = point.id !== selectedId
+    flushSync(() => {
+      setSelectedId(isNew ? point.id : '')
+      if (isNew) setTab('Request')
+    })
+    // On a small screen the point is hidden now, so go on from the button that leads back to it.
+    backRef.current?.focus()
   }
+
+  function goToPoint(id: string) {
+    flushSync(() => setTab('Points'))
+    const row = document.getElementById(`point-${id}`)
+    row?.focus({ preventScroll: true })
+    row?.scrollIntoView({ block: 'center' })
+  }
+
+  function openForm(words: string, start: number | null) {
+    setTab('Points')
+    setAdding(true)
+    setHint('')
+    setForm({ number: form.number + 1, quote: words, start, focus: true })
+  }
+
+  /** Only takes the user to the right place. The user makes the change. */
+  function startFix({ pointId, quote: words }: Target) {
+    if (!pointId) return openForm(request.includes(words) ? words : '', null)
+    setSelectedId(pointId)
+    goToPoint(pointId)
+  }
+
+  function addSelection() {
+    const words = requestRef.current && readSelection(requestRef.current)
+    if (!words) return setHint('Select some words in the request first.')
+    openForm(words.quote, words.start)
+  }
+
+  const row = (point: Point) => (
+    <PointRow
+      key={point.id}
+      point={point}
+      selected={point.id === selectedId}
+      canRemove={point.status !== 'missing' || !isRequired(point)}
+      onSelect={() => select(point)}
+      onRemove={() => onChange({ points: points.filter((each) => each.id !== point.id) })}
+      onConfirm={() =>
+        onChange({
+          points: points.map((each) =>
+            each.id === point.id ? { ...each, status: 'confirmed', reviewed_by_user: true, reasons: [] } : each,
+          ),
+        })
+      }
+      onNotNeeded={() => onChange({ not_needed: [...not_needed, point.key] })}
+    />
+  )
+
+  const part = (name: Tab) => (tab === name ? 'part' : 'part hidden-when-small')
 
   return (
     <>
       <StepHeading>Review each point</StepHeading>
-      <div className="split">
-        <section className="panel original" aria-labelledby="original-title">
-          <h2 id="original-title">Original request</h2>
-          <p ref={requestRef} className="request-text">
-            {before}
-            {quote && <mark>{quote}</mark>}
-            {after}
-          </p>
-        </section>
-        <div className="stack">
-          <ul className="points" aria-label="Points">
-            {points.map((point) => (
-              <PointRow
-                key={point.id}
-                point={point}
-                selected={point.id === selectedId}
-                canRemove={point.status !== 'missing' || !isRequired(point)}
-                onSelect={() => setSelectedId(point.id === selectedId ? '' : point.id)}
-                onRemove={() => onChange({ points: points.filter((each) => each.id !== point.id) })}
-                onConfirm={() =>
-                  onChange({
-                    points: points.map((each) =>
-                      each.id === point.id
-                        ? { ...each, status: 'confirmed', reviewed_by_user: true, reasons: [] }
-                        : each,
-                    ),
-                  })
-                }
-                onNotNeeded={() => onChange({ not_needed: [...not_needed, point.key] })}
-              />
-            ))}
-          </ul>
+      <div className="tabs" role="group" aria-label="Show">
+        {TABS.map((name) => (
+          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
+            {name === 'BriefGuard' ? `BriefGuard (${countWarnings(project)})` : name}
+          </button>
+        ))}
+      </div>
+      <div className="review">
+        <div className={`${part('Request')} fixed-part`}>
+          <section className="stack" aria-labelledby="original-title">
+            <h2 id="original-title">Client’s request</h2>
+            <p ref={requestRef} className="request-text">
+              {before}
+              {quote && <mark>{quote}</mark>}
+              {after}
+            </p>
+            {quote && (
+              <button ref={backRef} type="button" className="fit only-small" onClick={() => goToPoint(selectedId)}>
+                Back to the point
+              </button>
+            )}
+            <div>
+              {/* Stopping mousedown keeps the selection in the text. */}
+              <button type="button" className="fit" onMouseDown={(event) => event.preventDefault()} onClick={addSelection}>
+                Add selected words
+              </button>
+              <p role="status" className="small">{hint}</p>
+            </div>
+          </section>
+        </div>
+        <div className={`${part('Points')} stack`}>
+          <section aria-label="Points" className="stack">
+            {open.length > 0 && (
+              <>
+                <h2>Needs an answer first ({open.length})</h2>
+                <ul className="points">{open.map(row)}</ul>
+              </>
+            )}
+            {confirmed.length > 0 && (
+              <>
+                <h2>Confirmed ({confirmed.length})</h2>
+                <ul className="points">{confirmed.map(row)}</ul>
+              </>
+            )}
+          </section>
           {not_needed.length > 0 && (
             <section className="panel" aria-labelledby="not-needed-title">
               <h2 id="not-needed-title">Not needed</h2>
@@ -125,6 +198,19 @@ export function ReviewStep({ project, checklist, aiName, onChange, onCheck, onNo
               </div>
             </section>
           )}
+          <details open={adding} onToggle={(event) => setAdding(event.currentTarget.open)}>
+            <summary>Add a point by hand</summary>
+            <AddPoint
+              key={form.number}
+              firstQuote={form.quote}
+              firstStart={form.start}
+              focusFirst={form.focus}
+              request={request}
+              items={unused}
+              onAdd={(point) => onChange({ points: [...points, point] })}
+              onNote={onNote}
+            />
+          </details>
           {optional.length > 0 && (
             <details>
               <summary>Also worth asking</summary>
@@ -137,22 +223,16 @@ export function ReviewStep({ project, checklist, aiName, onChange, onCheck, onNo
               </div>
             </details>
           )}
-          <MistakeChecker
+        </div>
+        <div className={`${part('BriefGuard')} fixed-part`}>
+          <BriefGuard
             project={project}
             aiName={aiName}
-            onCheck={onCheck}
+            aiCheck={aiCheck}
+            onRecheck={onRecheck}
+            onAsk={onAsk}
             onFix={startFix}
-            onIgnore={onChange}
-          />
-          <AddPoint
-            key={fix.number}
-            firstQuote={fix.quote}
-            focusFirst={fix.focus}
-            request={request}
-            getRequestElement={() => requestRef.current}
-            items={unused}
-            onAdd={(point) => onChange({ points: [...points, point] })}
-            onNote={onNote}
+            onDismiss={onChange}
           />
         </div>
       </div>

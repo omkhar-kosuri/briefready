@@ -31,6 +31,8 @@ const project = (points: Point[], part: Partial<Project> = {}): Project => ({
   not_needed: [],
   done_checks: [],
   mistake_check: { version: '', current: false, warnings: [], ignored: [] },
+  rule_warnings: [],
+  dismissed: [],
   history: [],
   ...part,
 })

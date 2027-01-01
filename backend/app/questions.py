@@ -9,10 +9,15 @@ QUESTIONS_PER_SET = 5
 AFTER_CHECKLIST = 100  # points outside the checklist come last
 
 
-def ask_next(project: Project) -> Project:
-    """Return a copy of the project with a new question set, if anything can be asked."""
+def ask_next(project: Project, first: str = "") -> Project:
+    """Return a copy of the project with a new question set. `first` is the id of a point to start with."""
     project = project.model_copy(deep=True)
-    questions = open_questions(project)[:QUESTIONS_PER_SET]
+    questions = open_questions(project)
+    # The user pressed "Ask client" for one point, so its question leads.
+    point = next((each for each in project.points if first and each.id == first), None)
+    if point:
+        questions.sort(key=lambda question: not is_about(question, point))
+    questions = questions[:QUESTIONS_PER_SET]
     if not questions:
         return project
     for old_set in project.question_sets:

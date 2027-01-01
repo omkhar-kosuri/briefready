@@ -5,10 +5,9 @@ the brief always says which lines were edited.
 """
 
 from .checklist import find_item
-from .done_checks import DoneItem, done_items, words_of, work_points
+from .done_checks import DoneItem, done_items, words_of
 from .models import BriefEdit, Evidence, Model, Point, Project
 
-OPEN = "To be confirmed"
 SECTION_FOR = {
     "deliverable": "Deliverables",
     "feature": "Features",
@@ -47,31 +46,23 @@ def build_brief(project: Project) -> Brief:
     still_open = [point for point in project.points if point.status != "confirmed"]
     wanted = [point for point in confirmed if not point.excluded]
     excluded = [fact(point) for point in confirmed if point.excluded]
-    work = [fact(point) for point in work_points(project)]
-
-    def section(title: str, lines: list[Line], empty: str = OPEN) -> Section:
-        return Section(title=title, lines=lines or [Line(id=title, text=empty)])
 
     def points_section(title: str) -> Section:
         lines = [fact(point) for point in wanted if SECTION_FOR[point.category] == title]
-        lines += [
-            Line(id=f"{point.id}:open", text=f"{point.title}: {OPEN}")
-            for point in still_open
-            if SECTION_FOR[point.category] == title
-        ]
-        return section(title, lines)
+        return Section(title=title, lines=lines)
 
     sections = [
-        section("Summary", [], f"{project.project_type.capitalize()} project"),
+        Section(title="Summary", lines=[Line(id="Summary", text=f"{project.project_type.capitalize()} project")]),
+        # Each open point stands here once, and nowhere else.
+        Section(title="Open points", lines=[open_line(point) for point in still_open]),
         points_section("Deliverables"),
         points_section("Features"),
-        section("Not included", excluded + not_needed_lines(project), "Nothing confirmed"),
+        Section(title="Not included", lines=excluded + not_needed_lines(project)),
         points_section("Constraints"),
         points_section("Dates"),
         points_section("Responsibilities"),
-        section("Open points", [open_line(point) for point in still_open], "None"),
-        section("Checklist", work),
     ]
+    sections = [section for section in sections if section.lines]
     return Brief(
         open_count=len(still_open),
         ready_to_quote=not still_open,
@@ -85,7 +76,6 @@ def apply_edits(sections: list[Section], edits: list[BriefEdit]) -> list[BriefEd
     """Put the user's wording in place and return the edits that no longer fit."""
     used = set()
     by_line = {(edit.line_id, edit.before): edit for edit in edits}
-    # The same point can appear twice, for example under Features and in the Checklist.
     for line in [line for section in sections for line in section.lines]:
         if edit := by_line.get((line.id, line.text)):
             used.add((edit.line_id, edit.before))

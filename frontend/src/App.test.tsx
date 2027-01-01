@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { App } from './App'
 
@@ -12,9 +12,9 @@ function serverAnswers(body: unknown, status = 200) {
 test('shows the four steps and marks the current one', async () => {
   serverAnswers({ status: 'ok', ai_configured: false, ai_name: '' })
   render(<App />)
-  const steps = screen.getAllByRole('listitem').map((item) => item.textContent)
-  expect(steps).toEqual(['1 Paste', '2 Review', '3 Ask', '4 Brief'])
-  expect(screen.getByText('1 Paste')).toHaveAttribute('aria-current', 'step')
+  const steps = within(screen.getByRole('navigation', { name: 'Steps' })).getAllByRole('listitem').map((item) => item.textContent)
+  expect(steps).toEqual(['1 Home', '2 Review', '3 Ask', '4 Brief'])
+  expect(screen.getByText('1 Home')).toHaveAttribute('aria-current', 'step')
   expect(screen.getByText('2 Review')).toBeDisabled()
   await screen.findByText(/No AI provider is set up/)
 })
@@ -61,7 +61,7 @@ test('keeps the text when the server fails', async () => {
 test('offers AI only when it is set up, and says who reads the text', async () => {
   serverAnswers({ status: 'ok', ai_configured: true, ai_name: 'Claude by Anthropic' })
   render(<App />)
-  expect(await screen.findByText('Find points with AI')).toBeEnabled()
+  expect(await screen.findByRole('button', { name: 'Analyse with BriefGuard' })).toBeEnabled()
   expect(screen.getByText(/Claude by Anthropic reads your text/)).toBeVisible()
 })
 
@@ -69,6 +69,6 @@ test('shows the warning of an AI that may use the text', async () => {
   const warning = 'People may read it.'
   serverAnswers({ status: 'ok', ai_configured: true, ai_name: 'Google Gemini', ai_warning: warning })
   render(<App />)
-  expect(await screen.findByText('Find points with AI')).toHaveAccessibleDescription(warning)
+  expect(await screen.findByRole('button', { name: 'Analyse with BriefGuard' })).toHaveAccessibleDescription(warning)
   expect(screen.getByText(warning)).toBeVisible()
 })

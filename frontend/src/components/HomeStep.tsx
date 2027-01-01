@@ -3,6 +3,7 @@ import { SAMPLES } from '../lib/samples'
 import type { Health } from '../lib/api'
 import { characterCount } from '../lib/text'
 import type { Project, ProjectType } from '../lib/types'
+import { Icon } from './Icon'
 import { ServerStatus } from './ServerStatus'
 import { StatusLabel } from './StatusLabel'
 import { StepHeading } from './StepHeading'
@@ -21,7 +22,7 @@ type Props = {
   onStart: (text: string, type: ProjectType, withAI: boolean) => void
 }
 
-export function PasteStep({ project, health, aiReading, hasUnopenedWork, clientName, onStart }: Props) {
+export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientName, onStart }: Props) {
   const [text, setText] = useState(project?.original_request ?? '')
   const [type, setType] = useState<ProjectType>(project?.project_type ?? 'website')
   const [problem, setProblem] = useState('')
@@ -55,15 +56,13 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, clientN
         <StepHeading>Client’s request</StepHeading>
       ) : (
         <div className="intro">
-          <h1 tabIndex={-1} className="intro-heading">Clear project briefs, with proof, before work starts</h1>
-          <p>
-            Paste a client’s request, check each point against their own words, and send short questions
-            about the rest.
-          </p>
+          <h1 tabIndex={-1} className="intro-heading">Turn a vague request into a clear brief</h1>
+          <p>Every point is backed by your client’s own words. The rest becomes short questions.</p>
         </div>
       )}
+      <div className="home">
       <form
-        className="stack"
+        className="stack panel"
         onSubmit={(event) => {
           event.preventDefault()
           start(aiName !== '')
@@ -72,7 +71,8 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, clientN
         <label htmlFor="request">Client’s request</label>
         <textarea
           id="request"
-          rows={6}
+          rows={7}
+          placeholder="Paste the message your client sent you"
           value={text}
           readOnly={aiReading}
           aria-describedby="request-help"
@@ -123,7 +123,8 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, clientN
               disabled={aiReading}
               aria-describedby={aiWarning ? 'ai-warning' : undefined}
             >
-              Find points with AI
+              Analyse with BriefGuard
+              <Icon name="arrow" />
             </button>
           )}
           <button
@@ -137,29 +138,40 @@ export function PasteStep({ project, health, aiReading, hasUnopenedWork, clientN
         </div>
         <p role="status">{aiReading && 'AI is reading the request. This can take up to a minute.'}</p>
       </form>
-      <section aria-labelledby="labels-title">
-        <h2 id="labels-title">What the labels mean</h2>
-        <dl className="labels">
+      <section className="example" aria-labelledby="example-title">
+        <h2 id="example-title">Example</h2>
+        <blockquote>“Must have a menu page. Maybe online orders.”</blockquote>
+        <dl>
           <div>
             <dt>
               <StatusLabel status="confirmed" />
             </dt>
-            <dd>The client said it clearly, and we can show their words.</dd>
+            <dd>
+              <strong>Menu page</strong>
+              The client said it clearly.
+            </dd>
           </div>
           <div>
             <dt>
               <StatusLabel status="unclear" />
             </dt>
-            <dd>The client mentioned it, but it could mean different things.</dd>
+            <dd>
+              <strong>Online orders</strong>
+              They wrote “maybe”, so it is a question.
+            </dd>
           </div>
           <div>
             <dt>
               <StatusLabel status="missing" />
             </dt>
-            <dd>The project needs it, but no client words have been added for it yet.</dd>
+            <dd>
+              <strong>Deadline</strong>
+              Nobody has mentioned it yet.
+            </dd>
           </div>
         </dl>
       </section>
+      </div>
       <ServerStatus health={health} />
     </>
   )

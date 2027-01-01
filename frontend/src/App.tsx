@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { AskStep } from './components/AskStep'
+import type { AiCheck, Target } from './components/BriefGuard'
 import { BriefStep } from './components/BriefStep'
 import { Counts } from './components/Counts'
-import { PasteStep } from './components/PasteStep'
+import { HomeStep } from './components/HomeStep'
+import { Icon } from './components/Icon'
+import { NextBar } from './components/NextBar'
 import { ReviewStep } from './components/ReviewStep'
-import { Shell, SiteLink } from './components/Shell'
+import { Shell } from './components/Shell'
 import { Steps, type Step } from './components/Steps'
 import {
   analyse,
@@ -19,11 +22,11 @@ import {
   type Health,
 } from './lib/api'
 import { keepFocus } from './lib/focus'
-import { withHistory } from './lib/history'
-import { KIND_NAMES } from './lib/text'
+import { ASKED_BY_YOU, withHistory } from './lib/history'
+import { KIND_NAMES, openPoints } from './lib/text'
 import { deleteWork, loadWork, saveWork, STORAGE_KEY } from './lib/storage'
 import type { ClientRecord } from './lib/demo'
-import type { Analysis, Checklists, Project, ProjectType } from './lib/types'
+import type { Analysis, Checklists, Point, Project, ProjectType } from './lib/types'
 
 const DAMAGED =
   'Your saved brief could not be read, so it was not opened. It stays in this browser until you start a new brief or delete your data.'
@@ -36,8 +39,26 @@ function noteAbout({ project, suggested_type }: Analysis): string {
       : 'AI suggested these points, so some labels may be wrong. Check each one against the client’s words, and remove what is not right.'
   return suggested_type === project.project_type
     ? text
-    : `${text} AI thinks the kind of project is “${KIND_NAMES[suggested_type]}”. You can change it in 1 Paste.`
+    : `${text} AI thinks the kind of project is “${KIND_NAMES[suggested_type]}”. You can change it in 1 Home.`
 }
+
+const NO_AI_CHECK: AiCheck = { state: 'idle', problem: '' }
+
+/** A new open point for words that no point uses yet. */
+const unusedWords = (quote: string): Point => ({
+  id: '',
+  key: 'custom',
+  category: 'other',
+  title: quote.replace(/[\s.,;:!?]+$/, '').slice(0, 60),
+  value: '',
+  status: 'unclear',
+  excluded: false,
+  evidence: { source: 'request', quote, start: null, end: null, reply_code: null },
+  reasons: [ASKED_BY_YOU],
+  awaiting_confirmation: false,
+  edited_by_user: true,
+  reviewed_by_user: false,
+})
 
 /** A brief that the developer shares with one client. It is kept on the server, not in this browser. */
 export type Shared = {
@@ -52,7 +73,7 @@ export function App({ shared }: { shared?: Shared }) {
   const isShared = shared !== undefined
   const clientName = shared?.record.name ?? ''
   const [checklists, setChecklists] = useState<Checklists | null>(null)
-  const [step, setStep] = useState<Step>(shared?.record.project ? 'Review' : 'Paste')
+  const [step, setStep] = useState<Step>(shared?.record.project ? 'Review' : 'Home')
   const [problem, setProblem] = useState('')
   const [note, setNote] = useState('')
   const [aiReading, setAiReading] = useState(false)
@@ -70,6 +91,11 @@ export function App({ shared }: { shared?: Shared }) {
   const [working, setWorking] = useState(false)
   const [isSlow, setIsSlow] = useState(false)
   const focusedBefore = useRef<Element | null>(null)
+  const [aiCheck, setAiCheck] = useState(NO_AI_CHECK)
+  // The AI check runs next to the user's work. These say what is on the screen when it answers.
+  const latest = useRef(project)
+  latest.current = project
+  const lookNumber = useRef(0)
 
   useEffect(() => {
     getHealth()
@@ -88,7 +114,7 @@ export function App({ shared }: { shared?: Shared }) {
   }, [working, project, pasteKey])
 
   useEffect(() => {
-    document.title = [step, clientName, 'BriefReady'].filter(Boolean).join(' | ')
+    document.title = [step === 'Home' && !clientName ? '' : step, clientName, 'BriefReady'].filter(Boolean).join(' | ')
   }, [step, clientName])
 
   // Open the work from last time. This runs once, when the page loads.
@@ -167,7 +193,12 @@ export function App({ shared }: { shared?: Shared }) {
   /** Send the project to the server and keep the checked version it returns. */
   const update = (work: () => Promise<Project>, canUndo = false) =>
     run(async () => {
-      const changed = await work()
+      let changed = await work()
+      // An AI check that came in during this call must not be lost.
+      const looked = latest.current?.mistake_check
+      if (project && looked && looked !== project.mistake_check && changed.original_request === project.original_request) {
+        changed = { ...changed, mistake_check: { ...looked, current: false } }
+      }
       await keep(changed)
       setPrevious(canUndo ? project : null)
       return true
@@ -198,22 +229,55 @@ export function App({ shared }: { shared?: Shared }) {
     }
   }
 
-  /** AI only adds warnings. The points stay as they are. */
-  async function checkMistakes() {
-    if (!project) return
-    // Undo still belongs to the last real change, because warnings change nothing.
-    const checked = await run(async () => {
-      const found = await findMistakes(project)
-      await keep(found)
-      return found
-    })
-    if (checked) {
-      setNote(
-        checked.mistake_check.warnings.length > 0
-          ? 'The Mistake Checker has warnings below the points. They can be wrong, and nothing was changed.'
-          : 'The Mistake Checker found nothing to warn about. It can miss mistakes.',
-      )
+  /** AI only adds warnings. The points stay as they are, and the user can go on working. */
+  async function checkWithAI(start: Project) {
+    const number = ++lookNumber.current
+    setAiCheck({ state: 'reading', problem: '' })
+    try {
+      const found = await findMistakes(start)
+      if (number !== lookNumber.current) return // a new brief was started in the meantime
+      const mistake_check = { ...found.mistake_check, current: false }
+      if (latest.current === start) await keep(found)
+      else if (latest.current) await keep({ ...latest.current, mistake_check })
+      // Undo takes back a change of the brief, not this check.
+      setPrevious((old) => old && { ...old, mistake_check })
+      setAiCheck(NO_AI_CHECK)
+    } catch (error) {
+      if (number !== lookNumber.current) return
+      setAiCheck({ state: 'failed', problem: error instanceof Error ? error.message : 'Something went wrong.' })
     }
+  }
+
+  function forgetAiCheck() {
+    lookNumber.current++
+    setAiCheck(NO_AI_CHECK)
+  }
+
+  /** From BriefGuard: make a question set that starts with this point. */
+  async function askClient({ pointId, quote }: Target) {
+    if (!project) return
+    const point = project.points.find((each) => each.id === pointId)
+    const openSet = project.question_sets.find((set) => set.state === 'open')
+    const asked = openSet?.questions.find(
+      (question) => point && !question.answer && (question.point_id ? question.point_id === pointId : question.point_key === point.key),
+    )
+    if (openSet && asked) {
+      choose('Ask')
+      return setNote(`This is already question ${asked.number} of S${openSet.number}.`)
+    }
+    if (openSet && !window.confirm(`Make new questions? Replies to S${openSet.number} will no longer work.`)) return
+    const made = await update(async () => {
+      let changed = project
+      if (!point) changed = { ...project, points: [...project.points, unusedWords(quote)] }
+      else if (point.status === 'confirmed') {
+        const open: Point = { ...point, status: 'unclear', reasons: [ASKED_BY_YOU] }
+        changed = { ...project, points: project.points.map((each) => (each === point ? open : each)) }
+      }
+      if (changed !== project) changed = withHistory(project, await checkPoints(changed))
+      const added = changed.points.find((each) => each.evidence?.quote === quote && !project.points.some((old) => old.id === each.id))
+      return askNext(changed, point ? pointId : added?.id)
+    })
+    if (made) setStep('Ask')
   }
 
   async function addNote(note: string) {
@@ -236,7 +300,7 @@ export function App({ shared }: { shared?: Shared }) {
         const checked = await checkPoints(saved.project)
         setChecklists(lists)
         setProject(checked)
-        setStep(saved.step === 'Paste' ? 'Review' : saved.step)
+        setStep(saved.step === 'Home' ? 'Review' : saved.step)
         setUnopened('none')
         setNote('Your saved brief is open again.')
       } catch (error) {
@@ -253,7 +317,8 @@ export function App({ shared }: { shared?: Shared }) {
     setProject(null)
     setPrevious(null)
     setUnopened('none')
-    setStep('Paste')
+    forgetAiCheck()
+    setStep('Home')
     setPasteKey(pasteKey + 1)
     setProblem('')
     setNote('Your data was deleted from this browser.')
@@ -284,11 +349,15 @@ export function App({ shared }: { shared?: Shared }) {
       not_needed: [],
       done_checks: [],
       mistake_check: { version: '', current: false, warnings: [], ignored: [] },
+      rule_warnings: [],
+      dismissed: [],
       history: [],
     }
     let aiProblem = ''
     let aiNote = ''
+    let analysed: Project | null = null
     if (busy.current) return
+    forgetAiCheck()
     setAiReading(withAI)
     const started = await update(async () => {
       if (!checklists) setChecklists(await getChecklists())
@@ -296,6 +365,7 @@ export function App({ shared }: { shared?: Shared }) {
       try {
         const result = await analyse(empty)
         aiNote = noteAbout(result)
+        analysed = result.project
         return result.project
       } catch (error) {
         // AI is a helper, so the user can always go on without it.
@@ -308,23 +378,35 @@ export function App({ shared }: { shared?: Shared }) {
     setUnopened('none')
     setStep('Review')
     setNote(aiNote)
+    // Once after the analysis. After that, only when the user presses Recheck.
+    if (analysed && !isShared) void checkWithAI(analysed)
     if (aiProblem) {
-      setProblem(`${aiProblem} You can add the points by hand here, or go back to 1 Paste and try AI again.`)
+      setProblem(`${aiProblem} You can add the points by hand here, or go back to 1 Home and try AI again.`)
     }
+  }
+
+  function choose(next: Step) {
+    setProblem('')
+    setNote('')
+    setStep(next)
+  }
+
+  const hasOpenSet = project?.question_sets.some((set) => set.state === 'open') ?? false
+  const openCount = project?.points.filter((point) => point.status !== 'confirmed').length ?? 0
+
+  /** Next from Review also makes the questions, so the user does not have to ask for them. */
+  async function goToAsk() {
+    if (project && !hasOpenSet && openCount > 0 && !(await update(() => askNext(project)))) return
+    setStep('Ask')
   }
 
   const page = (
     <>
       <Steps
         current={step}
-        canLeavePaste={project !== null}
-        onChoose={(next) => {
-          setProblem('')
-          setNote('')
-          setStep(next)
-        }}
+        canLeaveHome={project !== null}
+        onChoose={choose}
       />
-      {project && step !== 'Paste' && <Counts project={project} />}
       {problem && (
         <p role="alert" className="notice notice-problem">
           {problem}
@@ -343,11 +425,15 @@ export function App({ shared }: { shared?: Shared }) {
         </p>
       )}
       <fieldset className="controls" disabled={working} aria-busy={working}>
-        {previous && step !== 'Paste' && (
-          <div>
-            <button type="button" onClick={undo}>
-              Undo the last change
-            </button>
+        {project && step !== 'Home' && (
+          <div className="counts-row">
+            <Counts project={project} />
+            {previous && (
+              <button type="button" className="quiet" onClick={undo}>
+                <Icon name="undo" />
+                Undo the last change
+              </button>
+            )}
           </div>
         )}
         {unopened === 'try again' && (
@@ -357,8 +443,8 @@ export function App({ shared }: { shared?: Shared }) {
             </button>
           </div>
         )}
-        {step === 'Paste' && (
-          <PasteStep
+        {step === 'Home' && (
+          <HomeStep
             key={pasteKey}
             project={project}
             health={health}
@@ -381,7 +467,9 @@ export function App({ shared }: { shared?: Shared }) {
             checklist={checklists[project.project_type]}
             aiName={aiName}
             onChange={change}
-            onCheck={checkMistakes}
+            aiCheck={aiCheck}
+            onRecheck={() => void checkWithAI(project)}
+            onAsk={(target) => void askClient(target)}
             onNote={addNote}
           />
         )}
@@ -408,6 +496,11 @@ export function App({ shared }: { shared?: Shared }) {
             onSuggest={suggest}
           />
         )}
+        {step === 'Home' && project && <NextBar label="Next: Review" onNext={() => choose('Review')} />}
+        {step === 'Review' && <NextBar label="Next: Ask the client" onNext={() => void goToAsk()} />}
+        {step === 'Ask' && <NextBar label="Next: Brief" onNext={() => choose('Brief')} />}
+        {step === 'Brief' && openCount > 0 && <NextBar label={`Next: Ask about ${openPoints(openCount)}`} onNext={() => void goToAsk()} />}
+        {step === 'Brief' && openCount === 0 && <NextBar label="Next: Start a new brief" onNext={() => choose('Home')} />}
         {!isShared && (project || unopened !== 'none') && (
           <footer className="actions">
             <p className="small">Your brief is saved in this browser only. On a shared computer, delete it when you finish.</p>
@@ -420,5 +513,5 @@ export function App({ shared }: { shared?: Shared }) {
     </>
   )
   if (isShared) return page
-  return <Shell nav={<SiteLink to="/login">Demo login</SiteLink>}>{page}</Shell>
+  return <Shell onHome={() => choose('Home')}>{page}</Shell>
 }

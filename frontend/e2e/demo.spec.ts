@@ -17,26 +17,20 @@ async function bothLogins(page: Page, client = 'Sunrise Bakery') {
   return other
 }
 
-test('the home page leads to the login and to the brief maker', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agree on the work before you start it')
-  await page.getByRole('link', { name: 'Use it without a login' }).click()
-  await expect(page.getByLabel('Client’s request')).toBeVisible()
-  await page.goBack()
-  await page.getByRole('link', { name: 'Try the demo login' }).click()
+test('the demo login still works by address', async ({ page }) => {
+  await page.goto('/login')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Demo login')
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await page.reload()
   await expect(button(page, 'Sign in as the developer')).toBeVisible()
 })
 
 test('a client answers on their login, and the developer sees it with the consequence', async ({ page }) => {
   const client = await bothLogins(page)
-  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear3 Missing')
+  await expect(page.locator('.counts')).toContainText('2 Confirmed3 Unclear4 Missing')
 
   await client.getByLabel('Order form (takes longer)').check()
   await client.getByLabel('2 to 5 pages').check()
-  await client.getByRole('group', { name: /^3\./ }).getByLabel('We will send all text and photos').check()
+  await client.getByRole('group', { name: /^3\./ }).getByLabel('We will send all text').check()
   await client.getByRole('group', { name: /^4\./ }).getByLabel('Other (please say what)').check()
   await button(client, 'Send my answers').click()
   await expect(client.getByRole('alert')).toContainText('own answer to question 4')
@@ -92,7 +86,7 @@ test('a new client gets a brief, and the code works on another device', async ({
   await button(page, 'Add client').click()
   await page.getByLabel('Client’s request').fill('We need a small website for our cafe.')
   await button(page, 'Start by hand').click()
-  await expect(page.locator('.counts')).toContainText('4 Missing')
+  await expect(page.locator('.counts')).toContainText('5 Missing')
   await expect(page.getByText('Not added yet. Check whether the request mentions it.').first()).toBeVisible()
   await button(page, '3 Ask').click()
   await button(page, 'Send the next questions to Fern Cafe').click()

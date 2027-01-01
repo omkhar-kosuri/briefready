@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { readSelection } from '../lib/text'
 import type { Category, ChecklistItem, Point } from '../lib/types'
 
 const CATEGORIES: Record<Category, string> = {
@@ -13,21 +12,20 @@ const CATEGORIES: Record<Category, string> = {
 }
 
 type Props = {
-  /** Words to start with, when the user wants to fix a warning. */
+  /** Words to start with: selected in the request, or taken from a warning. */
   firstQuote?: string
+  firstStart?: number | null
   focusFirst?: boolean
   request: string
-  /** The element that shows the request, so we can read what is selected in it. */
-  getRequestElement: () => HTMLElement | null
   items: ChecklistItem[]
   onAdd: (point: Point) => void
   /** For ideas that are not in the request. They must not become points. */
   onNote: (note: string) => void
 }
 
-export function AddPoint({ firstQuote = '', focusFirst = false, request, getRequestElement, items, onAdd, onNote }: Props) {
+export function AddPoint({ firstQuote = '', firstStart = null, focusFirst = false, request, items, onAdd, onNote }: Props) {
   const [quote, setQuote] = useState(firstQuote)
-  const [start, setStart] = useState<number | null>(null)
+  const [start, setStart] = useState<number | null>(firstStart)
   const [key, setKey] = useState('custom')
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<Category>('feature')
@@ -36,16 +34,6 @@ export function AddPoint({ firstQuote = '', focusFirst = false, request, getRequ
   const [excluded, setExcluded] = useState(false)
   const [problem, setProblem] = useState('')
   const [canBeNote, setCanBeNote] = useState(false)
-
-  function takeSelection() {
-    const element = getRequestElement()
-    const selected = element && readSelection(element)
-    if (!selected) return setProblem('Select some words in the original request first.')
-    setQuote(selected.quote)
-    setStart(selected.start)
-    setCanBeNote(false)
-    setProblem('')
-  }
 
   function chooseKey(newKey: string) {
     const item = items.find((each) => each.key === newKey)
@@ -96,14 +84,13 @@ export function AddPoint({ firstQuote = '', focusFirst = false, request, getRequ
 
   return (
     <form
-      className="stack panel"
-      aria-labelledby="add-title"
+      className="stack"
+      aria-label="Add a point"
       onSubmit={(event) => {
         event.preventDefault()
         add()
       }}
     >
-      <h2 id="add-title">Add a point</h2>
       <label htmlFor="quote">Client’s exact words</label>
       <input
         id="quote"
@@ -116,12 +103,6 @@ export function AddPoint({ firstQuote = '', focusFirst = false, request, getRequ
           setProblem('')
         }}
       />
-      <div className="actions">
-        {/* Stopping mousedown keeps the selection in the original text. */}
-        <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={takeSelection}>
-          Use selected words
-        </button>
-      </div>
       <label htmlFor="key">What is it about?</label>
       <select id="key" value={key} onChange={(event) => chooseKey(event.target.value)}>
         <option value="custom">Something else</option>

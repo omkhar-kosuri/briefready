@@ -52,15 +52,18 @@ test('a copied brief shows what is open, what was edited and what is only a note
   const brief = {
     open_count: 1,
     ready_to_quote: false,
-    done: [{ point_id: 'P1', item: 'x', text: 'It opens.', state: 'suggested' as const }],
+    done: [
+      { point_id: 'P1', item: 'x', text: 'It opens.', state: 'suggested' as const },
+      { point_id: 'P2', item: 'y', text: '', state: 'none' as const },
+    ],
   old_edits: [{ line_id: 'P9', before: 'Blog', text: 'An old edit' }],
     sections: [
       { title: 'Dates', lines: [{ ...line, text: 'Deadline: 5 March', before_edit: 'Deadline: To be confirmed' }] },
       {
-        title: 'Checklist',
+        title: 'Features',
         lines: [
-          { ...line, text: 'Menu page', proof: '“a menu page”', confirmed: true },
-          { ...line, text: 'Order by chat', proof: 'Client reply S1: 1B', confirmed: true, before_edit: 'WhatsApp' },
+          { ...line, id: 'P1', text: 'Menu page', proof: '“a menu page”', confirmed: true },
+          { ...line, id: 'P2', text: 'Order by chat', proof: 'Client reply S1: 1B', confirmed: true, before_edit: 'WhatsApp' },
         ],
       },
     ],
@@ -69,7 +72,7 @@ test('a copied brief shows what is open, what was edited and what is only a note
     'Checklist\n[ ] Menu page (“a menu page”)\n[ ] Order by chat (edited, was: WhatsApp; Client reply S1: 1B)'
   expect(briefText(brief, 'Call on Monday')).toBe(
     'DRAFT. Not ready to quote: 1 open point\n\n' +
-      `Dates\n- Deadline: 5 March (edited, not confirmed by the client)\n\n${checklist}\n\n` +
+      `Dates\n- Deadline: 5 March (edited, not confirmed by the client)\n\n${checklist.replace('Checklist', 'Features').replaceAll('[ ]', '-')}\n\n` +
       'Notes (not confirmed by the client)\nCall on Monday',
   )
   expect(briefText(brief, '')).not.toContain('Notes')
@@ -82,7 +85,7 @@ test('an accepted check is copied and marked, a suggestion is not', () => {
       open_count: 0,
       ready_to_quote: true,
       old_edits: [],
-      sections: [{ title: 'Checklist', lines: [{ ...line, id: 'P1', text: 'Menu page' }] }],
+      sections: [{ title: 'Features', lines: [{ ...line, id: 'P1', text: 'Menu page' }] }],
       done: [{ point_id: 'P1', item: 'Menu page', text: 'It opens.', state }],
     })
   expect(copied('accepted')).toBe(

@@ -9,11 +9,18 @@ export async function addPoint(page: Page, point: NewPoint) {
   if (point.confirmed) await page.getByLabel(/^Confirmed:/).check()
   if (point.notWanted) await page.getByLabel('The client does not want this').check()
   await page.getByRole('button', { name: 'Add point' }).click()
-  await expect(page.getByLabel('Points').getByText(`“${point.words}”`)).toBeVisible()
+  await expect(page.getByLabel('Points').getByRole('button', { name: `“${point.words}”` })).toBeVisible()
+}
+
+/** On a phone the review shows one part at a time. On a large screen all three are there. */
+export async function show(page: Page, part: 'Request' | 'Points' | 'BriefGuard') {
+  await page.getByRole('heading', { name: 'Review each point' }).waitFor()
+  const tab = page.getByRole('group', { name: 'Show' }).getByRole('button', { name: part })
+  if (await tab.isVisible()) await tab.click()
 }
 
 export async function addBakeryPoints(page: Page) {
-  await page.goto('/brief')
+  await page.goto('/')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
   await addPoint(page, { words: 'Must have a menu page', name: 'Menu page', confirmed: true })

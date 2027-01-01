@@ -6,8 +6,8 @@ const SHOWN = 5
 export function WhatChanged({ history }: { history: PastChange[] }) {
   const newest = [...history].reverse()
   return (
-    <section className="panel" aria-labelledby="changes-title">
-      <h2 id="changes-title">What changed</h2>
+    <section className="panel what-changed" aria-labelledby="changes-title">
+      <h2 id="changes-title">What Changed</h2>
       <p className="small">
         {history.length === 0
           ? 'Nothing has changed since this brief was started.'

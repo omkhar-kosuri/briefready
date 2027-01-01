@@ -2,6 +2,8 @@ import type { PastChange, Point, Project } from './types'
 
 // The server refuses more, so the oldest changes are dropped first.
 export const MAX_CHANGES = 100
+/** The reason on a Confirmed point that the user wants to ask about. */
+export const ASKED_BY_YOU = 'You want to ask the client about this.'
 const ABSENT = 'Not in the brief'
 const LABELS = { confirmed: 'Confirmed', unclear: 'Unclear', missing: 'Missing' }
 
@@ -48,7 +50,8 @@ export function findChanges(before: Project, after: Project, byReply: boolean): 
     else if (before.not_needed.includes(point.key)) cause = 'Brought back by you'
     else if (old && old.status !== 'missing' && point.status === 'missing') cause = 'Removed by you'
     else if (old?.status === 'missing') cause = 'Added by you'
-    // People cannot lower a label themselves.
+    else if (wasConfirmed && point.reasons.includes(ASKED_BY_YOU)) cause = 'Opened again by you, to ask the client'
+    // People cannot lower a label in another way.
     else if (wasConfirmed && point.status === 'unclear') cause = 'Our rules, after your change'
     else if (!wasConfirmed && point.reviewed_by_user) cause = 'Marked as Confirmed by you, after reading the reply'
     add(point.title, old ? describe(old) : withoutPoint(before, point.key, ABSENT), describe(point), cause)
