@@ -5,7 +5,7 @@ test('an open wish stays until the client answers about it', async ({ page }) =>
   const press = (name: string) => page.getByRole('button', { name, exact: true }).click()
   const brief = page.getByLabel('Brief as plain text')
   const message = page.getByLabel('Message for the client')
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByLabel('Client’s request').fill('We need a website with class times. Maybe they can also book online.')
   await press('Start by hand')
   await addPoint(page, { words: 'book online', about: 'Main features' })

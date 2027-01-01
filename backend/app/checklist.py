@@ -1,4 +1,4 @@
-"""Loads the checklists in /catalog and finds what a request does not mention."""
+"""Loads the checklists in /catalog and finds what has no client words yet."""
 
 import json
 from functools import cache
@@ -20,6 +20,10 @@ ALWAYS_OFFERED = [
 # A request can hold several of these, and each is a wish of its own. An answer to the general
 # checklist question would take the place of a wish, so we ask about the client's words instead.
 WISHES = {"features", "deliverable"}
+
+# A Missing point only means that nobody has added it. The request may still mention it.
+NOT_ADDED = "Not added yet. Check whether the request mentions it."
+OLD_NOT_ADDED = "The request does not mention this."  # in briefs saved before the words were corrected
 
 
 class ChecklistItem(Model):
@@ -54,6 +58,9 @@ def add_missing(project: Project) -> None:
     project.points = [
         point for point in project.points if point.status != "missing" or point.key not in project.not_needed
     ]
+    for point in project.points:
+        if point.status == "missing":
+            point.reasons = [NOT_ADDED if reason == OLD_NOT_ADDED else reason for reason in point.reasons]
     mentioned = {point.key for point in project.points if point.status != "missing"}
     # A point the user has just added takes the place of the Missing one.
     project.points = [
@@ -72,7 +79,7 @@ def add_missing(project: Project) -> None:
                     category=item.category,
                     title=item.title,
                     status="missing",
-                    reasons=["The request does not mention this."],
+                    reasons=[NOT_ADDED],
                 )
             )
 

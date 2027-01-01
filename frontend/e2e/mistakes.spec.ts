@@ -11,7 +11,7 @@ const press = (page: Page, name: string | RegExp) => page.getByRole('button', { 
 
 test.beforeEach(async ({ page }, info) => {
   await page.setExtraHTTPHeaders({ 'X-Forwarded-For': info.testId })
-  await page.goto('http://127.0.0.1:8124/')
+  await page.goto('http://127.0.0.1:8124/brief')
   await page.getByText(/AI is set up/).waitFor()
   await page.getByLabel('Client’s request').fill('Need a menu page. We close on Mondays.')
   await press(page, 'Start by hand')

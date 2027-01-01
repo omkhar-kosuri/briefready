@@ -32,6 +32,9 @@ flowchart LR
 | `backend/app/mistakes.py` | The Mistake Checker: turns AI's second look into warnings |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
 | `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Cloudflare, Groq, Gemini and Claude |
+| `backend/app/demo.py`, `demo_api.py`, `demo_samples.py` | The connected demo: sign-in codes, clients, answers, made-up projects |
+| `backend/app/consequences.py` | Lists what extra work means, for both logins |
+| `frontend/src/Site.tsx`, `frontend/src/pages/` | Chooses the page for an address: home, login, clients, dashboard, client |
 | `backend/app/rate_limit.py` | Limits how often AI is used |
 | `frontend/src/App.tsx` | Holds the project and shows the current step |
 | `frontend/src/components/` | Small pieces of the page |
@@ -45,18 +48,36 @@ flowchart LR
 ## How data moves
 
 The browser holds the whole project. Each call sends it to the server, which checks it and
-returns a new copy. The server keeps nothing. Every route runs `check_points` first, so a
+returns a new copy. The server keeps nothing, except in the connected demo below. Every route runs `check_points` first, so a
 point without real proof cannot be Confirmed, even if the browser sends it that way.
 
 A reply is worked out on a copy. The browser shows the change and only replaces its project
 when the user presses Apply.
+
+## The connected demo
+
+One developer has several clients. A 12-character sign-in code opens one login, and the server decides
+from the code what may be read. A client gets `ClientView`, which has no notes, warnings or other clients.
+
+- Each visitor gets a separate demo, in memory: at most 100 demos with 10 clients each, for a day after
+  the last use. When it is full, the demo that was unused for longest goes first.
+- A client's answer is written as a Reply Code and goes through the same rules as a pasted reply. It
+  counts at once, because it comes from the client. Their own words stay Unclear until the developer reads them.
+- Every save names the version it is based on. An older one is refused, so the developer cannot
+  overwrite an answer by accident. Undo is switched off once an answer arrives.
+- An answer names the questions the client has read. If the words changed, for example the scope of
+  extra work, it is refused and the client reads them again.
+- Both pages ask for news every 4 seconds while they are visible.
+- Each browser tab has its own login (`sessionStorage`), so both sides can be open next to each other.
+
+There are no passwords, so this is a demo and not ready for real clients.
 
 ## Decisions
 
 | Decision | Reason |
 |---|---|
 | FastAPI serves the React files | One address to deploy, and no cross-site (CORS) setup |
-| No database or accounts | Client text stays in the user's browser |
+| No database or real accounts | Without the demo login, client text stays in the user's browser |
 | `create_app(settings, dist)` | Tests can pass fake settings and folders |
 | Strict Content-Security-Policy | The browser refuses scripts from anywhere but our site |
 | The browser asks before using a kept page | After an update, an old page would look for files that no longer exist |
@@ -84,7 +105,7 @@ and never raise one to Confirmed. Each change adds a short reason.
 | Not really "no" | "not only", "no later than" | Ignored |
 | Date without a start, in the past, or readable two ways | "in one month", "05/03/2027" | Unclear |
 | Two answers that disagree | "5 pages" and "8 pages" | Both Unclear, each quoting the other |
-| Required item not mentioned | No number of pages | Missing |
+| Required item without client words | No number of pages was added | Missing. It says "Not added yet", because the request may still mention it |
 
 When the wording is uncertain, the rules choose Unclear. A needless question costs less than a
 wrong promise.
@@ -176,7 +197,7 @@ differences to a list that is saved with the brief.
 ## Deployment
 
 Render builds the Dockerfile after each push to `main` and starts one container. FastAPI serves the
-page and the API from the same address. Nothing is stored on the server, so a restart loses no
+page and the API from the same address. Only connected demos are kept in memory, so a restart ends them. It loses no other
 work, only the counts of the AI limits. The checklists are files in the repository.
 
 ## Access and errors

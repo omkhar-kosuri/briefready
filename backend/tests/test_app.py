@@ -69,3 +69,10 @@ def test_the_browser_checks_for_a_new_page(tmp_path):
     first = client.get("/")
     assert first.headers["cache-control"] == "no-cache"
     assert client.get("/", headers={"If-None-Match": first.headers["etag"]}).status_code == 304
+
+
+def test_a_reload_works_on_every_page(tmp_path):
+    client = make_client(tmp_path)
+    for path in ("/brief", "/login", "/client", "/developer", "/developer/abc123"):
+        assert "BriefReady page" in client.get(path).text
+    assert client.get("/nope").status_code == 404

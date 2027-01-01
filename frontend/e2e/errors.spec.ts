@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { addBakeryPoints, noSidewaysScroll } from './helpers'
 
 test('a long request works, and a longer one is explained', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   const box = page.getByLabel('Client’s request')
   await box.fill('🍞'.repeat(6001))
   await page.getByRole('button', { name: 'Start by hand' }).click()
@@ -23,7 +23,7 @@ test('a long request works, and a longer one is explained', async ({ page }) => 
 })
 
 test('markup in the text is shown as text', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   const text = '<img src=x onerror="document.title=1"> <b>A shop</b> & more'
   await page.getByLabel('Client’s request').fill(text)
   await page.getByRole('button', { name: 'Start by hand' }).click()
@@ -45,7 +45,7 @@ test('losing the connection keeps the work, and trying again helps', async ({ pa
 
 test('a server problem gives a short message without details', async ({ page }) => {
   await page.route('**/api/points', (route) => route.fulfill({ status: 500, body: 'Traceback: secret' }))
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
   await expect(page.getByRole('alert')).toHaveText('Something went wrong. Please try again.')
@@ -59,7 +59,7 @@ test('a silent server is explained, and then the wait ends', async ({ page }) =>
     const real = AbortSignal.timeout.bind(AbortSignal)
     AbortSignal.timeout = (time) => real(time / 10)
   })
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
   await expect(page.getByText('Still working')).toBeVisible()

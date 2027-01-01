@@ -5,7 +5,7 @@ const click = (page: Page, name: string) => page.getByRole('button', { name, exa
 
 /** Walks through every state of the page and calls `check` in each one. */
 export async function visitEveryState(page: Page, check: (state: string) => Promise<void>) {
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByText(/No AI provider is set up|AI is set up/).waitFor()
   await check('paste')
   await click(page, 'Start by hand')

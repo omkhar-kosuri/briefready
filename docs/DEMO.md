@@ -4,7 +4,7 @@ About 3 minutes. **Say** is what you say, **Do** is what you click. Use your own
 
 ## 15 minutes before
 
-1. Open https://briefready-civ4.onrender.com and wait until the page shows. The first visit can take
+1. Open https://briefready-civ4.onrender.com/brief and wait until the page shows. The first visit can take
    a minute, so keep the tab open and reload it just before you start.
 2. **Prepare the second window.** It is your backup, and it shows the Mistake Checker. Open the same link in a *different browser*, for example Chrome if
    you present in Brave. Press **Bakery website**, then **Find points with AI**, and stop at

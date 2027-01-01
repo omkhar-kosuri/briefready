@@ -6,7 +6,7 @@ async function slowServer(page: Page) {
     await new Promise((resolve) => setTimeout(resolve, 700))
     await route.continue()
   })
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
 }

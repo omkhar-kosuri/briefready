@@ -5,14 +5,14 @@ test('FastAPI serves the app and the app reaches the API', async ({ page }) => {
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()))
   page.on('pageerror', (error) => problems.push(error.message))
 
-  await page.goto('/')
+  await page.goto('/brief')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Clear project briefs')
   await expect(page.getByText(/No AI provider is set up|AI is set up/)).toBeVisible()
   expect(problems).toEqual([])
 })
 
 test('the page never scrolls sideways', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   const extra = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
@@ -20,7 +20,7 @@ test('the page never scrolls sideways', async ({ page }) => {
 })
 
 test('the first Tab press offers to skip to the content', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   await page.keyboard.press('Tab')
   const link = page.getByRole('link', { name: 'Skip to content' })
   await expect(link).toBeFocused()

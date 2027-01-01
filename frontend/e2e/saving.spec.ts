@@ -29,7 +29,7 @@ test('delete my data removes everything', async ({ page }) => {
 
 for (const text of ['{broken', '{"version":1,"step":"Brief","project":{"original_request":"Need a website"}}']) {
   test(`damaged work is explained and not thrown away: ${text.slice(0, 12)}`, async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/brief')
     await page.evaluate((value) => localStorage.setItem('briefready', value), text)
     await page.reload()
     await expect(page.getByRole('alert')).toContainText('could not be read')
@@ -73,7 +73,7 @@ test('a full browser says that work is not saved', async ({ page }) => {
       throw new DOMException('full', 'QuotaExceededError')
     }
   })
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
   await expect(page.getByRole('alert')).toContainText('did not let us save')
@@ -82,7 +82,7 @@ test('a full browser says that work is not saved', async ({ page }) => {
 test('a change in another tab is noticed', async ({ page, context }) => {
   await addBakeryPoints(page)
   const other = await context.newPage()
-  await other.goto('/')
+  await other.goto('/brief')
   await expect(other.locator('.counts')).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
   await other.getByRole('button', { name: 'Remove Menu page' }).click()

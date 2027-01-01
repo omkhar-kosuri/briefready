@@ -31,7 +31,25 @@ Without the client's words or reply, a point is never Confirmed.
 | Finding points with AI | Works, also on the live site, with Cloudflare's free plan. It can miss points, so check its answer. All visitors share the free daily limit |
 | Comparison with a plain chatbot on 20 requests | Run once. Unclear points called Confirmed: BriefReady 7 of 31, chatbot 24 of 31. But BriefReady missed 7 of 78 points, the chatbot 1. See [Testing](docs/TESTING.md#evaluation-on-20-requests) |
 
+## Try the demo login
+
+The home page leads to a demo with two connected logins. Every visitor gets a demo of their own.
+
+1. Press **Try the demo login**, then **Sign in as the developer**. Each client is listed separately.
+2. Open **Sunrise Bakery**. Their dashboard shows only their details, project and consequences.
+3. Open `/login` in a second tab and press **Sign in as Sunrise Bakery**. Choose **Order form**, which
+   shows what it adds to the work, and press **Send my answers**.
+4. The answer reaches the developer's tab within a few seconds. Both tabs list the consequence.
+5. As the developer, go to **3 Ask**, press **Make new questions** and agree. The client is then asked
+   for a clear yes.
+
+On another device, sign in with the code from the client's dashboard. There are no passwords, and anyone
+with a code can open that login, so use made-up details only. The demo is kept in the server's memory.
+It ends after a day without use or when the server restarts, for example when the free plan sleeps.
+
 ## Try the bakery example
+
+Open `/brief`, or press **Use it without a login** on the home page.
 
 1. Press **Bakery website**, then **Start by hand**.
 2. Copy `Maybe online orders` into **Client's exact words**, choose **Ordering**, and add it.
@@ -42,7 +60,7 @@ Without the client's words or reply, a point is never Confirmed.
 6. Press **Edit** on a line and change it. It is marked "Edited by you", and its label stays the same.
 7. Press **Copy brief** or **Copy checklist**, then reload the page. Your work is still there.
 
-Your brief is saved in your browser only. **Delete my data** at the bottom of the page removes it.
+Without a login, your brief is saved in your browser only. **Delete my data** at the bottom of the page removes it.
 
 ## Turn on AI
 

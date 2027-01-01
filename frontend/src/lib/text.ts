@@ -1,4 +1,6 @@
-import type { Brief, BriefLine, QuestionSet } from './types'
+import type { Brief, BriefLine, ProjectType, QuestionSet } from './types'
+
+export const KIND_NAMES: Record<ProjectType, string> = { website: 'Website', video: 'Video', general: 'Something else' }
 
 /** Length as Python counts it. JavaScript counts most emoji as two characters, Python as one. */
 export const characterCount = (text: string) => Array.from(text).length

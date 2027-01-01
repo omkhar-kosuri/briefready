@@ -6,7 +6,7 @@ import { StatusLabel } from './StatusLabel'
 type Props = {
   project: Project
   onPreview: (reply: string, pointId: string) => Promise<ReplyPreview | null>
-  onApply: (project: Project) => void
+  onApply: (project: Project) => Promise<boolean>
 }
 
 export function ReplyForm({ project, onPreview, onApply }: Props) {
@@ -118,8 +118,9 @@ export function ReplyForm({ project, onPreview, onApply }: Props) {
           <button
             type="button"
             className="primary"
-            onClick={() => {
-              onApply(preview.project)
+            onClick={async () => {
+              // When it could not be saved, the reply stays here to try again.
+              if (!(await onApply(preview.project))) return
               setReply('')
               setPointId('')
               setPreview(null)

@@ -3,7 +3,7 @@ from typing import get_args
 
 import pytest
 
-from app.checklist import add_missing, load_checklist
+from app.checklist import NOT_ADDED, OLD_NOT_ADDED, add_missing, load_checklist
 from app.models import Project, ProjectType
 
 TYPES = get_args(ProjectType)
@@ -37,3 +37,14 @@ def test_everything_required_starts_as_missing():
     add_missing(project)
     assert [point.key for point in project.points] == ["deliverable", "deadline", "approver"]
     assert all(point.status == "missing" and point.evidence is None for point in project.points)
+
+
+def test_missing_never_claims_that_the_request_is_silent():
+    """In manual mode nobody has looked for "in one month" yet, so we must not say it is not there."""
+    project = Project(original_request="A bakery website in one month", project_type="website")
+    add_missing(project)
+    deadline = next(point for point in project.points if point.key == "deadline")
+    assert deadline.reasons == [NOT_ADDED]
+    deadline.reasons = [OLD_NOT_ADDED]  # a brief saved by an older version
+    add_missing(project)
+    assert deadline.reasons == [NOT_ADDED]
