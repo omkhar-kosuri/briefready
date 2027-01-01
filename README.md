@@ -176,5 +176,5 @@ Not built yet:
 
 ## Documents
 
-[Architecture](docs/ARCHITECTURE.md) · [Disclosures](docs/DISCLOSURES.md) ·
+[Demo script](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Disclosures](docs/DISCLOSURES.md) ·
 [Testing](docs/TESTING.md) · [Contributions](docs/CONTRIBUTIONS.md)
