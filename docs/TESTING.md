@@ -59,6 +59,7 @@ without sign-in. The tests with pretend AI answers are skipped there.
 | With Cloudflare, `3bc1014`, AI off and then on | 66 passed both times |
 | Main item fix, `5cc8dcc`, AI on | 66 passed |
 | Round 3, `81b60f4`, AI on | 74 passed |
+| Mistake Checker for every sentence, `af4964b`, AI on | 74 passed |
 
 Also checked on `c647878`:
 
@@ -172,6 +173,9 @@ expected results down first and changed nothing between the calls. 14 of 15 were
 | Hidden order with a false price | 1 of 1. AI reported it, and our rule refused it |
 
 These are few and short requests that we wrote, so this is a good sign and not a measured success rate.
+
+On the live site (`af4964b`) it found the missing menu page in 3 of 3 more tries, in 4 to 9 seconds.
+Fix filled in the words, and Undo brought the menu page back.
 
 One browser test expected no AI button, which is right only without AI. It now checks this on our
 computer only.
