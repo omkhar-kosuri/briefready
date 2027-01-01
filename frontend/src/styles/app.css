@@ -958,7 +958,7 @@ blockquote {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  max-width: 76rem;
+  max-width: 64rem;
   margin-inline: auto;
 }
 
@@ -969,39 +969,41 @@ body:has(.welcome, .join) {
 .welcome-title {
   display: grid;
   gap: var(--space-1);
-  padding-top: var(--space-2);
+  justify-items: center;
+  padding-block: clamp(1rem, 4vh, 3rem) var(--space-1);
   text-align: center;
 }
 
 .welcome-title h1 {
-  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
-  font-weight: 800;
+  display: flex;
+  gap: 0.25em;
+  align-items: center;
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+  font-weight: 700;
 }
 
-.welcome-title span {
-  color: var(--green);
+.welcome-title .shield {
+  width: 1em;
+  height: 1em;
 }
 
 .welcome-title p {
-  font-size: 1.25rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
 }
 
 .roles {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .role {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  border: 1px solid var(--light-green);
+  padding: var(--space-3);
+  border: 1px solid var(--grey);
   border-radius: var(--radius);
   background: var(--white);
-  box-shadow: var(--shadow);
-  text-align: center;
 }
 
 .role img,
@@ -1011,29 +1013,22 @@ body:has(.welcome, .join) {
   height: auto;
 }
 
+.role img {
+  max-width: 26rem;
+  margin: 0 auto var(--space-2);
+}
+
 .role h2 {
   margin: 0;
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
 .role .button {
-  gap: var(--space-1);
-  min-height: 3.25rem;
-  margin-top: var(--space-1);
-  font-size: 1.125rem;
-}
-
-.code-line {
-  text-align: center;
-}
-
-.code-line a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  color: var(--green);
-  font-weight: 600;
+  justify-content: space-between;
+  min-height: 3rem;
+  margin-top: var(--space-2);
+  padding-inline: var(--space-2);
 }
 
 .join {
@@ -1086,8 +1081,7 @@ body:has(.welcome, .join) {
 }
 
 .assistant-button {
-  border-radius: 2rem;
-  box-shadow: var(--shadow);
+  border-color: var(--white);
 }
 
 .assistant {
@@ -1233,8 +1227,8 @@ body:has(.welcome, .join) {
 @media (max-width: 47.99rem) {
   /* Only the icon, so that it covers as little as possible. The words stay for screen readers. */
   .assistant-button {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 3rem;
+    height: 3rem;
     padding: 0;
   }
 

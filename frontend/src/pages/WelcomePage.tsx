@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { Assistant } from '../components/Assistant'
-import { Icon } from '../components/Icon'
+import { Icon, Shield } from '../components/Icon'
 import { GoTo, Shell, SiteLink } from '../components/Shell'
 import { getHealth, type Health } from '../lib/api'
 
@@ -16,26 +16,20 @@ export function WelcomePage() {
   }, [])
 
   return (
-    <Shell
-      nav={
-        <SiteLink to="/developer/sample">
-          <Icon name="play" />
-          Explore sample project
-        </SiteLink>
-      }
-    >
+    <Shell noBar>
       <div className="welcome">
         <div className="welcome-title">
           <h1 tabIndex={-1} className="intro-heading">
-            Clear requirements. <span>Confident agreements.</span>
+            <Shield />
+            BriefReady
           </h1>
-          <p>How would you like to continue?</p>
+          <p>Clear project briefs, with proof, before work starts</p>
         </div>
         <div className="roles">
           <section className="role" aria-labelledby="freelancer-title">
             <img src="/freelancer.webp" alt="" width="576" height="344" />
             <h2 id="freelancer-title">I’m a Freelancer</h2>
-            <p>Turn a client’s messy message into a clear project brief.</p>
+            <p>Turn a client’s message into a clear brief.</p>
             <SiteLink to="/brief" className="button primary">
               Continue as Freelancer
               <Icon name="arrow" />
@@ -44,16 +38,13 @@ export function WelcomePage() {
           <section className="role" aria-labelledby="client-title">
             <img src="/client.webp" alt="" width="580" height="344" />
             <h2 id="client-title">I’m a Client</h2>
-            <p>Answer questions and see what is agreed for your project.</p>
+            <p>Answer questions with your invitation code.</p>
             <SiteLink to="/join" className="button">
               Continue as Client
               <Icon name="arrow" />
             </SiteLink>
           </section>
         </div>
-        <p className="code-line">
-          Have an invitation code? <SiteLink to="/join">Enter code</SiteLink>
-        </p>
       </div>
       <Assistant project={null} health={health} onGo={() => goTo('/brief')} />
     </Shell>

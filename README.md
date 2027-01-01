@@ -202,7 +202,8 @@ More limits, the fixes we made and what comes next: [Fixes, limits and roadmap](
 2. The client opens the site, presses **Continue as Client** and types the code.
 3. They answer, and the answers reach your page within a few seconds.
 
-**Explore sample project** and **Try it as a sample client** show both sides with made-up data. This is a demo
+**Try it as a sample client** shows the client's side with made-up data, and the address `/developer/sample` the
+freelancer's side. This is a demo
 without passwords: anyone with a code can open that project, so use made-up details only. These projects
 are kept in the server's memory. They end after a day without use, or when the server restarts.
 

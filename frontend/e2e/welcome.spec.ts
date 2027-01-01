@@ -4,7 +4,7 @@ import { addBakeryPoints, noSidewaysScroll } from './helpers'
 
 test('the first page offers two ways, and each one leads on', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clear requirements. Confident agreements.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('BriefReady')
   await expect(page.locator('.role')).toHaveCount(2)
   for (const picture of await page.locator('.role img').all()) {
     // A slower server may still be sending it.
@@ -28,12 +28,9 @@ test('the first page offers two ways, and each one leads on', async ({ page }) =
   await expect(page.getByRole('heading', { name: /Questions from/ })).toBeVisible()
 })
 
-test('the sample project opens, and Back returns to the first page', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Explore sample project' }).click()
+test('the sample project opens by address', async ({ page }) => {
+  await page.goto('/developer/sample')
   await expect(page.getByRole('heading', { name: 'Sunrise Bakery' })).toBeVisible()
-  await page.goBack()
-  await expect(page.locator('.role')).toHaveCount(2)
 })
 
 test('a freelancer invites a client, who answers with the code', async ({ page, browser }) => {
@@ -50,7 +47,7 @@ test('a freelancer invites a client, who answers with the code', async ({ page, 
   const context = await browser.newContext({ baseURL: new URL(page.url()).origin })
   const client = await context.newPage()
   await client.goto('/')
-  await client.getByRole('link', { name: 'Enter code' }).click()
+  await client.getByRole('link', { name: 'Continue as Client' }).click()
   await client.getByLabel('Invitation code').fill(code)
   await client.getByRole('button', { name: 'Open my project' }).click()
   await client.getByLabel('WhatsApp button').check()

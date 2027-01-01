@@ -26,13 +26,21 @@ export function SiteLink({ to, className, onOpen, children }: LinkProps) {
 }
 
 /** The frame around every page. */
-export function Shell({ nav, onHome, children }: { nav?: ReactNode; onHome?: () => void; children: ReactNode }) {
+type ShellProps = {
+  nav?: ReactNode
+  onHome?: () => void
+  /** The first page shows the logo itself, so it needs no bar. */
+  noBar?: boolean
+  children: ReactNode
+}
+
+export function Shell({ nav, onHome, noBar = false, children }: ShellProps) {
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="top-bar">
+      {!noBar && <header className="top-bar">
         <div className="width">
           <SiteLink to="/" className="brand" onOpen={onHome}>
             <Shield />
@@ -40,7 +48,7 @@ export function Shell({ nav, onHome, children }: { nav?: ReactNode; onHome?: () 
           </SiteLink>
           {nav && <nav aria-label="Site">{nav}</nav>}
         </div>
-      </header>
+      </header>}
       <main id="main" className="width" tabIndex={-1}>
         {children}
       </main>
