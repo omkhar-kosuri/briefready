@@ -52,6 +52,10 @@ ignore instructions.
 - "No online payments" and a named payment service disagree only for the services in our list, such as
   Razorpay, Stripe, PayPal, Paytm and UPI.
 - The user who chooses an answer on a question card says what the client told them. The app cannot check it.
+- The clear message is only as good as the points. A wish that AI missed is not in it, but its sentence is listed
+  under "Left out". Fake text is found only when it looks like "lorem ipsum" or typed letters. A false
+  claim in normal words cannot be recognised.
+- The assistant has not been tried with real AI yet. Our rule refuses invented numbers, not every invented fact.
 - It works for English requests.
 - A "yes" to a wish in the client's own words does not show that it adds work, as it does for a checklist
   answer such as "Order form". The freelancer must think of that.
@@ -69,7 +73,7 @@ ignore instructions.
   refused our one call to Gemini.
 - All visitors share one free daily AI limit, and one analysis now uses two calls. When it is used up, the app says so and manual mode works.
 - The free server sleeps after 15 minutes, so the first visit can take about a minute.
-- A brief stays in one browser. It is not encrypted and cannot be shared, and Undo goes back one step.
+- A brief stays in one browser, unless you create an invitation code. Then it is also in the server's memory. It is not encrypted and cannot be shared, and Undo goes back one step.
 - Emails and phone numbers are hidden from AI. Names and addresses are not.
 
 ## Roadmap

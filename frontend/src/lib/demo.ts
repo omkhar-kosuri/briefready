@@ -1,4 +1,4 @@
-import { call } from './api'
+import { call, SignedOutError } from './api'
 import type { Option, Project, ProjectType, Status } from './types'
 
 // These shapes mirror backend/app/demo.py and consequences.py. Change them together.
@@ -95,3 +95,28 @@ export const keepDemo = (code: string) => write(() => localStorage, DEMO, code)
 
 /** Groups of four are easier to read and type: ABCD-EFGH-JKMN. */
 export const showCode = (code: string) => code.match(/.{1,4}/g)?.join('-') ?? ''
+
+export type OwnDemo = { code: string; clients: ClientSummary[] }
+
+async function openOrCreate(): Promise<OwnDemo> {
+  const known = readDemo()
+  if (known) {
+    try {
+      return { code: known, clients: await getClients(known) }
+    } catch (error) {
+      if (!(error instanceof SignedOutError)) throw error
+    }
+  }
+  const { code } = await createDemo()
+  keepDemo(code)
+  return { code, clients: await getClients(code) }
+}
+
+// React can run an effect twice while developing. Both must get the same demo.
+let opening: Promise<OwnDemo> | null = null
+
+/** Open the client area of this browser, or start one. */
+export function openDemo(): Promise<OwnDemo> {
+  opening ??= openOrCreate().finally(() => (opening = null))
+  return opening
+}

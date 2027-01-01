@@ -6,9 +6,15 @@ import { keepFocus } from './lib/focus'
 import { ClientPage } from './pages/ClientPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DeveloperPage } from './pages/DeveloperPage'
+import { JoinPage } from './pages/JoinPage'
 import { LoginPage } from './pages/LoginPage'
+import { OpenOwn } from './pages/OpenOwn'
+import { WelcomePage } from './pages/WelcomePage'
 
-const TITLES: Record<string, string> = { '/login': 'Demo login', '/client': 'Your project', '/developer': 'Your clients' }
+const TITLES: Record<string, string> = {
+  '/': 'Clear project briefs',
+  '/join': 'Open your project',
+  '/login': 'Demo login', '/client': 'Your project', '/developer': 'Your clients' }
 
 /** Chooses the page for the address. backend/app/main.py knows the same addresses. */
 export function Site() {
@@ -46,11 +52,23 @@ export function Site() {
     goTo(role === 'developer' ? '/developer' : '/client')
   }
 
+  /** Sign in as the freelancer, and show one client or all of them. */
+  function openOwn(own: string, clientId: string) {
+    keepLogin(own)
+    setCode(own)
+    // Replace the address, so that Back does not lead to a page that only forwards.
+    window.history.replaceState(null, '', clientId ? `/developer/${clientId}` : '/developer')
+    setMessage('')
+    setPath(window.location.pathname)
+  }
+
   const signOut = useCallback(
     (reason = '') => {
+      // A client goes back to where clients sign in.
+      const next = window.location.pathname === '/client' ? '/join' : '/login'
       keepLogin('')
       setCode('')
-      goTo('/login')
+      goTo(next)
       setMessage(reason)
     },
     [goTo],
@@ -58,8 +76,14 @@ export function Site() {
 
   function page() {
     const isDeveloper = path.startsWith('/developer')
-    if (path === '/login' || ((isDeveloper || path === '/client') && !code)) {
-      return <LoginPage message={message} onSignIn={signIn} />
+    if (path === '/') return <WelcomePage />
+    if (path === '/login') return <LoginPage message={message} onSignIn={signIn} />
+    if (path === '/join' || (path === '/client' && !code)) return <JoinPage message={message} onSignIn={signIn} />
+    // "mine" and "sample" are not clients: they open the area of this browser, whoever is signed in now.
+    if (isDeveloper && (!code || path === '/developer/mine' || path === '/developer/sample')) {
+      const wanted = path.split('/')[2] ?? ''
+      const isOwn = ['', 'mine', 'sample'].includes(wanted)
+      return <OpenOwn sample={path === '/developer/sample'} onOpen={(own, first) => openOwn(own, isOwn ? first : wanted)} />
     }
     const login = { code, onSignOut: signOut }
     if (path === '/client') return <ClientPage {...login} />
@@ -67,8 +91,7 @@ export function Site() {
     // A key for each client, so nothing of one client is ever shown with another.
     if (isDeveloper && clientId) return <DashboardPage key={clientId} clientId={clientId} {...login} />
     if (isDeveloper) return <DeveloperPage {...login} />
-    // The demo logins above still work by address, but the app no longer links to them.
-    return <App />
+    return <App onInvited={openOwn} />
   }
 
   return <GoTo.Provider value={goTo}>{page()}</GoTo.Provider>

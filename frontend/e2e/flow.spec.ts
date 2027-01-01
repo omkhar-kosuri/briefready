@@ -161,15 +161,14 @@ test('answers chosen on the cards become Reply Codes, and show before and after'
   await expect(page.getByText('Answered: B WhatsApp button')).toBeVisible()
 })
 
-test('every step has a Next button, and the demo login is not linked', async ({ page }) => {
+test('every step has a Next button, and the logo leads to the first page', async ({ page }) => {
   await addBakeryPoints(page)
   for (const [name, title] of [['Next: Ask the client', 'Ask the client'], ['Next: Brief', 'Project brief'], ['Next: Ask about 7 open points', 'Ask the client']]) {
     await page.getByRole('button', { name }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!)
   }
   await page.getByRole('link', { name: 'BriefReady' }).click()
-  await expect(page.getByLabel('Client’s request')).toBeVisible()
-  await expect(page.getByRole('link', { name: /login/i })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Next: Review' }).click()
+  await page.getByRole('link', { name: 'Continue as Freelancer' }).click()
+  // The work from before is still there.
   await expect(page.locator('.counts')).toContainText('2 Confirmed')
 })

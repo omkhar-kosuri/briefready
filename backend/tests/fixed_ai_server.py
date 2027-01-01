@@ -23,7 +23,14 @@ MISTAKES = {"sentences": [
 ]}
 
 
+# An invented price, when the question asks for one. Our rules must not show it.
+ANSWER = {"answer": "Ask the client which day they mean.", "go_to": "Ask"}
+PRICE = {"answer": "Charge 900 euros.", "go_to": "none"}
+
+
 def reply(request):
+    if b"assistant inside BriefReady" in request.content:
+        return message(json.dumps(PRICE if b"How much should I charge" in request.content else ANSWER))
     if b"second look" in request.content:
         return message(json.dumps(MISTAKES))
     if b"done when" in request.content:

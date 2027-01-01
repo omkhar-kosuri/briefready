@@ -148,3 +148,8 @@ export type Brief = {
   old_edits: BriefEdit[]
   done: DoneItem[]
 }
+
+// backend/app/clear_message.py and assistant.py
+export type ClearMessage = { text: string; left_out: { words: string; why: string }[] }
+export type ChatMessage = { role: 'user' | 'assistant'; text: string }
+export type ChatAnswer = { text: string; go_to: '' | 'Home' | 'Review' | 'Ask' | 'Brief'; refused: boolean }

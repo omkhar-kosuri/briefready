@@ -38,7 +38,7 @@ test('Ask client starts the questions with that point', async ({ page }) => {
 })
 
 test('words that no point uses can be asked about', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByLabel('Client’s request').fill('Need a menu page. Please add a map to the shop.')
   await press(page, 'Start by hand')
   await addPoint(page, { words: 'a menu page', name: 'Menu page', confirmed: true })
@@ -49,7 +49,7 @@ test('words that no point uses can be asked about', async ({ page }) => {
 })
 
 test('no online payment and Razorpay is shown as a conflict', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/brief')
   await press(page, 'Saree shop')
   await press(page, 'Start by hand')
   await addPoint(page, { words: 'No online payments', about: 'Online payment', notWanted: true, confirmed: true })
@@ -65,7 +65,7 @@ test.describe('with fixed AI answers', () => {
 
   test.beforeEach(async ({ page }, info) => {
     await page.setExtraHTTPHeaders({ 'X-Forwarded-For': info.testId })
-    await page.goto('http://127.0.0.1:8124/')
+    await page.goto('http://127.0.0.1:8124/brief')
     await page.getByText(/AI is set up/).waitFor()
   })
 

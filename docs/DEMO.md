@@ -28,14 +28,14 @@ really said, what is unclear, and what is missing."
 
 ### 2. Find the points (20 seconds)
 
-**Do:** Press **Bakery website**, then **Analyse with BriefGuard**.
+**Do:** Press **Continue as Freelancer**, **Bakery website**, then **Analyse with BriefGuard**.
 
 **Say, while it loads:** "AI suggests points, but we do not trust it. Our own Python rules check every
 point. They can only make a label more careful, never more certain."
 
 ### 3. The proof (25 seconds)
 
-**Do:** Click the quote under **Menu page**. The words light up in the request. Then point at
+**Do:** Point at the **Clear message** and at **Left out of the message**. Then click the quote under **Menu page**. The words light up in the request. Then point at
 **Online orders**. AI sometimes names this point "Main features".
 
 **Say:** "Every Confirmed point shows the client's own words. Here the client wrote 'maybe', so this
@@ -150,7 +150,7 @@ for nothing. These are few tries, not a success rate.
 
 **What about privacy?** We hide the emails and phone numbers we recognise before AI reads the text,
 but not names. Our server checks the brief and does not keep it. The brief is saved only in the browser.
-(The hidden demo login at `/login` does keep its made-up projects in memory for up to a day.)
+(Projects with an invitation code are the exception. They stay in our server's memory for up to a day.)
 
 **What does not work yet?** The AI can miss points, and some vague words are not in our list. Our
 rules are written for English.

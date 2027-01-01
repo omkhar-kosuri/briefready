@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { readSelection, splitAtQuote } from '../lib/text'
 import type { ChecklistItem, Point, Project } from '../lib/types'
 import { AddPoint } from './AddPoint'
+import { ClearText } from './ClearText'
 import { BriefGuard, countWarnings, type AiCheck, type Target } from './BriefGuard'
 import { PointRow } from './PointRow'
 import { StepHeading } from './StepHeading'
@@ -134,6 +135,7 @@ export function ReviewStep({ project, checklist, aiName, aiCheck, onChange, onRe
   return (
     <>
       <StepHeading>Review each point</StepHeading>
+      <ClearText project={project} />
       <div className="tabs" role="group" aria-label="Show">
         {TABS.map((name) => (
           <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>

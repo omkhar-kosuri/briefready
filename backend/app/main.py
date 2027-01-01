@@ -10,9 +10,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .assistant import ChatAnswer, ChatInput, answer
 from .analyse import Analysis, analyse
 from .brief import Brief, build_brief
 from .checklist import ChecklistItem, all_checklists
+from .clear_message import ClearMessage, clear_message
 from .config import Settings, load_settings
 from .demo import DemoError, Demos
 from .demo_api import demo_routes
@@ -68,6 +70,8 @@ def explain_bad_input(error: RequestValidationError) -> str:
         return f"The request must have between {MIN_REQUEST} and {MAX_REQUEST:,} characters."
     if "reply" in fields:
         return f"The reply must have between 1 and {MAX_REPLY:,} characters."
+    if "messages" in fields:
+        return "Your message must have between 1 and 2,000 characters."
     if "user_notes" in fields:
         return f"The notes can have up to {MAX_NOTES:,} characters."
     return "Something in this project could not be read. Please check what you entered."
@@ -195,6 +199,17 @@ def create_app(
         project = check_points(project)
         return project if project.mistake_check.current else find_mistakes(project, allow_ai(request))
 
+    @app.post("/api/clear-message")
+    def clear(project: Project) -> ClearMessage:
+        """The request as a clear message, made from the checked points without AI."""
+        return clear_message(check_points(project))
+
+    @app.post("/api/assistant")
+    def assistant(data: ChatInput, request: Request) -> ChatAnswer:
+        """Answer a question in the chat. It changes nothing."""
+        project = check_points(data.project) if data.project else None
+        return answer(data.messages, project, allow_ai(request))
+
     @app.post("/api/questions")
     def questions(project: Project, first: Annotated[str, Query(max_length=300)] = "") -> Project:
         return ask_next(check_points(project), first)
@@ -219,6 +234,7 @@ def create_app(
     if dist.is_dir():
         # React shows these pages itself, so a reload must get the same file.
         @app.get("/brief", include_in_schema=False)
+        @app.get("/join", include_in_schema=False)
         @app.get("/login", include_in_schema=False)
         @app.get("/client", include_in_schema=False)
         @app.get("/developer", include_in_schema=False)

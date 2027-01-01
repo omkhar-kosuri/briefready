@@ -14,10 +14,11 @@ brief, where every confirmed point shows the client's own words.
 "Need a simple, modern bakery website in one month." How many pages? Who writes the text? One month
 from when? If nobody asks, the freelancer guesses, and the work is done twice or not paid for.
 
-BriefReady helps in four steps:
+The first page offers two ways: **I'm a Freelancer** and **I'm a Client**. For a freelancer, BriefReady
+helps in four steps:
 
 1. **Home:** paste the client's request and press **Analyse with BriefGuard**.
-2. **Review** each point. It is Confirmed, Unclear or Missing, with the client's words as proof.
+2. **Review** the **clear message** that BriefReady makes, without vague words and filler, and each point. It is Confirmed, Unclear or Missing, with the client's words as proof.
    **BriefGuard** warns at the side about conflicts, doubts and gaps.
 3. **Ask** up to five short questions. The client answers with a code such as `S1: 1B 2A`.
 4. **Brief:** edit it, copy it, print it or save it as PDF, and see whether it is ready to quote.
@@ -33,6 +34,8 @@ Without the client's words or reply, a point is never Confirmed.
 | Comparison with a plain chatbot on 20 requests | Run once. Unclear points called Confirmed: BriefReady 7 of 31, chatbot 24 of 31. But BriefReady missed 7 of 78 points, the chatbot 1. See [Testing](docs/TESTING.md#evaluation-on-20-requests) |
 
 ## Try the bakery example
+
+Press **Continue as Freelancer** on the first page.
 
 1. Press **Bakery website**, then **Start by hand**.
 2. Copy `Maybe online orders` into **Client's exact words**, choose **Ordering**, and add it.
@@ -183,11 +186,25 @@ More limits, the fixes we made and what comes next: [Fixes, limits and roadmap](
   after the analysis, and again only when you press **Recheck**. Each warning says what is wrong, why it
   matters and what the client wrote. **Ask client**, **Fix** and **Dismiss** leave the choice to you.
 
-## The hidden demo login
+## Clear message and assistant
 
-An earlier version linked to a demo with connected logins for a developer and a client. The interface no
-longer links to it, because one simple flow is easier to understand. It still opens at `/login`. It has no
-passwords and is kept in the server's memory, so use made-up details only.
+- **Clear message:** at the top of **2 Review**. It holds what the client wants, does not want, and must still
+  tell you, ready to copy. It is made from the checked points without AI, so nothing can be invented. Next
+  to it you see what was left out and why: vague words, unused sentences, placeholder text such as "lorem
+  ipsum", and orders to an AI.
+- **Assistant:** the chat button in the corner. AI answers questions about your brief and helps you write to
+  the client. It cannot change anything. An answer with a number that nobody gave, such as an invented
+  price, is not shown. The quick buttons use our rules and work without AI.
+
+## Let a client answer online
+
+1. As a freelancer, go to **3 Ask**, open **Let your client answer online** and create an invitation code.
+2. The client opens the site, presses **Continue as Client** and types the code.
+3. They answer, and the answers reach your page within a few seconds.
+
+**Explore sample project** and **Try it as a sample client** show both sides with made-up data. This is a demo
+without passwords: anyone with a code can open that project, so use made-up details only. These projects
+are kept in the server's memory. They end after a day without use, or when the server restarts.
 
 ## Documents
 

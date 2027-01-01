@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Assistant } from './components/Assistant'
 import { AskStep } from './components/AskStep'
 import type { AiCheck, Target } from './components/BriefGuard'
 import { BriefStep } from './components/BriefStep'
@@ -7,7 +8,7 @@ import { HomeStep } from './components/HomeStep'
 import { Icon } from './components/Icon'
 import { NextBar } from './components/NextBar'
 import { ReviewStep } from './components/ReviewStep'
-import { Shell } from './components/Shell'
+import { Shell, SiteLink } from './components/Shell'
 import { Steps, type Step } from './components/Steps'
 import {
   analyse,
@@ -25,7 +26,7 @@ import { keepFocus } from './lib/focus'
 import { ASKED_BY_YOU, withHistory } from './lib/history'
 import { KIND_NAMES, openPoints } from './lib/text'
 import { deleteWork, loadWork, saveWork, STORAGE_KEY } from './lib/storage'
-import type { ClientRecord } from './lib/demo'
+import { addClient, openDemo, saveProject, type ClientRecord } from './lib/demo'
 import type { Analysis, Checklists, Point, Project, ProjectType } from './lib/types'
 
 const DAMAGED =
@@ -66,7 +67,13 @@ export type Shared = {
   onSave: (project: Project, version: number) => Promise<ClientRecord>
 }
 
-export function App({ shared }: { shared?: Shared }) {
+type Props = {
+  shared?: Shared
+  /** Called when this brief was given to a client area. */
+  onInvited?: (code: string, clientId: string) => void
+}
+
+export function App({ shared, onInvited }: Props) {
   const [project, setProject] = useState<Project | null>(shared?.record.project ?? null)
   // Which shared version `project` is based on. The server refuses to save over a newer one.
   const [version, setVersion] = useState(shared?.record.version ?? 0)
@@ -400,6 +407,18 @@ export function App({ shared }: { shared?: Shared }) {
     setStep('Ask')
   }
 
+  /** Copy this brief to a client area. The client then answers there with their own code. */
+  async function invite(name: string, project_name: string) {
+    if (!project) return
+    const made = await run(async () => {
+      const { code } = await openDemo()
+      const client = await addClient(code, { name, contact: name, project_name })
+      await saveProject(code, client.id, client.version, project)
+      return { code, id: client.id }
+    })
+    if (made) onInvited?.(made.code, made.id)
+  }
+
   const page = (
     <>
       <Steps
@@ -486,6 +505,7 @@ export function App({ shared }: { shared?: Shared }) {
             onPreview={(reply, pointId) => run(() => previewReply(project, reply, pointId))}
             onApply={applyReply}
             clientName={clientName}
+            onInvite={onInvited && !isShared ? (name, projectName) => void invite(name, projectName) : undefined}
           />
         )}
         {step === 'Brief' && project && (
@@ -510,8 +530,9 @@ export function App({ shared }: { shared?: Shared }) {
           </footer>
         )}
       </fieldset>
+      <Assistant project={project} health={health} onGo={(next) => choose(project ? next : 'Home')} />
     </>
   )
   if (isShared) return page
-  return <Shell onHome={() => choose('Home')}>{page}</Shell>
+  return <Shell nav={<SiteLink to="/developer/mine">My clients</SiteLink>}>{page}</Shell>
 }

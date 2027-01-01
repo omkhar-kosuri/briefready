@@ -1,29 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Shell, SiteLink } from '../components/Shell'
-import { SignedOutError } from '../lib/api'
-import { createDemo, getClients, getMe, keepDemo, readDemo, type ClientSummary } from '../lib/demo'
+import { getMe, keepDemo, openDemo, type OwnDemo } from '../lib/demo'
 
 type Props = { message: string; onSignIn: (code: string, role: 'developer' | 'client') => void }
-type OwnDemo = { code: string; clients: ClientSummary[] }
-
-/** Open the demo of this browser, or start one. */
-async function openDemo(): Promise<OwnDemo> {
-  const known = readDemo()
-  if (known) {
-    try {
-      return { code: known, clients: await getClients(known) }
-    } catch (error) {
-      if (!(error instanceof SignedOutError)) throw error
-    }
-  }
-  const { code } = await createDemo()
-  keepDemo(code)
-  return { code, clients: await getClients(code) }
-}
-
-// React can run an effect twice while developing. Both must get the same demo.
-let opening: Promise<OwnDemo> | null = null
-
 export function LoginPage({ message, onSignIn }: Props) {
   const [own, setOwn] = useState<OwnDemo | null>(null)
   const [problem, setProblem] = useState('')
@@ -32,8 +11,7 @@ export function LoginPage({ message, onSignIn }: Props) {
 
   useEffect(() => {
     let current = true
-    opening ??= openDemo().finally(() => (opening = null))
-    opening
+    openDemo()
       .then((demo) => current && setOwn(demo))
       .catch((error: Error) => current && setProblem(error.message))
     return () => {

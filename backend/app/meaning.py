@@ -129,6 +129,18 @@ ORDER_TO_AI = words(
 )
 
 
+# Text that somebody typed to fill a space.
+PLACEHOLDER = re.compile(
+    r"\b(?:lorem ipsum|dolor sit amet|asdf\w*|qwerty\w*|(?:blah[ ,]*){2,}|(?:test[ ,]+){2,}test|x{4,}|"
+    r"(?:sample|dummy|placeholder) text (?:here|goes here))\b", re.IGNORECASE
+)
+
+
+def placeholder(words: str) -> str:
+    found = PLACEHOLDER.search(words)
+    return found.group() if found else ""
+
+
 def order_to_ai(text: str, position: int) -> str:
     """Return an order to the AI that stands before this place or in the same sentence."""
     paragraph_start = text.rfind("\n\n", 0, position) + 1

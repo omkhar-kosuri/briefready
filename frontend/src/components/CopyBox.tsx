@@ -7,10 +7,11 @@ type Props = {
   button: string
   /** Hide the text until the user opens it, so that a long text does not fill a phone screen. */
   folded?: boolean
+  rows?: number
 }
 
 /** Text that can be copied with a button, or by hand if the browser does not allow it. */
-export function CopyBox({ label, text, button, folded = false }: Props) {
+export function CopyBox({ label, text, button, folded = false, rows = 16 }: Props) {
   const id = useId()
   const box = useRef<HTMLTextAreaElement>(null)
   const details = useRef<HTMLDetailsElement>(null)
@@ -33,7 +34,7 @@ export function CopyBox({ label, text, button, folded = false }: Props) {
   const textBox = (
     <div className="stack">
       <label htmlFor={id}>{label}</label>
-      <textarea id={id} ref={box} readOnly value={text} rows={Math.min(text.split('\n').length + 1, 16)} />
+      <textarea id={id} ref={box} readOnly value={text} rows={Math.min(text.split('\n').length + 1, rows)} />
     </div>
   )
   const copyButton = (

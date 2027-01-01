@@ -32,11 +32,13 @@ flowchart LR
 | `backend/app/tidy.py` | Repairs slips in what AI returns: short quotes, "not only", text with photos |
 | `backend/app/guard.py` | BriefGuard's rule checks. They only explain and never change a point |
 | `backend/app/mistakes.py` | BriefGuard's AI check: turns AI's second look into warnings |
+| `backend/app/clear_message.py` | Makes the clear message from the checked points, without AI |
+| `backend/app/assistant.py` | The chat assistant: what AI may see and what may be shown |
 | `backend/app/masking.py` | Hides emails and phone numbers from AI |
 | `backend/app/llm/` | The AI provider: shape, retry, instructions, and one adapter each for Cloudflare, Groq, Gemini and Claude |
 | `backend/app/demo.py`, `demo_api.py`, `demo_samples.py` | The connected demo: sign-in codes, clients, answers, made-up projects |
 | `backend/app/consequences.py` | Lists what extra work means, for both logins |
-| `frontend/src/Site.tsx`, `frontend/src/pages/` | Chooses the page for an address: the app, or the hidden demo logins |
+| `frontend/src/Site.tsx`, `frontend/src/pages/` | Chooses the page for an address: first page, the app, and the client area |
 | `backend/app/rate_limit.py` | Limits how often AI is used |
 | `frontend/src/App.tsx` | Holds the project and shows the current step |
 | `frontend/src/components/` | Small pieces of the page |
@@ -58,7 +60,8 @@ when the user presses Apply.
 
 ## The connected demo
 
-The interface no longer links to it. It still opens at `/login`.
+"Let your client answer online" in **3 Ask** copies the brief here and shows the code. `/join` is the client's
+entrance. `/login` shows both sides at once and is not linked.
 
 One developer has several clients. A 12-character sign-in code opens one login, and the server decides
 from the code what may be read. A client gets `ClientView`, which has no notes, warnings or other clients.
@@ -188,6 +191,19 @@ changed in the meantime, the warnings are added to the newer brief. When AI fail
 - Fix only opens the right place. The user makes the change, and the normal rules check it.
 
 It can miss mistakes and warn about things that are right, and the page says so.
+
+## Clear message and assistant
+
+The clear message is made from the points after every change. A Confirmed point becomes a wish, an Unclear or
+Missing one a question, and a vague word is left out or asked about. The client's own request stays as it is,
+because it is the proof. A rewritten request could not be proof.
+
+The assistant gets the masked request, the points, the warnings and the last messages of the chat.
+
+- It has no tools and returns only text and the name of a step. A button opens the step when the user presses it.
+- Python does not show an answer with a number that is neither in the request, the points nor the user's own
+  messages. Earlier AI answers do not count. Invented facts without a number can still pass.
+- The chat is not saved. It is gone after a reload.
 
 ## Done-when Checks
 

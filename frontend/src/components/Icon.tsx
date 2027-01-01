@@ -8,6 +8,10 @@ const PATHS = {
   print: 'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z',
   warning: 'M12 4 3 20h18L12 4ZM12 10v4M12 17v.01',
   undo: 'M5 9h9a5 5 0 0 1 0 10H8M9 5 5 9l4 4',
+  chat: 'M4 5h16v11H10l-5 4v-4H4zM8 9.5h8M8 12.5h5',
+  send: 'm4 12 16-8-6 16-2.5-6.5L4 12Z',
+  close: 'm6 6 12 12M18 6 6 18',
+  play: 'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17ZM10 9v6l5-3-5-3Z',
   refresh: 'M19 12a7 7 0 1 1-2-5M19 4v4h-4',
 }
 

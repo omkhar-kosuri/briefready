@@ -26,6 +26,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | An open wish stays | 489 passed | 50 passed | 88 passed (44 tests at 360 px and 1440 px) | Same |
 | 2027-01-01 | Home page and connected logins | 510 passed | 50 passed | 102 passed (51 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
 | 2027-01-01 | One flow with BriefGuard, branch `final-ui` | 600 passed | 50 passed | 122 passed (61 tests at 360 px and 1440 px) | Linux, Python 3.13, Node 22.24 |
+| 2027-01-01 | First page, clear message and assistant, branch `final-ui` | 615 passed | 50 passed | 134 passed (67 tests at 360 px and 1440 px) | Same |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still

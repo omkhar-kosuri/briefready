@@ -1,4 +1,4 @@
-import type { Analysis, Brief, Checklists, Project, ReplyPreview } from './types'
+import type { Analysis, Brief, ChatAnswer, ChatMessage, Checklists, ClearMessage, Project, ReplyPreview } from './types'
 
 export type Health = { status: string; ai_configured: boolean; ai_name: string; ai_warning?: string }
 
@@ -60,3 +60,7 @@ export const askNext = (project: Project, first = '') =>
 export const previewReply = (project: Project, reply: string, point_id: string) =>
   call<ReplyPreview>('/api/replies/preview', { project, reply, point_id })
 export const getBrief = (project: Project) => call<Brief>('/api/brief', project)
+/** The request as a clear message. Made from the checked points, without AI. */
+export const getClearMessage = (project: Project) => call<ClearMessage>('/api/clear-message', project)
+export const askAssistant = (project: Project | null, messages: ChatMessage[]) =>
+  call<ChatAnswer>('/api/assistant', { project, messages })

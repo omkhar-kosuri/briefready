@@ -57,7 +57,7 @@ export function HomeStep({ project, health, aiReading, hasUnopenedWork, clientNa
       ) : (
         <div className="intro">
           <h1 tabIndex={-1} className="intro-heading">Turn a vague request into a clear brief</h1>
-          <p>Every point is backed by your client’s own words. The rest becomes short questions.</p>
+          <p>Paste any message, however messy. You get a clear one back, without vague words and filler, and every point keeps your client’s own words as proof.</p>
         </div>
       )}
       <div className="home">

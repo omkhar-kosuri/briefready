@@ -20,7 +20,7 @@ export async function show(page: Page, part: 'Request' | 'Points' | 'BriefGuard'
 }
 
 export async function addBakeryPoints(page: Page) {
-  await page.goto('/')
+  await page.goto('/brief')
   await page.getByRole('button', { name: 'Bakery website' }).click()
   await page.getByRole('button', { name: 'Start by hand' }).click()
   await addPoint(page, { words: 'Must have a menu page', name: 'Menu page', confirmed: true })

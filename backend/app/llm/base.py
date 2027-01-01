@@ -61,6 +61,11 @@ class FoundMistakes(AIModel):
     mistakes: list[FoundMistake]
 
 
+class AssistantAnswer(AIModel):
+    answer: str
+    go_to: Literal["none", "Home", "Review", "Ask", "Brief"]  # the step that helps the user next
+
+
 class AIError(Exception):
     """AI could not be used. The message is written for the user.
 

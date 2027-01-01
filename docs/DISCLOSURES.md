@@ -10,14 +10,16 @@
 
 ## AI used inside the app
 
-An AI model reads the request in three situations:
+An AI model reads the request in these situations:
 
 - It finds points when the user presses **Analyse with BriefGuard**.
 - It checks the brief for mistakes once after that analysis, by itself, and again when the user presses
   **Recheck** or **Check with AI** in the BriefGuard panel. One analysis therefore uses two AI calls.
 - It suggests checks when the user presses **Suggest checks with AI**.
 
-The rule checks in BriefGuard use no AI. AI is on at the live site since 2027-01-01. We use Cloudflare
+- It answers in the assistant's chat when the user sends a message. It then gets the chat, the request and the points.
+
+The rule checks in BriefGuard, the clear message and the quick answers in the chat use no AI. AI is on at the live site since 2027-01-01. We use Cloudflare
 Workers AI with `@cf/openai/gpt-oss-120b`.
 
 The app supports four services. Only the one chosen in the settings is used.
@@ -54,6 +56,7 @@ Versions and licences were compared with the installed packages on 2027-01-01.
 | groq | 1.7.0 | Apache-2.0 | Calling Groq |
 | google-genai | 3.12.0 | Apache-2.0 | Calling Google Gemini |
 | Uvicorn | 0.58.0 | BSD-3-Clause | Running the server |
+| Figtree (@fontsource-variable/figtree) | 6.0.1 | OFL-1.1 | The font, served from our own site |
 | React, React DOM | 19.3.1 | MIT | Interface |
 | Vite | 8.4.6 | MIT | Building the interface |
 | @vitejs/plugin-react | 6.4.0 | MIT | React support in Vite |
@@ -69,7 +72,12 @@ Versions and licences were compared with the installed packages on 2027-01-01.
 
 ## Templates and design
 
-No code template was used. The questions and options in `backend/catalog/`, the logo and the icons were drafted by
+No code template was used.
+
+The first page follows a picture that a team member supplied. The two drawings (freelancer and client) were
+cut out of that picture, and Claude Code changed their purple to our green. **The team must still add here
+who or which tool made the picture, and under which licence.**
+ The questions and options in `backend/catalog/`, the logo and the icons were drafted by
 Claude Code from the team's plan and still need the team's review.
 The layout takes ideas from our own design PDF, which
 credits "WayGo" by Phenomenon Labs for Phenomenon Studio (Dribbble) as a visual reference.

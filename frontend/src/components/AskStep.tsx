@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { questionMessage, replyCodes } from '../lib/text'
 import type { Project, QuestionSet, ReplyPreview } from '../lib/types'
 import { CopyBox } from './CopyBox'
+import { InviteClient } from './InviteClient'
 import { ExtraWork } from './ExtraWork'
 import { QuestionCard, type Choice } from './QuestionCard'
 import { ReplyForm } from './ReplyForm'
@@ -15,9 +16,10 @@ type Props = {
   onApply: (project: Project) => Promise<boolean>
   /** Filled in when the client has a login of their own and can answer there. */
   clientName: string
+  onInvite?: (client: string, projectName: string) => void
 }
 
-export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientName }: Props) {
+export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientName, onInvite }: Props) {
   const [reply, setReply] = useState('')
   const [choices, setChoices] = useState<Record<number, Choice>>({})
   const openSet = project.question_sets.find((set) => set.state === 'open')
@@ -71,6 +73,7 @@ export function AskStep({ project, onAsk, onEditSet, onPreview, onApply, clientN
                 </p>
               )}
               <CopyBox folded label="Message for the client" text={questionMessage(openSet)} button="Copy questions" />
+              {onInvite && <InviteClient onInvite={onInvite} />}
               <p className="small">
                 Send the message to your client. If they answered you by phone, choose their answers here. Only choose
                 what the client said.
