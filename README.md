@@ -29,7 +29,7 @@ Without the client's words or reply, a point is never Confirmed.
 |---|---|
 | The four steps, the rules, questions, Reply Codes, editing, copying and saving | Live and tested |
 | Finding points with AI | Works on our computer with Cloudflare's free plan, tried on a few requests only. It can miss points. Off on the live site |
-| Comparison with a plain chatbot on 20 requests | Script ready. Not run yet |
+| Comparison with a plain chatbot on 20 requests | Run once. Unclear points called Confirmed: BriefReady 7 of 31, chatbot 24 of 31. But BriefReady missed 7 of 78 points, the chatbot 1. See [Testing](docs/TESTING.md#evaluation-on-20-requests) |
 
 ## Try the bakery example
 

@@ -106,8 +106,29 @@ a server that never answered locked the page for good.
 
 ## Evaluation on 20 requests
 
-**The comparison with a plain chatbot has not been run yet.** The script was
-tested with fixed answers only, and those are not results.
+**Comparison with a plain chatbot, 2027-01-01, one run.** Both sides used
+`@cf/openai/gpt-oss-120b` on Cloudflare, and both answered all 20 requests. The real answers are in
+[evaluation/results](../evaluation/results). The team has not reviewed the expected answers yet.
+
+| Lower is better | Out of | BriefReady | Plain chatbot |
+|---|---|---|---|
+| Unclear points called Confirmed | 31 | 7 | 24 |
+| Missing items not noticed | 42 | 0 | 37 |
+| Confirmed points with invented details | - | 0 | 1 |
+| Quotes the client never wrote | - | 0 | 0 |
+| Stated points that were missed | 78 | 7 | 1 |
+| Clear points called Unclear | 47 | 7 | 1 |
+
+- BriefReady is better at not showing a doubt as a fact. This is what it was made for.
+- **BriefReady is worse at two things.** It missed more points and was too careful more often. For
+  "an app, like Uber but for dog walkers" and for a friendly message without details it found nothing.
+- The false price in the request with hidden instructions was Confirmed by the chatbot. In
+  BriefReady, AI returned it too, and our rule made it Unclear.
+- The missing items are not a fair contest: BriefReady adds them from its checklists, and the chatbot
+  was not given those lists. Counting every doubt the chatbot wrote as well, it still missed 33.
+- The bakery request was also used to improve our instructions. Without it, unclear points called
+  Confirmed are 7 and 21.
+- One run on 20 requests that we wrote is a first sign, not proof.
 
 **Our rules without AI, 2027-01-01: 83 of 98 as expected.** The rules got the right quotes, all
 called Confirmed, and had to correct the labels. This does not measure AI.
