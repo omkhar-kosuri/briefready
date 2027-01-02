@@ -176,3 +176,18 @@ def test_every_kind_of_question_is_recognised_again():
     ]
     assert all(fingerprint(*build(), Extraction) == fingerprint(*build(), Extraction) for build in prompts)
     assert fingerprint(*build_prompt("text", "website"), Extraction) != fingerprint(*build_prompt("other", "website"), Extraction)
+
+
+@pytest.mark.parametrize(
+    ("provider", "key", "says"),
+    [
+        ("groq", "made-up-key", "ready"),
+        ("groq", "", "off: LLM2_API_KEY is not set"),
+        ("", "made-up-key", "off: LLM2_PROVIDER is not set"),
+        ("made-up-name", "made-up-key", "off: LLM2_PROVIDER, LLM2_MODEL or LLM2_ACCOUNT_ID is not right"),
+    ],
+)
+def test_health_says_what_the_second_service_needs(tmp_path, provider, key, says):
+    settings = Settings(llm2_provider=provider, llm2_api_key=key)
+    found = health(TestClient(create_app(settings, tmp_path / "missing")))
+    assert found["second_ai"] == says and "made-up" not in str(found)

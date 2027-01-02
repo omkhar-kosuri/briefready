@@ -60,6 +60,7 @@ class Health(BaseModel):
     ai_warning: str  # what users must know before they use this AI
     ai_calls_today: int
     ai_calls_limit: int
+    second_ai: str  # "ready", or which setting is missing. Never a value
 
 
 class ReplyInput(Model):
@@ -145,6 +146,7 @@ def create_app(
             ai_warning=ai.warning,
             ai_calls_today=ai.count.used(),
             ai_calls_limit=ai.count.limit,
+            second_ai="ready" if services[1] else settings.second_problem(),
         )
 
     @app.exception_handler(RequestValidationError)

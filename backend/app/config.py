@@ -29,6 +29,16 @@ class Settings:
         model = self.llm2_model or USUAL_MODEL.get(self.llm2_provider.lower(), "")
         return Settings(self.llm2_provider, model, self.llm2_api_key, self.llm2_account_id)
 
+    def second_problem(self) -> str:
+        """Which setting keeps the second service off. Names only, never a value."""
+        if not self.llm2_provider and not self.llm2_api_key:
+            return "off: LLM2_PROVIDER and LLM2_API_KEY are not set"
+        if not self.llm2_provider:
+            return "off: LLM2_PROVIDER is not set"
+        if not self.llm2_api_key:
+            return "off: LLM2_API_KEY is not set"
+        return "off: LLM2_PROVIDER, LLM2_MODEL or LLM2_ACCOUNT_ID is not right"
+
 
 def load_settings() -> Settings:
     return Settings(

@@ -34,7 +34,7 @@ Commands are in the [README](../README.md#test-it).
 | 2027-01-01 | Points without AI, New brief, assistant button, branch `final-ui` | 668 passed | 52 passed | 150 passed | Same |
 | 2027-01-01 | Rule mode, conflict cards, AI limits, second service, bottom bar, branch `final-ui` | 729 passed | 52 passed | 158 passed | Same. Fixed answers only, no live AI |
 | 2027-01-01 | More examples for both sides, two dates as a conflict, branch `final-ui` | 730 passed | 52 passed | 158 passed | Same |
-| 2027-01-02 | The true reason when AI is off, branch `final-ui` | 740 passed | 52 passed | 158 passed | Same. Fixed answers only |
+| 2027-01-02 | The true reason when AI is off, branch `final-ui` | 744 passed | 52 passed | 158 passed | Same. Fixed answers only |
 
 After phase 5 went live (commit `0e5875b`), 4 browser tests failed on the public site, although all
 had passed on our computer. The public server is slower, and a click made while it was still
