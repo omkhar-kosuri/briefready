@@ -30,7 +30,7 @@ Without the client's words or reply, a point is never Confirmed.
 | Part | State |
 |---|---|
 | The four steps, the rules, questions, Reply Codes, editing, copying and saving | Live and tested |
-| Finding points with AI | Works on the live site, with Cloudflare's free plan. It can miss points, so check its answer. All visitors share the free daily limit |
+| Finding points with AI | Built, and it has worked on the live site. **Off at the last check, 2 January 2027, 8:15 AM IST:** Cloudflare says our free daily limit is used up (HTTP 429, code 4006). The app says so and uses our rules instead. AI can miss points, so check its answer |
 | Finding points without AI | Our rules find vague words and short, plain wishes. Used when AI is busy, or with **Analyse without AI**. They miss much of what AI finds, but BriefGuard lists every sentence that no point uses |
 | Comparison with a plain chatbot on 20 requests | Run once. Unclear points called Confirmed: BriefReady 7 of 31, chatbot 24 of 31. But BriefReady missed 7 of 78 points, the chatbot 1. See [Testing](docs/TESTING.md#evaluation-on-20-requests) |
 
