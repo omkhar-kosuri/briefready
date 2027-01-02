@@ -12,8 +12,10 @@ from .base import TIMEOUT_SECONDS, AIError, Extractor, LimitReached, Shape, TryA
 MAX_TOKENS = 8_192
 
 # From developers.cloudflare.com/workers-ai/platform/errors, checked on 2027-01-02.
+DAILY_LIMIT = "AI is off for now, because Cloudflare says our free daily limit is used up."
 REASONS = {
-    3036: "AI is off for today, because our free daily limit at Cloudflare is used up.",
+    3036: DAILY_LIMIT,
+    4006: DAILY_LIMIT,  # not in that list: seen live on 2027-01-02, and many users report it with this meaning
     3040: "Cloudflare has no room for this AI model right now.",
     5035: "AI is off, because this model needs Cloudflare's paid plan.",
     5007: "AI is off, because Cloudflare does not know this model.",

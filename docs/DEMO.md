@@ -104,7 +104,7 @@ always checks. AI proposes, rules verify, people approve."
 | What you see | What to do |
 |---|---|
 | AI takes longer than 20 seconds | Switch to the backup window and go on there |
-| "AI is off …" or "Cloudflare has no room …", with an error code | The same. The code says why: 3036 is the daily free limit, 3040 is a full service |
+| "AI is off …" or "Cloudflare has no room …", with an error code | The same. The code says why: 3036 or 4006 is the daily free limit, 3040 is a full service |
 | AI missed a point | Say "this is why people check", and add it under **Add a point by hand** |
 | The site does not open, but the internet works | Use the second window only to show what is on the screen. Then use the copy on your computer |
 | No internet | Use the copy on your computer |

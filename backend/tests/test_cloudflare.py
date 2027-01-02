@@ -128,6 +128,7 @@ def refused(status, body):
     ("status", "body", "reason", "numbers"),
     [
         (429, {"success": False, "errors": [{"code": 3036, "message": "Secret text"}]}, "free daily limit", "HTTP 429, code 3036"),
+        (429, {"errors": [{"code": 4006, "message": "Secret text"}]}, "free daily limit", "HTTP 429, code 4006"),
         (429, {"errors": [{"code": 3040, "message": "Secret text"}]}, "no room", "HTTP 429, code 3040"),
         (403, {"errors": [{"code": 5035, "message": "Secret text"}]}, "paid plan", "HTTP 403, code 5035"),
         (400, {"errors": [{"code": 5007, "message": "Secret text"}]}, "does not know this model", "HTTP 400, code 5007"),
