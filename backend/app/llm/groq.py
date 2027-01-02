@@ -61,9 +61,11 @@ class GroqExtractor(Extractor):
         status = error.status_code
         log.warning("AI problem: status %s", status)
         if status == 429:
-            return LimitReached("AI is busy right now.")
+            return LimitReached("AI has reached a limit at Groq. (Groq: HTTP 429)")
         if status == 413:
             return AIError("This text is too long for our AI plan.")
+        if status in (401, 403):
+            return AIError(f"AI is off, because Groq refused our key. (Groq: HTTP {status})")
         if status >= 500:
             return TryAgain("AI has a problem right now.")
         if status == 400 and "json_validate_failed" in str(error.body):

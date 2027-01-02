@@ -173,11 +173,11 @@ test.describe('with fixed AI answers', () => {
 
   test('when AI fails, the rules, the brief and Undo still work', async ({ page }) => {
     await page.route('**/api/mistakes', (route) =>
-      route.fulfill({ status: 503, json: { detail: 'AI is busy, or its free limit for today is used up.' } }),
+      route.fulfill({ status: 503, json: { detail: 'AI is off for today, because our free daily limit at Cloudflare is used up.' } }),
     )
     await byHand(page)
     await press(page, 'Check with AI')
-    await expect(guard(page)).toContainText('free limit for today is used up')
+    await expect(guard(page)).toContainText('free daily limit at Cloudflare is used up')
     await expect(guard(page)).toContainText('The rule checks still work.')
     await expect(page.getByRole('button', { name: 'Recheck' })).toBeEnabled()
     await press(page, 'Undo the last change')

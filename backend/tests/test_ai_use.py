@@ -144,7 +144,7 @@ def test_other_problems_do_not_send_the_text_to_the_second_service(tmp_path, sta
 
 def test_without_a_second_service_the_limit_is_said(tmp_path):
     answer_ = app_with(tmp_path, cloudflare(Service(problem(429)))).post("/api/analyse", json=REQUEST)
-    assert answer_.status_code == 503 and "free limit for today" in answer_.json()["detail"]
+    assert answer_.status_code == 503 and "HTTP 429" in answer_.json()["detail"]
     both = app_with(tmp_path, cloudflare(Service(problem(429))), extractor_with(Service(problem(429))))
     assert both.post("/api/analyse", json=REQUEST).status_code == 503
 

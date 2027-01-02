@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 
 import httpx2
 from pydantic import ValidationError
@@ -9,6 +10,14 @@ from pydantic import ValidationError
 from .base import TIMEOUT_SECONDS, AIError, Extractor, LimitReached, Shape, TryAgain
 
 MAX_TOKENS = 8_192
+
+# From developers.cloudflare.com/workers-ai/platform/errors, checked on 2027-01-02.
+REASONS = {
+    3036: "AI is off for today, because our free daily limit at Cloudflare is used up.",
+    3040: "Cloudflare has no room for this AI model right now.",
+    5035: "AI is off, because this model needs Cloudflare's paid plan.",
+    5007: "AI is off, because Cloudflare does not know this model.",
+}
 
 log = logging.getLogger("uvicorn.error")
 
@@ -51,7 +60,7 @@ class CloudflareExtractor(Extractor):
             log.warning("AI problem: no connection")
             raise TryAgain("AI could not be reached.") from None
         if response.status_code != 200:
-            raise self.explain(response.status_code)
+            raise self.explain(response.status_code, error_code(response))
 
         try:
             choice = response.json()["choices"][0]
@@ -69,11 +78,35 @@ class CloudflareExtractor(Extractor):
             log.warning("AI problem: the answer did not fit the schema")
             raise TryAgain("AI gave an answer we could not use.") from None
 
-    def explain(self, status: int) -> Exception:
-        log.warning("AI problem: status %s", status)
-        if status == 429:
-            return LimitReached("AI is busy, or its free limit for today is used up.")
-        if status == 408 or status >= 500:
-            return TryAgain("AI has a problem right now.")
-        # For example a wrong key, account or model name. Trying again cannot help.
-        return AIError("AI is not set up correctly on our side.")
+    def explain(self, status: int, code: int | None) -> Exception:
+        """Say the true reason, with Cloudflare's own numbers. Its message text is never shown or logged."""
+        log.warning("AI problem: Cloudflare status %s, code %s", status, code)
+        numbers = f"(Cloudflare: HTTP {status}, code {code or 'not given'})"
+        if code in REASONS:
+            reason = REASONS[code]
+        elif status == 429:
+            reason = "AI has reached a limit at Cloudflare."
+        elif status in (401, 403):
+            reason = "AI is off, because Cloudflare refused our access token."
+        elif status == 408 or status >= 500:
+            return TryAgain(f"AI has a problem right now. {numbers}")
+        else:
+            reason = "AI is not set up correctly on our side."
+        # Trying again at once cannot help, and would use up calls.
+        return (LimitReached if status == 429 else AIError)(f"{reason} {numbers}")
+
+
+def error_code(response: httpx2.Response) -> int | None:
+    """Cloudflare's own error number, for example 3036. Nothing else is read from the answer."""
+    try:
+        body = response.json()
+        errors = body.get("errors") or [body.get("error") or {}]
+        first = errors[0]
+        code = first.get("code")
+        if isinstance(code, int) or (isinstance(code, str) and code.isdecimal()):
+            return int(code)
+        # Some answers hold the number only at the start of the message, as in "3036: ...".
+        found = re.match(r"\D{0,20}(\d{4,5})\b", str(first.get("message", "")))
+        return int(found[1]) if found else None
+    except (ValueError, AttributeError, IndexError, KeyError, TypeError):
+        return None

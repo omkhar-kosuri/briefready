@@ -118,3 +118,27 @@ def test_it_needs_an_account_id(monkeypatch):
     assert make_extractor(Settings("cloudflare", "m", "k", "a")).name == "Cloudflare Workers AI"
     monkeypatch.setenv("LLM_ACCOUNT_ID", " abc ")
     assert load_settings().llm_account_id == "abc"
+
+
+def refused(status, body):
+    return httpx2.Response(status, json=body)
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "reason", "numbers"),
+    [
+        (429, {"success": False, "errors": [{"code": 3036, "message": "Secret text"}]}, "free daily limit", "HTTP 429, code 3036"),
+        (429, {"errors": [{"code": 3040, "message": "Secret text"}]}, "no room", "HTTP 429, code 3040"),
+        (403, {"errors": [{"code": 5035, "message": "Secret text"}]}, "paid plan", "HTTP 403, code 5035"),
+        (400, {"errors": [{"code": 5007, "message": "Secret text"}]}, "does not know this model", "HTTP 400, code 5007"),
+        (401, {"errors": [{"code": 10000, "message": "Secret text"}]}, "access token", "HTTP 401, code 10000"),
+        (403, {"errors": []}, "access token", "HTTP 403, code not given"),
+        (429, {"error": {"code": "3036", "message": "Secret text"}}, "free daily limit", "code 3036"),
+        (429, {"error": {"message": "3040: Secret text"}}, "no room", "code 3040"),
+        (429, ["Secret text"], "reached a limit", "code not given"),
+    ],
+)
+def test_the_true_reason_is_said(status, body, reason, numbers, caplog):
+    error, sent = run(refused(status, body))
+    assert reason in str(error) and numbers in str(error) and len(sent) == 1
+    assert "Secret" not in str(error) + caplog.text and "test-key" not in str(error) + caplog.text

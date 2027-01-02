@@ -147,7 +147,7 @@ class OneRequest(Extractor):
         return answer
 
     def ask(self, system: str, message: str, shape: type[Shape]) -> Shape:
-        problem = AIError("AI is not set up.")
+        problems: list[str] = []
         for number, service in self.use.in_order():
             if not self.use.count.take():
                 raise AIError("AI has reached its limit for today.")
@@ -155,8 +155,8 @@ class OneRequest(Extractor):
                 answer = service.ask(system, message, shape)
             except LimitReached as reached:
                 self.use.resting[number] = time.monotonic() + REST_SECONDS
-                problem = reached
+                problems.append(str(reached))
                 continue
             self.read_by = service.name
             return answer
-        raise problem
+        raise LimitReached(" ".join(problems))  # one reason for each service

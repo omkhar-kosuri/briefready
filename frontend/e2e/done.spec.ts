@@ -60,10 +60,10 @@ test.describe('with fixed AI answers', () => {
     await press(page, 'Analyse with BriefGuard')
     await press(page, '4 Brief')
     await page.route('**/api/done-checks', (route) =>
-      route.fulfill({ status: 503, json: { detail: 'AI is busy, or its free limit for today is used up.' } }),
+      route.fulfill({ status: 503, json: { detail: 'AI is off for today, because our free daily limit at Cloudflare is used up.' } }),
     )
     await press(page, 'Suggest checks with AI')
-    await expect(page.getByRole('alert')).toContainText('free limit for today is used up')
+    await expect(page.getByRole('alert')).toContainText('free daily limit at Cloudflare is used up')
     await expect(page.getByRole('button', { name: 'Write a check: Done when, Menu page' })).toBeEnabled()
   })
 })
