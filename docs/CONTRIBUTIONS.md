@@ -7,6 +7,6 @@ from one computer, so the commit history does not show who did what.
 
 | Member | Planned area | What I actually did |
 |---|---|---|
-| Srishanth Reddy | FastAPI, Python rules, Reply Codes | _To be completed_ |
+| Srishanth Reddy (team lead) | FastAPI, Python rules, Reply Codes | _To be completed_ |
 | Omkar Kosuri | AI extraction, prompts, video checklist, evaluation | _To be completed_ |
 | Mallapu Rithika | React interface, accessibility, user testing, documents | _To be completed_ |
